@@ -3,7 +3,8 @@
   "private": true,
   "scripts": {
     "dev": "wrangler dev",
-    "wiki-data": "node tools/build-wiki-data.mjs"
+    "wiki-data": "node tools/build-wiki-data.mjs",
+    "wiki-data:artisan": "node tools/build-wiki-data.mjs --wiki artisan-machines"
   },
   "devDependencies": {
     "wrangler": "^4.168.0"

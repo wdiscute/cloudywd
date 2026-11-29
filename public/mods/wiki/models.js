@@ -8,7 +8,7 @@
  * three.js is only downloaded the first time a 3D model is needed.
  */
 (function () {
-  var BASE = "/mods/starcatcher/wiki/data/";
+  var BASE = (window.WIKI && window.WIKI.base || "") + "data/"; // the wiki's data folder (config.js)
   var THREE_URL = "https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js";
   var ICON_SIZE = 128;
   var FOLIAGE = [0x48 / 255, 0xb5 / 255, 0x18 / 255]; // default leaf tint (models with tintindex)

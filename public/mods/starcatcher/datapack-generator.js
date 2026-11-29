@@ -1,14 +1,30 @@
 /*
  * Starcatcher datapack generator (Minecraft 1.21.1, Starcatcher 4.0).
  *
- * Everything runs in the browser. The pack is kept as plain JS objects that
- * are exactly the JSON files the mod reads, so the form edits those objects
+ * Everything runs in the browser. Each entry is kept as plain JS objects that
+ * are (almost exactly) the JSON the mod reads, so the form edits those objects
  * directly and the download just writes them out.
  *
- * Fish files go to: data/<namespace>/starcatcher/fish/<name>.json
- * The formats below come from the mod's codecs (FishProperties, CatchInfo,
- * Difficulty, SizeAndWeight, Textures, the fish restrictions and the
- * minigame modifiers).
+ * Kinds of entries and where they go in the zip (same system as the Artisan Machines generator):
+ *   fish                data/<namespace>/starcatcher/fish/<name>.json                   (one file each)
+ *   tag                 data/<namespace>/tags/starcatcher/fish/<name>.json              (one file each)
+ *   item_modifiers      data/starcatcher/data_maps/item/modifiers.json                  (one entry per key)
+ *   enchantment_modifiers  data/starcatcher/data_maps/enchantment/modifiers.json
+ *   effect_modifiers    data/starcatcher/data_maps/mob_effect/modifiers.json
+ *   treasure            data/starcatcher/data_maps/starcatcher/fish/treasures.json
+ *   tackle_skin         data/starcatcher/data_maps/item/tackle_skin.json
+ *   decoration          data/starcatcher/data_maps/item/aquarium_decoration.json
+ *   ground              data/starcatcher/data_maps/item/aquarium_ground.json
+ *   message_background  data/starcatcher/data_maps/dimension_type/message_background.json
+ *   catch_default       data/<namespace>/starcatcher/default_catch_modifiers.json       (one "add" item each)
+ *   minigame_default    data/<namespace>/starcatcher/default_minigame_modifiers.json
+ *   dimension           data/<namespace>/starcatcher/dimension_entries.json
+ *   bonemeal            data/<namespace>/starcatcher/bonemeal_interaction_drops.json
+ * The formats come from the mod's codecs (FishProperties, CatchInfo, Difficulty,
+ * SizeAndWeight, Textures, the fish restrictions, the modifiers, Treasure, Decoration,
+ * BonemealInteractionEntry, SCDataMaps and SCDataEntries). The "add" lists are wdUtils
+ * DataEntry files: every namespace's file is merged, and "remove" drops items that
+ * match exactly.
  */
 (function () {
   "use strict";
@@ -233,7 +249,72 @@
     { id: "prevent_frozen", label: "Prevent freezing", fields: [] },
     { id: "never_lose", label: "Never lose", fields: [] },
     { id: "disable_hit_sounds", label: "Disable hit sounds", fields: [] },
-    { id: "disable_miss_sounds", label: "Disable miss sounds", fields: [] }
+    { id: "disable_miss_sounds", label: "Disable miss sounds", fields: [] },
+    { id: "kimbe_marker", label: "Kimbe marker", fields: [] }
+  ];
+
+  // Catch modifiers: change what bites and what you get, rather than the minigame.
+  // They work on items, enchantments, effects and the default catch modifiers.
+  var CHANCE_TIP = "0 to 1. 1 means always, 0.5 means half the time.";
+  var CATCH_MODIFIERS = [
+    { id: "extra_golden_chance", label: "Extra golden chance", fields: [
+      { k: "weight", label: "Extra chance", type: "float", def: 0.01, tip: true, hint: "Added to the chance of the fish being golden. 0.01 is 1% more." },
+      { k: "only_for_perfect_catch", label: "Only for perfect catches", type: "bool", def: false }] },
+    { id: "adjust_lure_time", label: "Adjust lure time", fields: [
+      { k: "min_ticks_multiplier", label: "Min ticks multiplier", type: "float", def: 1, tip: true, hint: "Multiplies the shortest wait before a bite. Lower is faster." },
+      { k: "max_ticks_multiplier", label: "Max ticks multiplier", type: "float", def: 1, tip: true, hint: "Multiplies the longest wait before a bite. Lower is faster." },
+      { k: "chance_every_tick_multiplier", label: "Bite chance multiplier", type: "float", def: 1, tip: true, hint: "Multiplies the chance of a bite every tick. Higher is faster." }] },
+    { id: "increase_chance", label: "Increase chance of a fish", fields: [
+      { k: "fish", label: "Fish entry", type: "id", def: "", tip: true, hint: "The fish entry's id, e.g. `starcatcher:aurora`." },
+      { k: "extra_chance", label: "Extra chance", type: "int", def: 10, tip: true, hint: "Added to that fish's base chance." }] },
+    { id: "allowed_rarities", label: "Only these rarities", fields: [
+      { k: "rarities", label: "Rarities", type: "enumlist", options: readable(RARITIES), addLabel: "Add rarity" }] },
+    { id: "restricted_rarities", label: "Not these rarities", fields: [
+      { k: "rarities", label: "Rarities", type: "enumlist", options: readable(RARITIES), addLabel: "Add rarity" }] },
+    { id: "extra_base_catch", label: "Extra catch", fields: [
+      { k: "count", label: "Count", type: "int", def: 1, tip: true, hint: "How many extra of the caught item you get." },
+      { k: "only_for_perfect_catch", label: "Only for perfect catches", type: "bool", def: false }] },
+    { id: "award_treasure_on_perfect_catch", label: "Treasure on perfect catch", fields: [
+      { k: "chance", label: "Chance", type: "float", def: 0.5, tip: true, hint: CHANCE_TIP }] },
+    { id: "new_catch_increase", label: "New catch increase", fields: [
+      { k: "increase", label: "Increase", type: "int", def: 5, tip: true, hint: "Extra chance for fish the player has never caught." }] },
+    { id: "roll_percentile", label: "Bigger fish", fields: [
+      { k: "rolls", label: "Extra rolls", type: "int", def: 1, tip: true, hint: "Size is rolled this many extra times, keeping the biggest." }] },
+    { id: "quality_food_roll", label: "Quality food roll", fields: [
+      { k: "add_rolls", label: "Extra rolls", type: "float", def: 1 },
+      { k: "add_min_chance", label: "Extra min chance", type: "float", def: 0 },
+      { k: "only_for_percentile_below", label: "Only below percentile", type: "float", def: 100 },
+      { k: "only_for_perfect_catch", label: "Only for perfect catches", type: "bool", def: false },
+      { k: "only_for_golden", label: "Only for golden fish", type: "bool", def: false }],
+      hint: "For the Quality Food mod. Your catches roll for quality more times." },
+    { id: "fish_messages", label: "Messages in a bottle", fields: [
+      { k: "chance", label: "Chance", type: "float", def: 0.05, tip: true, hint: CHANCE_TIP }] },
+    { id: "vanilla_fishing_loot", label: "Vanilla fishing loot", fields: [
+      { k: "chance", label: "Chance", type: "float", def: 1, tip: true, hint: CHANCE_TIP }] },
+    { id: "force_fish_entity", label: "Catch the entity", fields: [
+      { k: "weight", label: "Chance", type: "float", def: 1, tip: true, hint: CHANCE_TIP + "\n\nCatches the fish's entity instead of its item." }] },
+    { id: "force_select_fish_from_entry", label: "Force a fish", fields: [
+      { k: "entry", label: "Fish entry", type: "id", def: "", tip: true, hint: "The fish entry's id, e.g. `starcatcher:aurora`." },
+      { k: "chance", label: "Chance", type: "float", def: 1, tip: true, hint: CHANCE_TIP }] },
+    { id: "ignore_daytime_restrictions", label: "Ignore time of day", fields: [
+      { k: "weight", label: "Chance", type: "float", def: 1, tip: true, hint: CHANCE_TIP }] },
+    { id: "ignore_weather_restrictions", label: "Ignore weather", fields: [
+      { k: "weight", label: "Chance", type: "float", def: 1, tip: true, hint: CHANCE_TIP }] },
+    { id: "hide_catch", label: "Hide catch", fields: [
+      { k: "weight", label: "Chance", type: "float", def: 1, tip: true, hint: CHANCE_TIP + "\n\nThe player can't see what they are catching." }] },
+    { id: "boost_throw_speed", label: "Boost throw speed", fields: [
+      { k: "multiplier", label: "Multiplier", type: "float", def: 2 }] },
+    { id: "survives_lava", label: "Lava fishing", fields: [] },
+    { id: "no_gravity", label: "No gravity", fields: [] },
+    { id: "cancel_golden", label: "No golden fish", fields: [] },
+    { id: "skip_minigame", label: "Skip minigame", fields: [] },
+    { id: "trigger_skip_minigame", label: "Trigger minigame skip", fields: [] },
+    { id: "skip_minigame_if_trigger_found", label: "Skip minigame if triggered", fields: [] },
+    { id: "remove_base_fished_item", label: "Remove caught item", fields: [] },
+    { id: "extra_exp_based_on_performance", label: "Extra exp from performance", fields: [] },
+    { id: "little_joys", label: "Little Joys loot", fields: [], hint: "For the Little Joys mod." },
+    { id: "quality_food", label: "Quality food", fields: [], hint: "For the Quality Food mod." },
+    { id: "empty", label: "Empty", fields: [], hint: "Does nothing. Use it with a guide text override to add a tooltip line." }
   ];
 
   function byType(list) {
@@ -243,6 +324,101 @@
   }
   var RESTRICTION_BY_TYPE = byType(RESTRICTIONS);
   var MODIFIER_BY_TYPE = byType(MODIFIERS);
+  var CATCH_BY_TYPE = byType(CATCH_MODIFIERS);
+  var ANY_MODIFIER_BY_TYPE = byType(CATCH_MODIFIERS.concat(MODIFIERS));
+  // Item, enchantment and effect modifiers can be either kind, so the picker shows both groups.
+  var ANY_MODIFIER_GROUPS = [{ label: "Catch modifiers", items: CATCH_MODIFIERS }, { label: "Minigame modifiers", items: MODIFIERS }];
+
+  // ---------------------------------------------------------------------
+  // Kinds of entries. `file` is the data map the entry goes in, `list` the "add" list file.
+  // Fish and fish tags are files of their own.
+  // ---------------------------------------------------------------------
+
+  var MOD = "starcatcher";
+  var KEY_TAG_HINT = "\n\nA #tag works too, for every entry in that tag.";
+  var KINDS = {
+    fish: { label: "Fish", cls: "k-fish" },
+    tag: { label: "Fish tag", cls: "k-tag" },
+    item_modifiers: { label: "Item modifiers", cls: "k-modifiers", file: "item/modifiers", keyLabel: "Item", suggest: "modItems",
+      keyHint: "The item that gives these modifiers, e.g. `starcatcher:copper_hook`. Hooks, bobbers, baits and hats use them when on the rod or worn." + KEY_TAG_HINT },
+    enchantment_modifiers: { label: "Enchantment modifiers", cls: "k-modifiers", file: "enchantment/modifiers", keyLabel: "Enchantment", suggest: "enchantments",
+      keyHint: "The enchantment that gives these modifiers, e.g. `minecraft:lure`.\n\n" +
+        "It counts on the rod being held, the rod's hook, bobber and bait, worn armor, and curios. The modifiers are added once per enchantment level." + KEY_TAG_HINT },
+    effect_modifiers: { label: "Effect modifiers", cls: "k-modifiers", file: "mob_effect/modifiers", keyLabel: "Effect", suggest: "effects",
+      keyHint: "The potion effect that gives these modifiers while the player has it, e.g. `minecraft:luck`." + KEY_TAG_HINT },
+    treasure: { label: "Treasure", cls: "k-treasure", file: "starcatcher/fish/treasures", keyLabel: "Fish entry", suggest: "fishEntries",
+      keyHint: "The fish entry this treasure is for, e.g. `starcatcher:aurora`, or a tag like `#starcatcher:rare_entries`.\n\nThe treasure is what the treasure chest in that fish's minigame gives." },
+    tackle_skin: { label: "Tackle skin", cls: "k-skin", file: "item/tackle_skin", keyLabel: "Template item", suggest: "templates",
+      keyHint: "The smithing template that puts this skin on a rod, e.g. `starcatcher:frog_smithing_template`." },
+    decoration: { label: "Aquarium decoration", cls: "k-aquarium", file: "item/aquarium_decoration", keyLabel: "Item", suggest: "decorations",
+      keyHint: "An item that can be placed inside an aquarium as decoration, e.g. `minecraft:brain_coral`." + KEY_TAG_HINT },
+    ground: { label: "Aquarium ground", cls: "k-aquarium", file: "item/aquarium_ground", keyLabel: "Item", suggest: "grounds",
+      keyHint: "An item that changes an aquarium's ground when used on it, e.g. `minecraft:sand`." + KEY_TAG_HINT },
+    message_background: { label: "Message background", cls: "k-message", file: "dimension_type/message_background", keyLabel: "Dimension type", suggest: "dimensionTypes",
+      keyHint: "The dimension type whose messages in a bottle use this background, e.g. `minecraft:overworld`." },
+    catch_default: { label: "Default catch modifier", cls: "k-default", list: "default_catch_modifiers" },
+    minigame_default: { label: "Default minigame modifier", cls: "k-default", list: "default_minigame_modifiers" },
+    dimension: { label: "Dimension entry", cls: "k-dimension", list: "dimension_entries" },
+    bonemeal: { label: "Bone meal drop", cls: "k-bonemeal", list: "bonemeal_interaction_drops" }
+  };
+  var KIND_ORDER = ["fish", "tag", "item_modifiers", "enchantment_modifiers", "effect_modifiers", "treasure", "tackle_skin",
+    "decoration", "ground", "message_background", "catch_default", "minigame_default", "dimension", "bonemeal"];
+  var MAP_KINDS = KIND_ORDER.filter(function (k) { return KINDS[k].file; });
+  var LIST_KINDS = KIND_ORDER.filter(function (k) { return KINDS[k].list; });
+  function mapPath(kind) { return "data/" + MOD + "/data_maps/" + KINDS[kind].file + ".json"; }
+  function listPath(kind) { return "data/" + state.pack.namespace + "/starcatcher/" + KINDS[kind].list + ".json"; }
+
+  // The mod's own "add" lists (src/generated/resources/data/starcatcher/starcatcher/). "Replace the
+  // mod's data" removes these, which only works when the removed item matches exactly.
+  var GOLDEN_PATCH = { "starcatcher:caught_fish_info": { rarity: "golden" }, "starcatcher:modifiers": [{ type: "starcatcher:extra_golden_chance", weight: 0.1 }] };
+  function bonemealDefaults(block, weights) {
+    var out = [];
+    ["worm", "almighty_worm", "seeking_worm"].forEach(function (w, i) {
+      out.push({ block: block, item: { identifier: "starcatcher:" + w }, weight: weights[i] });
+    });
+    ["worm", "almighty_worm", "seeking_worm"].forEach(function (w, i) {
+      out.push({ block: block, item: { data_components_patch: GOLDEN_PATCH, identifier: "starcatcher:" + w }, weight: weights[i + 3] });
+    });
+    return out;
+  }
+  var DEFAULT_LISTS = {
+    catch_default: [{ type: "starcatcher:fish_messages", chance: 0.05 }, { type: "starcatcher:little_joys" }, { type: "starcatcher:quality_food" },
+      { type: "starcatcher:quality_food_roll", add_rolls: 1 }, { type: "starcatcher:quality_food_roll", add_rolls: 4, only_for_perfect_catch: true },
+      { type: "starcatcher:quality_food_roll", add_min_chance: 1, only_for_golden: true },
+      { type: "starcatcher:quality_food_roll", add_min_chance: 0.5, add_rolls: 3, only_for_percentile_below: 20 },
+      { type: "starcatcher:extra_golden_chance", weight: 0.01 }, { type: "starcatcher:extra_golden_chance", only_for_perfect_catch: true, weight: 0.01 }],
+    minigame_default: [{ type: "starcatcher:kimbe_marker" }, { type: "starcatcher:spawn_treasure", chance: 0.02 }],
+    dimension: [{ dimension: "minecraft:overworld", looks_like: "overworld" }, { dimension: "minecraft:the_nether", looks_like: "the_nether" },
+      { dimension: "minecraft:the_end", looks_like: "the_end" }],
+    bonemeal: bonemealDefaults("#neoforge:villager_farmlands", [1485, 396, 99, 15, 4, 1])
+      .concat(bonemealDefaults("farmersdelight:rich_soil_farmland", [50, 30, 20, 5, 3, 2]))
+  };
+
+  var TACKLE_SKINS = ["base", "pearl", "kimbe", "frog", "colorful", "clear", "king", "valley", "survivor"].map(function (s) { return MOD + ":" + s; });
+  var INTERACTIONS = [["starcatcher:simple", "Simple"], ["starcatcher:coral_fan", "Coral fan"], ["starcatcher:kelp", "Kelp"],
+    ["starcatcher:seagrass", "Seagrass"], ["starcatcher:sea_pickle", "Sea pickle"], ["starcatcher:bone_meal", "Bone meal"]];
+  var LOOKS_LIKE = [["overworld", "Overworld"], ["the_nether", "The Nether"], ["the_end", "The End"]];
+  var GROUND_SAME = "starcatcher:missingno";
+
+  SUGGEST.modItems = ["almighty_worm", "worm", "seeking_worm", "copper_hook", "gold_hook", "stone_hook", "split_hook", "heavy_hook",
+    "frozen_hook", "mossy_hook", "shiny_hook", "clear_bobber", "cloud_bobber", "glowing_bobber", "leaf_bobber", "steady_bobber",
+    "slimey_bobber", "cherry_bait", "lush_bait", "sculk_bait", "legendary_bait", "fisherman_hat_red"].map(function (s) { return MOD + ":" + s; });
+  SUGGEST.enchantments = ["minecraft:lure", "minecraft:luck_of_the_sea", "minecraft:unbreaking", "minecraft:mending"];
+  SUGGEST.effects = ["minecraft:luck", "minecraft:unluck", "minecraft:dolphins_grace", "minecraft:conduit_power", "minecraft:night_vision", "minecraft:water_breathing"];
+  SUGGEST.fishEntries = ["#starcatcher:trash_entries", "#starcatcher:common_entries", "#starcatcher:uncommon_entries", "#starcatcher:rare_entries",
+    "#starcatcher:epic_entries", "#starcatcher:legendary_entries", "starcatcher:aurora", "starcatcher:joel"];
+  SUGGEST.fishIds = SUGGEST.fishEntries.slice(6);
+  SUGGEST.templates = ["clear", "colorful", "frog", "kimbe", "king", "pearl", "survivor", "valley"].map(function (s) { return MOD + ":" + s + "_smithing_template"; });
+  SUGGEST.decorations = ["minecraft:brain_coral", "minecraft:tube_coral_fan", "minecraft:kelp", "minecraft:seagrass", "minecraft:sea_pickle",
+    "minecraft:amethyst_cluster", "minecraft:bone_meal"];
+  SUGGEST.grounds = ["#starcatcher:aquarium_ground_blocks", "minecraft:sand", "minecraft:red_sand", "minecraft:gravel", "minecraft:mud", "minecraft:clay"];
+  SUGGEST.dimensionTypes = ["minecraft:overworld", "minecraft:overworld_caves", "minecraft:the_nether", "minecraft:the_end"];
+  SUGGEST.dimensions = ["minecraft:overworld", "minecraft:the_nether", "minecraft:the_end"];
+  SUGGEST.lootTables = ["minecraft:gameplay/fishing/treasure", "minecraft:gameplay/fishing/fish", "minecraft:gameplay/fishing/junk",
+    "minecraft:gameplay/fishing", "minecraft:chests/buried_treasure", "minecraft:chests/shipwreck_treasure", "minecraft:chests/ancient_city"];
+  SUGGEST.farmland = ["#neoforge:villager_farmlands", "minecraft:farmland", "farmersdelight:rich_soil_farmland", "minecraft:moss_block"];
+  SUGGEST.messageTextures = ["overworld", "nether", "end"].map(function (s) { return MOD + ":textures/gui/message/message_" + s + ".png"; });
+  SUGGEST.groundTextures = [GROUND_SAME, "minecraft:textures/block/sand.png", "minecraft:textures/block/gravel.png"];
 
   var SWEETSPOT_FIELDS = [
     // Laid out on a 4-column grid: Texture on its own line, then Behaviour (2 columns) +
@@ -318,18 +494,29 @@
   // State
   // ---------------------------------------------------------------------
 
-  var state = loadState() || {
-    pack: { name: "My Fish Pack", namespace: "my_fish_pack", description: "Custom Starcatcher fish", version: DEFAULT_VERSION, nsAuto: true },
-    fish: [],
-    selected: -1
-  };
+  function freshState() {
+    return {
+      pack: { name: "My Fish Pack", namespace: "my_fish_pack", description: "Custom Starcatcher data", version: DEFAULT_VERSION,
+        nsAuto: true, replace: false },
+      entries: [],
+      selected: -1
+    };
+  }
+  var state = loadState() || freshState();
 
   function loadState() {
     try {
       var raw = localStorage.getItem(STORAGE_KEY);
       if (!raw) return null;
       var s = JSON.parse(raw);
-      if (!s || !s.pack || !Array.isArray(s.fish)) return null;
+      if (!s || !s.pack) return null;
+      // Saves from before other kinds of entries existed only had fish.
+      if (!Array.isArray(s.entries) && Array.isArray(s.fish)) {
+        s.entries = s.fish.map(function (f) { f.kind = "fish"; return f; });
+        delete s.fish;
+      }
+      if (!Array.isArray(s.entries)) return null;
+      s.entries = s.entries.filter(function (e) { return e && KINDS[e.kind]; });
       return s;
     } catch (e) {
       return null;
@@ -364,14 +551,45 @@
     };
   }
 
-  // A file name no other fish in the same namespace uses (`except` = the fish being renamed).
-  function uniquePath(base, except) {
+  // Kinds saved as files of their own (with a file name) rather than inside a shared file.
+  function hasPath(kind) { return kind === "fish" || kind === "tag"; }
+
+  // A file name no other entry of that kind in the same namespace uses (`except` = the entry being renamed).
+  function uniquePath(kind, base, except) {
     var ns = except ? fishNs(except) : state.pack.namespace;
     var used = {};
-    state.fish.forEach(function (f) { if (f !== except && fishNs(f) === ns) used[f.path] = true; });
+    state.entries.forEach(function (f) { if (f.kind === kind && f !== except && fishNs(f) === ns) used[f.path] = true; });
     var p = base, i = 2;
     while (used[p]) { p = base + "_" + i; i++; }
     return p;
+  }
+
+  // Where a fish or tag file goes in the zip.
+  function filePath(e) {
+    return "data/" + fishNs(e) + (e.kind === "tag" ? "/tags/starcatcher/fish/" : "/starcatcher/fish/") + e.path + ".json";
+  }
+
+  function newEntry(kind) {
+    switch (kind) {
+      case "fish": return { kind: kind, path: uniquePath(kind, "new_fish"), pathAuto: true, data: newFishData() };
+      case "tag": return { kind: kind, path: uniquePath(kind, "super_custom_rarity"), data: { values: [] } };
+      case "item_modifiers": case "enchantment_modifiers": case "effect_modifiers":
+        return { kind: kind, key: "", data: { modifiers: [] } };
+      case "treasure": return { kind: kind, key: "", data: { loot_tables: [], stacks: [], blacklist: [] } };
+      case "tackle_skin": return { kind: kind, key: "", data: { skin: TACKLE_SKINS[0] } };
+      case "decoration": return { kind: kind, key: "", data: { interaction: INTERACTIONS[0][0], scale: 1, random_scale: 0, offset: [0, 0, 0], random_offset: [0, 0, 0] } };
+      case "ground": return { kind: kind, key: "", data: { texture: GROUND_SAME } };
+      case "message_background": return { kind: kind, key: "", data: { texture: "" } };
+      case "catch_default": return { kind: kind, data: newModifier(CATCH_MODIFIERS[0]) };
+      case "minigame_default": return { kind: kind, data: newModifier(MODIFIERS[0]) };
+      case "dimension": return { kind: kind, data: { dimension: "", looks_like: "overworld" } };
+      case "bonemeal": return { kind: kind, data: { block: "#neoforge:villager_farmlands", item: { identifier: "", count: 1 }, weight: 10 } };
+    }
+  }
+  function newModifier(schema) {
+    var m = { type: "starcatcher:" + schema.id };
+    Object.assign(m, defaults(schema.fields));
+    return m;
   }
 
   // The file name follows the item id ("minecraft:salmon" -> "salmon") until
@@ -418,6 +636,15 @@
   function fitTip(tip) {
     var text = tip.querySelector(".tip-text");
     text.style.left = "";
+    text.classList.remove("below");
+    // The page scrolls under the site header, so open the bubble below the (?) when it would
+    // poke up past the top of the scroll area (or of the sidebar, which scrolls on its own).
+    var top = 8;
+    var scroller = document.querySelector(".content");
+    if (scroller) top = Math.max(top, scroller.getBoundingClientRect().top + 8);
+    var sideBox = tip.closest(".sidebar");
+    if (sideBox && getComputedStyle(sideBox).overflowY !== "visible") top = Math.max(top, sideBox.getBoundingClientRect().top + 8);
+    if (text.getBoundingClientRect().top < top) text.classList.add("below");
     var r = text.getBoundingClientRect();
     var right = window.innerWidth - 12;
     var side = tip.closest(".sidebar");
@@ -518,10 +745,11 @@
   // A dropdown of known ids plus "Custom…", which shows a box to type any id.
   // A value that isn't in the list (e.g. imported from another mod) opens in custom mode.
   function selectOrCustom(obj, key, options, f) {
-    if (obj[key] === undefined) obj[key] = options[0];
-    var isCustom = options.indexOf(obj[key]) === -1;
+    var ids = options.map(optValue);
+    if (obj[key] === undefined) obj[key] = ids[0];
+    var isCustom = ids.indexOf(obj[key]) === -1;
     var sel = el("select", { "aria-label": f.label });
-    options.forEach(function (o) { sel.appendChild(el("option", { value: o, text: o })); });
+    options.forEach(function (o) { sel.appendChild(el("option", { value: optValue(o), text: Array.isArray(o) ? o[1] : o })); });
     sel.appendChild(el("option", { value: "__custom", text: "Custom…" }));
     sel.value = isCustom ? "__custom" : obj[key];
     var holder = { v: isCustom ? obj[key] : "" };
@@ -673,12 +901,24 @@
     ]);
   }
 
-  // Lists whose items carry a "type" (restrictions, minigame modifiers).
+  // The <option>s for a list of types. `schemaList` is a list of schemas, or of
+  // { label, items } groups shown as <optgroup>s.
+  function typeOptions(sel, schemaList) {
+    schemaList.forEach(function (t) {
+      if (t.items) {
+        var group = el("optgroup", { label: t.label });
+        typeOptions(group, t.items);
+        sel.appendChild(group);
+      } else sel.appendChild(el("option", { value: "starcatcher:" + t.id, text: t.label }));
+    });
+  }
+
+  // Lists whose items carry a "type" (restrictions, modifiers).
   // allowCustom adds a "Custom" choice and makes unknown types editable as raw JSON.
   function typedListEditor(f, arr, schemaList, byTypeMap, what, allowCustom) {
     var picker = el("select", { "aria-label": "Type of " + what + " to add" });
     picker.appendChild(el("option", { value: "", text: "Choose a " + what + "…" }));
-    schemaList.forEach(function (t) { picker.appendChild(el("option", { value: "starcatcher:" + t.id, text: t.label })); });
+    typeOptions(picker, schemaList);
     if (allowCustom) picker.appendChild(el("option", { value: "custom", text: "Custom (raw JSON)" }));
     var addBtn = el("button", { type: "button", class: "ghost small", text: "+ Add", onclick: function () {
       if (!picker.value) { picker.focus(); return; }
@@ -694,7 +934,7 @@
       var schema = byTypeMap[item.type];
       // The type id sits next to the name (not for custom: it has its own Type box).
       var title = el("span", { class: "title" }, schema || !allowCustom
-        ? [schema ? schema.label : "Unknown type", " ", el("small", { class: "type-id", text: item.type || "" })]
+        ? [schema ? schema.label : "Unknown type", " ", el("small", { class: "type-id", text: item.type || "" }), schema && schema.hint ? makeTip(schema.hint) : null]
         : ["Custom"]);
       var card = el("div", { class: "card" }, [el("div", { class: "card-head divided" }, [title, removeButton(remove, what)])]);
       var refresh = null;
@@ -786,6 +1026,90 @@
     return typedListEditor(f, obj[f.k], MODIFIERS, MODIFIER_BY_TYPE, "modifier");
   }
 
+  function addButton(label, onclick) {
+    return el("div", { class: "add-row" }, [el("button", { type: "button", class: "ghost small", text: "+ " + label, onclick: onclick })]);
+  }
+
+  // One ingredient: {"item": "..."} or {"tag": "..."}, typed as an id or a #tag.
+  function ingredientInput(ing) {
+    var holder = { v: ing.tag ? "#" + ing.tag : (ing.item || "") };
+    return textInput(holder, "v", { type: "id", tags: true, placeholder: "minecraft:fishing_rod or #minecraft:enchantable/fishing", onSet: function (v) {
+      delete ing.item; delete ing.tag;
+      if (v.charAt(0) === "#") ing.tag = v.slice(1); else ing.item = v;
+    } });
+  }
+  function ingredientListEditor(obj, f) {
+    if (!Array.isArray(obj[f.k])) obj[f.k] = [];
+    var arr = obj[f.k];
+    return listEditor(f, arr, function (ing, i, remove) {
+      return el("div", { class: "row" }, [ingredientInput(ing), removeButton(remove, "entry")]);
+    }, addButton(f.addLabel || "Add", function () { arr.push({ item: "" }); rerender(); }));
+  }
+
+  // Optional data components for a MaybeStack ({identifier, count, data_components_patch}),
+  // typed as JSON. Empty leaves the field out. Invalid JSON is flagged (badRaw) and blocks the download.
+  var PATCH_HINT = "Optional. Data components to put on the item, as a JSON object, e.g. a custom name.\n\n" +
+    "Example `{\"minecraft:custom_name\": \"\\\"Lucky Worm\\\"\"}`\n\nLeave empty for a plain item.";
+  function componentsField(stack) {
+    var box = el("textarea", { class: "raw-json", spellcheck: "false", rows: "2", placeholder: '{"minecraft:custom_name": "\\"Lucky Worm\\""}' });
+    box.value = stack.data_components_patch ? JSON.stringify(stack.data_components_patch, null, 2) : "";
+    if (badRaw.has(stack)) box.classList.add("invalid");
+    box.addEventListener("input", function () {
+      var text = box.value.trim(), v = null, ok = true;
+      if (text) { try { v = JSON.parse(text); } catch (e) { ok = false; } ok = ok && !!v && typeof v === "object" && !Array.isArray(v); }
+      box.classList.toggle("invalid", !ok);
+      if (!ok) badRaw.set(stack, true);
+      else {
+        badRaw.delete(stack);
+        if (text) stack.data_components_patch = v; else delete stack.data_components_patch;
+      }
+      changed();
+    });
+    return labelled({ label: "Components (JSON)", tip: true, hint: PATCH_HINT }, box);
+  }
+
+  // Item, count and components of a MaybeStack, as a grid plus the components box.
+  function stackFields(stack, itemLabel, itemHint, alert) {
+    if (stack.count === undefined) stack.count = 1;
+    return [el("div", { class: "grid" }, [
+      labelled({ label: itemLabel, tip: true, alert: alert, hint: itemHint }, textInput(stack, "identifier", { type: "id" })),
+      labelled({ label: "Count" }, numberInput(stack, "count", false))
+    ]), componentsField(stack)];
+  }
+
+  // Treasure items: [{stack: {identifier, count}, weight}]
+  function weightedStackListEditor(obj, f) {
+    if (!Array.isArray(obj[f.k])) obj[f.k] = [];
+    var arr = obj[f.k];
+    return listEditor(f, arr, function (item, i, remove) {
+      if (!item.stack || typeof item.stack !== "object") item.stack = { identifier: "" };
+      if (item.stack.count === undefined) item.stack.count = 1;
+      if (item.weight === undefined) item.weight = 1;
+      var card = el("div", { class: "card" }, [
+        el("div", { class: "card-head" }, [el("span", { class: "title", text: "#" + (i + 1) }), removeButton(remove, "item")])
+      ]);
+      card.appendChild(el("div", { class: "grid" }, [
+        labelled({ label: "Item", tip: true, hint: "The item id, e.g. `minecraft:diamond`." }, textInput(item.stack, "identifier", { type: "id" })),
+        labelled({ label: "Count" }, numberInput(item.stack, "count", false)),
+        labelled({ label: "Weight", tip: true, hint: "How likely this one is picked compared to the other items and loot tables." }, numberInput(item, "weight", false))
+      ]));
+      card.appendChild(componentsField(item.stack));
+      return card;
+    }, addButton(f.addLabel || "Add item", function () { arr.push({ stack: { identifier: "", count: 1 }, weight: 1 }); rerender(); }));
+  }
+
+  // A Vec3 ([x, y, z]) as three number boxes.
+  function vec3Field(obj, key, f) {
+    if (!Array.isArray(obj[key]) || obj[key].length !== 3) obj[key] = [0, 0, 0];
+    var v = obj[key];
+    return el("div", null, [
+      el("span", { class: "field-label" }, [f.label, f.hint ? makeTip(f.hint) : null]),
+      el("div", { class: "grid" }, ["X", "Y", "Z"].map(function (axis, i) {
+        return labelled({ label: axis }, numberInput(v, i, true));
+      }))
+    ]);
+  }
+
   // The JSON that goes into the zip: same as the edited object, minus empty
   // optional lists (add_modifiers_on_hit is optional in the mod's codec).
   function exportData(data) {
@@ -863,7 +1187,7 @@
   var previewEl = null;
   // Which editor sections are open; remembered across reloads in this browser.
   var SECTIONS_KEY = "starcatcher-datapack-generator-sections";
-  var openSections = { info: true, size: true, restrictions: true, difficulty: true, textures: false, json: true };
+  var openSections = { info: true, size: true, restrictions: true, difficulty: true, textures: false, main: true, json: true };
   try { Object.assign(openSections, JSON.parse(localStorage.getItem(SECTIONS_KEY)) || {}); } catch (e) { /* storage unavailable */ }
 
   function section(id, title, children, tip) {
@@ -973,24 +1297,65 @@
     ]);
   }
 
-  // Shows where the fish's JSON will go, e.g. data/my_pack/starcatcher/fish/salmon.json
+  // Shows where the entry will go, e.g. data/my_pack/starcatcher/fish/salmon.json
   function updateFullPath() {
     var out = document.getElementById("full-path");
-    var fish = state.fish[state.selected];
-    if (out && fish) out.textContent = "data/" + fishNs(fish) + "/starcatcher/fish/" + fish.path + ".json";
+    var e = state.entries[state.selected];
+    if (!out || !e) return;
+    out.textContent = hasPath(e.kind) ? filePath(e) : KINDS[e.kind].file ? mapPath(e.kind) : listPath(e.kind);
+  }
+
+  function flash(btn, text) {
+    var old = btn.textContent;
+    btn.style.width = btn.offsetWidth + "px"; // keep the button's size while the text is shorter
+    btn.textContent = text;
+    setTimeout(function () { btn.textContent = old; btn.style.width = ""; }, 1200);
   }
 
   function renderEditor() {
     editorEl.textContent = "";
     previewEl = null;
-    var fish = state.fish[state.selected];
-    if (!fish) {
+    var e = state.entries[state.selected];
+    if (!e) {
       editorEl.appendChild(el("div", { class: "editor-empty" }, [
-        el("p", { text: state.fish.length ? "Pick a fish on the left to edit it." : "Your pack has no fish yet." }),
-        el("button", { type: "button", text: "+ Add your first fish", onclick: addFish })
+        el("p", { text: state.entries.length ? "Pick an entry on the left to edit it." : "Your pack has no entries yet." }),
+        el("button", { type: "button", text: "+ Add your first fish", onclick: function () { addEntry("fish"); } })
       ]));
       return;
     }
+    var parts = e.kind === "fish" ? fishEditor(e) : e.kind === "tag" ? tagEditor(e) : KINDS[e.kind].file ? mapEntryEditor(e) : listEntryEditor(e);
+    parts.forEach(function (p) { editorEl.appendChild(p); });
+
+    previewEl = el("pre", { class: "json" });
+    var copyBtn = el("button", { type: "button", class: "ghost small", text: "Copy JSON", onclick: function () {
+      var text = previewEl.textContent;
+      if (navigator.clipboard) navigator.clipboard.writeText(text).then(function () { flash(copyBtn, "Copied"); });
+    } });
+    var note = hasPath(e.kind) ? null : el("p", { class: "section-note",
+      text: "Shown on its own. Every " + KINDS[e.kind].label.toLowerCase() + " entry in the pack goes into this one file." });
+    editorEl.appendChild(section("json", "JSON preview", [note, el("div", { class: "row", style: "margin-bottom:8px" }, [copyBtn]), previewEl]));
+    updateFullPath();
+    renderPreview();
+  }
+
+  // File name box for fish and tags, with the full path under it. Its label also carries
+  // the "general" alert (problems that don't belong to one field).
+  function pathRow(e, hint, onInput) {
+    var pathInput = el("input", { type: "text", spellcheck: "false", autocomplete: "off", value: e.path, "aria-label": "File name" });
+    pathInput.addEventListener("input", function () {
+      var v = pathInput.value.trim();
+      pathInput.classList.toggle("invalid", !PATH_RE.test(v));
+      e.path = v;
+      if (onInput) onInput(v);
+      changed();
+    });
+    return { input: pathInput, row: el("div", { class: "file-row" }, [
+      labelled({ label: "File name", tip: true, alert: ["path", "general"], hint: hint }, pathInput),
+      el("code", { class: "full-path", id: "full-path" })
+    ]) };
+  }
+
+  function fishEditor(fish) {
     var d = fish.data;
     d.catch_info = d.catch_info || {};
     d.catch_info.item = d.catch_info.item || { identifier: "" };
@@ -1001,34 +1366,22 @@
 
     var ci = d.catch_info;
 
-    // Header: file name + remove
-    var pathInput = el("input", { type: "text", spellcheck: "false", autocomplete: "off", value: fish.path, "aria-label": "File name" });
-    pathInput.addEventListener("input", function () {
-      var v = pathInput.value.trim();
-      pathInput.classList.toggle("invalid", !PATH_RE.test(v));
-      fish.path = v;
-      fish.pathAuto = v === ""; // typing a name stops it following the item; clearing it resumes
-      changed();
-    });
+    // File name sits at the top, with the full path it will be saved to.
+    var path = pathRow(fish, "The file name on which the json will save to.\n\n" +
+      "If another datapack contains the same file name, under the same Datapack Namespace, it will be overridden.\n\n" +
+      "Making your datapack's namespace `starcatcher`, and your fish `aurora` will override starcatcher's built-in json.",
+      function (v) { fish.pathAuto = v === ""; }); // typing a name stops it following the item; clearing it resumes
+    var pathInput = path.input;
 
     function syncPathToItem(item) {
       if (!followsItem(fish)) return;
       var p = pathFromItem(item);
       if (!p) return;
-      fish.path = uniquePath(p, fish);
+      fish.path = uniquePath("fish", p, fish);
       fish.pathAuto = true;
       pathInput.value = fish.path;
       pathInput.classList.remove("invalid");
     }
-
-    // File name sits at the top, with the full path it will be saved to. Its label also
-    // carries the "general" alert (problems that don't belong to one field).
-    editorEl.appendChild(el("div", { class: "file-row" }, [
-      labelled({ label: "File name", tip: true, alert: ["path", "general"], hint: "The file name on which the json will save to.\n\n" +
-        "If another datapack contains the same file name, under the same Datapack Namespace, it will be overridden.\n\n" +
-        "Making your datapack's namespace `starcatcher`, and your fish `aurora` will override starcatcher's built-in json." }, pathInput),
-      el("code", { class: "full-path", id: "full-path" })
-    ]));
 
     var itemHolder = ci.item;
     var infoLeft = [
@@ -1088,12 +1441,6 @@
     } });
 
     // Copy / paste the whole difficulty block through the clipboard, to reuse it on another fish.
-    function flash(btn, text) {
-      var old = btn.textContent;
-      btn.style.width = btn.offsetWidth + "px"; // keep the button's size while the text is shorter
-      btn.textContent = text;
-      setTimeout(function () { btn.textContent = old; btn.style.width = ""; }, 1200);
-    }
     var copyDiffBtn = el("button", { type: "button", class: "ghost small clip-btn", text: "Copy", title: "Copy difficulty", onclick: function () {
       var text = JSON.stringify(d.difficulty, null, 2);
       if (!navigator.clipboard) { window.prompt("Copy this difficulty:", text); return; }
@@ -1145,31 +1492,219 @@
       ])
     ];
 
-    previewEl = el("pre", { class: "json" });
-    var copyBtn = el("button", { type: "button", class: "ghost small", text: "Copy JSON", onclick: function () {
-      var text = previewEl.textContent;
-      if (navigator.clipboard) navigator.clipboard.writeText(text).then(function () { flash(copyBtn, "Copied"); });
-    } });
+    return [path.row,
+      section("info", "Fish Info", basics),
+      section("size", "Size and weight", size),
+      section("restrictions", "Restrictions", restrictions),
+      section("difficulty", "Minigame difficulty", difficulty),
+      section("textures", "Minigame textures", textures, "Minigame art. Change these only if you ship a resource pack with your own textures.")];
+  }
 
-    editorEl.appendChild(section("info", "Fish Info", basics));
-    editorEl.appendChild(section("size", "Size and weight", size));
-    editorEl.appendChild(section("restrictions", "Restrictions", restrictions));
-    editorEl.appendChild(section("difficulty", "Minigame difficulty", difficulty));
-    editorEl.appendChild(section("textures", "Minigame textures", textures, "Minigame art. Change these only if you ship a resource pack with your own textures."));
-    editorEl.appendChild(section("json", "JSON preview", [el("div", { class: "row", style: "margin-bottom:8px" }, [copyBtn]), previewEl]));
+  function tagEditor(e) {
+    var path = pathRow(e, "The tag's name. A fish tag is a group of fish entries that other files can use as `#namespace:name`, e.g. as a treasure's fish entry.\n\n" +
+      "Using the namespace `starcatcher` and a name like `rare_entries` changes that tag of the mod.");
+    return [path.row, section("main", "Fish tag", [idListEditor(e.data, { k: "values", label: "Fish entries", tags: true, suggest: "fishIds",
+      addLabel: "Add fish entry", alert: "values", tip: true,
+      hint: "Fish entry ids, e.g. `starcatcher:aurora`. The id is the namespace and file name of the fish's JSON.\n\nA #tag adds every entry of that tag." })])];
+  }
 
-    updateFullPath();
+  function keyRow(e) {
+    var k = KINDS[e.kind];
+    return el("div", { class: "file-row" }, [
+      labelled({ label: k.keyLabel, tip: true, alert: ["key", "general"], hint: k.keyHint }, textInput(e, "key", { type: "id", tags: true, suggest: k.suggest })),
+      el("code", { class: "full-path", id: "full-path" })
+    ]);
+  }
 
-    renderPreview();
+  function mapEntryEditor(e) {
+    var d = e.data;
+    var out = [keyRow(e)];
+    if (e.kind === "item_modifiers" || e.kind === "enchantment_modifiers" || e.kind === "effect_modifiers") {
+      var what = e.kind === "item_modifiers" ? "item" : e.kind === "enchantment_modifiers" ? "enchantment" : "effect";
+      if (!Array.isArray(d.modifiers)) d.modifiers = [];
+      out.push(section("main", "Modifiers", [typedListEditor({ label: "Modifiers", tipText: "What the " + what + " does while fishing. All of them apply together.\n\n" +
+        "Catch modifiers change what bites and what you get. Minigame modifiers change the minigame." },
+        d.modifiers, ANY_MODIFIER_GROUPS, ANY_MODIFIER_BY_TYPE, "modifier", true)]));
+    } else if (e.kind === "treasure") {
+      out.push(section("main", "Treasure", [
+        el("p", { class: "section-note", text: "When the treasure chest is opened, one loot table or item is picked by weight." }),
+        objListEditor(d, { k: "loot_tables", label: "Loot tables", addLabel: "Add loot table", fields: [
+          { k: "loot_table", label: "Loot table", type: "id", suggest: "lootTables", tip: true, hint: "A loot table id, e.g. `minecraft:gameplay/fishing/treasure`." },
+          { k: "weight", label: "Weight", type: "int", def: 1 }] }),
+        weightedStackListEditor(d, { k: "stacks", label: "Items", addLabel: "Add item" }),
+        ingredientListEditor(d, { k: "blacklist", label: "Never give", addLabel: "Add item or tag", tip: true,
+          hint: "Items the loot tables can't give. An item id or a #tag." })
+      ]));
+    } else if (e.kind === "tackle_skin") {
+      out.push(section("main", "Tackle skin", [el("div", { class: "grid" }, [
+        labelled({ label: "Skin", tip: true, hint: "The skin the template puts on the rod. Pick Custom for a skin added by another mod." },
+          selectOrCustom(d, "skin", TACKLE_SKINS, { label: "Skin", customPlaceholder: "mymod:my_skin" }))
+      ])]));
+    } else if (e.kind === "decoration") {
+      out.push(section("main", "Aquarium decoration", [
+        el("div", { class: "grid" }, [
+          labelled({ label: "Interaction", tip: true, hint: "How the decoration is drawn and behaves in the aquarium.\n\nSimple just shows the item. Pick Custom for one added by another mod." },
+            selectOrCustom(d, "interaction", INTERACTIONS, { label: "Interaction", customPlaceholder: "mymod:my_interaction" })),
+          labelled({ label: "Scale", tip: true, hint: "Size of the decoration. 1 is normal size." }, numberInput(d, "scale", true)),
+          labelled({ label: "Random scale", tip: true, hint: "Up to this much is added to or taken from the scale of each one placed. 0 for none." }, numberInput(d, "random_scale", true))
+        ]),
+        vec3Field(d, "offset", { label: "Offset", hint: "Moves the decoration from where it's placed, in blocks." }),
+        vec3Field(d, "random_offset", { label: "Random offset", hint: "Each one placed moves up to this much in a random direction, in blocks." })
+      ]));
+    } else if (e.kind === "ground") {
+      out.push(section("main", "Aquarium ground", [fieldsGrid(d, [
+        { k: "texture", label: "Ground texture", type: "text", suggest: "groundTextures", size: "full", alert: "texture", tip: true,
+          hint: "The texture the aquarium's ground uses, e.g. `minecraft:textures/block/sand.png`.\n\n`starcatcher:missingno` uses the block's own texture." }
+      ])]));
+    } else if (e.kind === "message_background") {
+      out.push(section("main", "Message background", [fieldsGrid(d, [
+        { k: "texture", label: "Background texture", type: "text", suggest: "messageTextures", size: "full", alert: "texture", tip: true,
+          hint: "The texture behind the letter, e.g. `starcatcher:textures/gui/message/message_overworld.png`. It needs a resource pack if it's your own." }
+      ])]));
+    }
+    return out;
+  }
+
+  // One modifier as a whole entry: a type dropdown, then its fields. Changing the type
+  // starts the fields over from that type's defaults.
+  function modifierEntryEditor(e, schemas, byTypeMap) {
+    var m = e.data;
+    var schema = byTypeMap[m.type];
+    var sel = el("select", { "aria-label": "Modifier" });
+    typeOptions(sel, schemas);
+    sel.appendChild(el("option", { value: "custom", text: "Custom (raw JSON)" }));
+    sel.value = schema ? m.type : "custom";
+    sel.addEventListener("change", function () {
+      var keep = sel.value === "custom" ? { type: schema ? "" : m.type } : newModifier(byTypeMap[sel.value]);
+      Object.keys(m).forEach(function (k) { delete m[k]; });
+      Object.assign(m, keep);
+      rerender();
+    });
+    var body = schema
+      ? [schema.hint ? el("p", { class: "section-note", text: schema.hint }) : null,
+        schema.fields.length ? fieldsGrid(m, schema.fields) : el("p", { class: "hint", text: "This modifier has no settings." }),
+        fieldsGrid(m, [TRANSLATION])]
+      : [customEditor(m, "modifier")];
+    return [el("div", { class: "file-row" }, [
+      labelled({ label: "Modifier", tip: true, alert: "general", hint: KINDS[e.kind].label + "s apply to every fishing trip, on top of the rod's own modifiers." }, sel),
+      el("code", { class: "full-path", id: "full-path" })
+    ]), section("main", schema ? schema.label : "Custom modifier", body)];
+  }
+
+  function listEntryEditor(e) {
+    var d = e.data;
+    if (e.kind === "catch_default") return modifierEntryEditor(e, CATCH_MODIFIERS, CATCH_BY_TYPE);
+    if (e.kind === "minigame_default") return modifierEntryEditor(e, MODIFIERS, MODIFIER_BY_TYPE);
+    var head = el("div", { class: "file-row" }, [alertSlot("general"), el("code", { class: "full-path", id: "full-path" })]);
+    if (e.kind === "dimension") {
+      return [head, section("main", "Dimension entry", [
+        el("p", { class: "section-note", text: "Tells Starcatcher which of the three dimensions a modded dimension counts as, for fish that need a dimension." }),
+        el("div", { class: "grid" }, [
+          labelled({ label: "Dimension", tip: true, alert: "dimension", hint: "The dimension's id, e.g. `mymod:deep_ocean`." },
+            textInput(d, "dimension", { type: "id", suggest: "dimensions" })),
+          labelled({ label: "Counts as", tip: true, hint: "Fish that need this dimension can be caught in it." }, selectInput(d, "looks_like", LOOKS_LIKE))
+        ])
+      ])];
+    }
+    if (e.kind === "bonemeal") {
+      if (!d.item || typeof d.item !== "object") d.item = { identifier: "" };
+      return [head, section("main", "Bone meal drop", [
+        el("p", { class: "section-note", text: "Using bone meal on the block can drop the item. One drop is picked by weight from every drop for that block." }),
+        el("div", { class: "grid" }, [
+          labelled({ label: "Block", tip: true, alert: "block", hint: "The block bone meal is used on, e.g. `minecraft:farmland`. A #tag works too." },
+            textInput(d, "block", { type: "id", tags: true, suggest: "farmland" })),
+          labelled({ label: "Weight", tip: true, hint: "How likely this drop is compared to the other drops for the block." }, numberInput(d, "weight", false))
+        ])
+      ].concat(stackFields(d.item, "Item", "The item that drops, e.g. `starcatcher:worm`.", "item")))];
+    }
+    return [head];
+  }
+
+  // The JSON one entry adds to its shared file: a data map value or an "add" list item.
+  function mapValue(e) {
+    var d = e.data;
+    switch (e.kind) {
+      case "item_modifiers": case "enchantment_modifiers": case "effect_modifiers": return exportData(d.modifiers || []);
+      case "treasure": {
+        var t = {};
+        ["loot_tables", "stacks", "blacklist"].forEach(function (k) { if ((d[k] || []).length) t[k] = clone(d[k]); });
+        (t.stacks || []).forEach(function (s) { if (s.stack && s.stack.count === 1) delete s.stack.count; });
+        return t;
+      }
+      case "tackle_skin": return d.skin;
+      case "decoration": {
+        var o = { interaction: d.interaction, scale: d.scale };
+        if ((d.offset || []).some(Boolean)) o.offset = clone(d.offset);
+        if (d.random_scale) o.random_scale = d.random_scale;
+        if ((d.random_offset || []).some(Boolean)) o.random_offset = clone(d.random_offset);
+        return o;
+      }
+      case "ground": case "message_background": return d.texture;
+      case "bonemeal": {
+        var b = clone(d);
+        if (b.item && b.item.count === 1) delete b.item.count;
+        return b;
+      }
+      default: return exportData(d);
+    }
+  }
+
+  function mapJson(values) { return state.pack.replace ? { replace: true, values: values } : { values: values }; }
+
+  // Same JSON with keys sorted, to compare entries with the mod's defaults.
+  function canon(v) {
+    if (Array.isArray(v)) return "[" + v.map(canon).join(",") + "]";
+    if (v && typeof v === "object") return "{" + Object.keys(v).sort().map(function (k) { return JSON.stringify(k) + ":" + canon(v[k]); }).join(",") + "}";
+    return JSON.stringify(v);
+  }
+  // An "add" list file. With "Replace the mod's data", the mod's own items are removed,
+  // except ones the pack adds back (remove would drop those too).
+  function listJson(kind, add) {
+    var json = { add: add };
+    if (state.pack.replace) {
+      var added = add.map(canon);
+      var remove = DEFAULT_LISTS[kind].filter(function (x) { return added.indexOf(canon(x)) === -1; });
+      if (remove.length) json.remove = remove;
+    }
+    return json;
+  }
+  function tagJson(e) {
+    return state.pack.replace ? { replace: true, values: e.data.values } : { values: e.data.values };
+  }
+
+  // Every file that goes in the zip: { path, json }
+  function packFiles() {
+    var files = [];
+    state.entries.forEach(function (e) {
+      if (e.kind === "fish") files.push({ path: filePath(e), json: exportData(e.data) });
+      if (e.kind === "tag") files.push({ path: filePath(e), json: tagJson(e) });
+    });
+    MAP_KINDS.forEach(function (kind) {
+      var list = state.entries.filter(function (e) { return e.kind === kind; });
+      if (!list.length) return;
+      var values = {};
+      list.forEach(function (e) { values[e.key] = mapValue(e); });
+      files.push({ path: mapPath(kind), json: mapJson(values) });
+    });
+    LIST_KINDS.forEach(function (kind) {
+      var list = state.entries.filter(function (e) { return e.kind === kind; });
+      if (list.length) files.push({ path: listPath(kind), json: listJson(kind, list.map(mapValue)) });
+    });
+    return files;
   }
 
   function renderPreview() {
-    var fish = state.fish[state.selected];
-    if (!fish || !previewEl) return;
-    previewEl.textContent = JSON.stringify(exportData(fish.data), null, 2);
+    var e = state.entries[state.selected];
+    if (!e || !previewEl) return;
+    var json;
+    if (e.kind === "fish") json = exportData(e.data);
+    else if (e.kind === "tag") json = tagJson(e);
+    else if (KINDS[e.kind].file) { var values = {}; values[e.key || ""] = mapValue(e); json = mapJson(values); }
+    else json = listJson(e.kind, [mapValue(e)]);
+    previewEl.textContent = JSON.stringify(json, null, 2);
     // Fill each field's "!" slot with its problems (red for errors, yellow for warnings).
     var byField = {};
-    fishIssues(fish, state.selected).forEach(function (p) { (byField[p.field] = byField[p.field] || []).push(p); });
+    entryIssues(e, state.selected).forEach(function (p) { (byField[p.field] = byField[p.field] || []).push(p); });
     Array.prototype.forEach.call(editorEl.querySelectorAll("[data-alert]"), function (slot) {
       var list = byField[slot.dataset.alert];
       slot.textContent = "";
@@ -1185,28 +1720,47 @@
   }
 
   // ---------------------------------------------------------------------
-  // Fish list
+  // Entry list
   // ---------------------------------------------------------------------
 
   var listEl = document.getElementById("fish-list");
   var emptyEl = document.getElementById("fish-empty");
 
+  function modifierLabel(m) {
+    var schema = ANY_MODIFIER_BY_TYPE[m && m.type];
+    return schema ? schema.label : (m && m.type) || "Custom modifier";
+  }
+  function entryName(e) {
+    var d = e.data || {};
+    if (hasPath(e.kind)) return e.path || "(no file name)";
+    if (KINDS[e.kind].file) return e.key || "(no id yet)";
+    if (e.kind === "catch_default" || e.kind === "minigame_default") return modifierLabel(d);
+    if (e.kind === "dimension") return d.dimension || "(no dimension yet)";
+    if (e.kind === "bonemeal") return (d.item && d.item.identifier) || "(no item yet)";
+    return KINDS[e.kind].label;
+  }
+  function entrySub(e) {
+    if (e.kind === "bonemeal") return "Bone meal drop on " + (e.data.block || "?");
+    return KINDS[e.kind].label;
+  }
+
   function renderList() {
     listEl.textContent = "";
-    emptyEl.hidden = state.fish.length > 0;
-    state.fish.forEach(function (f, i) {
-      var item = (f.data.catch_info && f.data.catch_info.item && f.data.catch_info.item.identifier) || "no item yet";
-      var hasError = fishErrors(f, i).length > 0;
+    emptyEl.hidden = state.entries.length > 0;
+    state.entries.forEach(function (e, i) {
+      var hasError = entryErrors(e, i).length > 0;
       var btn = el("button", { type: "button", class: "fish-item" + (hasError ? " has-error" : ""), "aria-current": i === state.selected ? "true" : "false",
         onclick: function () { state.selected = i; rerender(); } }, [
-        el("span", { class: "name", text: f.path || "(no file name)" }),
-        el("span", { class: "sub", text: item })
+        el("span", { class: "name", text: entryName(e) }),
+        el("span", { class: "sub", text: entrySub(e) })
       ]);
-      var label = f.path || "fish " + (i + 1);
-      listEl.appendChild(el("li", { class: "fish-row r-" + (f.data.rarity || "none") + (i === state.selected ? " current" : "") }, [
+      var label = entryName(e);
+      // Only fish get a coloured stripe, from their rarity.
+      var stripe = e.kind === "fish" ? " r-" + (e.data.rarity || "none") : "";
+      listEl.appendChild(el("li", { class: "fish-row" + stripe + (i === state.selected ? " current" : "") }, [
         btn,
-        iconButton("clone", "icon-btn", "Duplicate " + label, function () { duplicateFish(i); }),
-        iconButton("trash", "icon-btn trash", "Remove " + label, function () { removeFish(i); })
+        iconButton("clone", "icon-btn", "Duplicate " + label, function () { duplicateEntry(i); }),
+        iconButton("trash", "icon-btn trash", "Remove " + label, function () { removeEntry(i); })
       ]));
     });
   }
@@ -1224,31 +1778,66 @@
     return b;
   }
 
-  function addFish() {
-    state.fish.push({ path: uniquePath("new_fish"), pathAuto: true, data: newFishData() });
-    state.selected = state.fish.length - 1;
+  function addEntry(kind) {
+    state.entries.push(newEntry(kind));
+    state.selected = state.entries.length - 1;
     rerender();
   }
 
-  function duplicateFish(i) {
-    var src = state.fish[i];
+  function duplicateEntry(i) {
+    var src = state.entries[i];
     var copy = clone(src);
-    copy.path = uniquePath((src.path || "fish") + "_copy");
-    copy.pathAuto = false;
-    state.fish.splice(i + 1, 0, copy);
+    if (hasPath(copy.kind)) { copy.path = uniquePath(copy.kind, (src.path || copy.kind) + "_copy", src); copy.pathAuto = false; }
+    else if (KINDS[copy.kind].file) copy.key = ""; // the same id twice in one data map doesn't work, so the copy starts without one
+    state.entries.splice(i + 1, 0, copy);
     state.selected = i + 1;
     rerender();
   }
 
-  function removeFish(i) {
-    var f = state.fish[i];
-    if (!confirm("Remove " + (f.path || "this fish") + " from the pack?")) return;
-    state.fish.splice(i, 1);
-    state.selected = Math.min(i, state.fish.length - 1);
+  function removeEntry(i) {
+    var e = state.entries[i];
+    if (!confirm("Remove " + entryName(e) + " from the pack?")) return;
+    state.entries.splice(i, 1);
+    state.selected = Math.min(i, state.entries.length - 1);
     rerender();
   }
 
-  document.getElementById("add-fish").addEventListener("click", addFish);
+  // "+" opens a small menu of the kinds of entries.
+  var addBtn = document.getElementById("add-entry");
+  var addMenu = document.getElementById("add-menu");
+  KIND_ORDER.forEach(function (kind) {
+    addMenu.appendChild(el("button", { type: "button", onclick: function () { closeMenu(); addEntry(kind); } }, [KINDS[kind].label]));
+  });
+  // The menu lives at the end of the page (not inside the sidebar), so the panels below the
+  // entry list can't paint over it and the sidebar's scrolling can't cut it off.
+  document.body.appendChild(addMenu);
+  // Opens below the "+" button, or above it when there's more room there. If it still doesn't
+  // fit, it's capped to the room it has and scrolls.
+  function placeMenu() {
+    var r = addBtn.getBoundingClientRect();
+    addMenu.style.maxHeight = "";
+    var h = addMenu.scrollHeight;
+    var below = window.innerHeight - r.bottom - 14;
+    var above = r.top - 14;
+    var up = h > below && above > below;
+    var room = up ? above : below;
+    addMenu.style.maxHeight = h > room ? room + "px" : "";
+    addMenu.style.top = (up ? r.top - 6 - Math.min(h, room) : r.bottom + 6) + "px";
+    addMenu.style.left = Math.max(8, Math.min(r.right - addMenu.offsetWidth, window.innerWidth - addMenu.offsetWidth - 8)) + "px";
+  }
+  function closeMenu() { addMenu.hidden = true; addBtn.setAttribute("aria-expanded", "false"); }
+  addBtn.addEventListener("click", function (ev) {
+    ev.stopPropagation();
+    var open = addMenu.hidden;
+    addMenu.hidden = !open;
+    addBtn.setAttribute("aria-expanded", String(open));
+    if (open) { placeMenu(); addMenu.querySelector("button").focus(); }
+  });
+  // Scrolling or resizing would leave the menu behind, so it closes instead.
+  window.addEventListener("resize", function () { if (!addMenu.hidden) closeMenu(); });
+  document.addEventListener("scroll", function (ev) { if (!addMenu.hidden && ev.target !== addMenu) closeMenu(); }, true);
+  document.addEventListener("click", function (ev) { if (!addMenu.hidden && !addMenu.contains(ev.target)) closeMenu(); });
+  document.addEventListener("keydown", function (ev) { if (ev.key === "Escape" && !addMenu.hidden) { closeMenu(); addBtn.focus(); } });
 
   // ---------------------------------------------------------------------
   // Validation
@@ -1270,16 +1859,94 @@
     }
   }
 
-  // Every problem with a fish: { field, msg, warn }. `field` names the alert slot
+  // Problems with one modifier (custom ones, and the ids inside known ones).
+  function modifierIssues(m, add) {
+    var schema = ANY_MODIFIER_BY_TYPE[m.type];
+    if (!schema) {
+      if (!ID_RE.test(m.type || "")) add("general", "A custom modifier needs a type id like mymod:my_modifier.");
+      if (badRaw.has(m)) add("general", "A custom modifier's fields are not valid JSON.");
+      return;
+    }
+    ["fish", "entry"].forEach(function (k) {
+      if (m[k] !== undefined && !ID_RE.test(m[k] || "")) add("general", schema.label + " needs a fish entry id like starcatcher:aurora.");
+    });
+    if ((m.rarities || []).length === 0 && m.rarities) add("general", schema.label + " has no rarities picked.", true);
+    ["chance", "weight"].forEach(function (k) {
+      if (typeof m[k] === "number" && (m[k] < 0 || m[k] > 1) && schema.fields.some(function (f) { return f.k === k && f.hint && f.hint.indexOf(CHANCE_TIP) === 0; }))
+        add("general", "The chance in " + schema.label + " should be between 0 and 1.", true);
+    });
+  }
+
+  // Every problem with an entry: { field, msg, warn }. `field` names the alert slot
   // (the "!" next to a field's label) the message shows in; "general" sits by the title.
   // warn = true means it does not block generating the pack.
-  function fishIssues(f, index) {
+  function entryIssues(e, index) {
     var out = [];
     function add(field, msg, warn) { out.push({ field: field, msg: msg, warn: !!warn }); }
+    var d = e.data;
+    if (hasPath(e.kind)) {
+      if (!PATH_RE.test(e.path || "")) add("path", "File name must be lowercase letters, numbers, _ - . or /.");
+      var dup = state.entries.some(function (o, j) { return j !== index && o.kind === e.kind && o.path === e.path && fishNs(o) === fishNs(e); });
+      if (dup) add("path", "Another " + KINDS[e.kind].label.toLowerCase() + " already uses the file name “" + e.path + "”.");
+    }
+    if (e.kind === "fish") { fishIssues(e, add); return out; }
+    if (hasNull(d)) add("general", "Some number fields are empty or not valid numbers.");
+    if (e.kind === "tag") {
+      if (!(d.values || []).length) add("values", "Add at least one fish entry.", true);
+      if ((d.values || []).some(function (v) { return !TAG_OR_ID_RE.test(v); })) add("values", "A fish entry is empty or not a valid id or #tag.");
+      return out;
+    }
+    if (KINDS[e.kind].file) {
+      if (!TAG_OR_ID_RE.test(e.key || "")) add("key", KINDS[e.kind].keyLabel + " is missing or not in the form namespace:id.");
+      var same = state.entries.some(function (o, j) { return j !== index && o.kind === e.kind && o.key === e.key && e.key; });
+      if (same) add("key", "Another " + KINDS[e.kind].label.toLowerCase() + " entry already uses “" + e.key + "”. Each id can only be in a data map once.");
+    }
+    switch (e.kind) {
+      case "item_modifiers": case "enchantment_modifiers": case "effect_modifiers":
+        if (!(d.modifiers || []).length) add("general", "Add at least one modifier.", true);
+        (d.modifiers || []).forEach(function (m) { modifierIssues(m, add); });
+        break;
+      case "catch_default": case "minigame_default":
+        modifierIssues(d, add);
+        break;
+      case "treasure":
+        if (!(d.loot_tables || []).length && !(d.stacks || []).length) add("general", "Add a loot table or an item, or the treasure gives nothing.", true);
+        if ((d.loot_tables || []).some(function (t) { return !ID_RE.test(t.loot_table || ""); })) add("general", "A loot table id is empty or not valid.");
+        if ((d.stacks || []).some(function (s) { return !s.stack || !ID_RE.test(s.stack.identifier || ""); })) add("general", "An item id is empty or not valid.");
+        if ((d.stacks || []).some(function (s) { return s.stack && badRaw.has(s.stack); })) add("general", "An item's components are not valid JSON.");
+        if ((d.blacklist || []).some(function (b) { return b.tag !== undefined ? !ID_RE.test(b.tag) : !ID_RE.test(b.item || ""); }))
+          add("general", "A never give item is empty or not a valid id or #tag.");
+        break;
+      case "tackle_skin":
+        if (!ID_RE.test(d.skin || "")) add("general", "The skin id is not valid.");
+        break;
+      case "decoration":
+        if (!ID_RE.test(d.interaction || "")) add("general", "The interaction id is not valid.");
+        if (typeof d.scale === "number" && d.scale <= 0) add("general", "A scale of 0 or less makes the decoration invisible.", true);
+        break;
+      case "ground": case "message_background":
+        if (!ID_RE.test(d.texture || "")) add("texture", "The texture is missing or not in the form namespace:path.");
+        break;
+      case "dimension":
+        if (!ID_RE.test(d.dimension || "")) add("dimension", "The dimension id is missing or not valid.");
+        break;
+      case "bonemeal":
+        if (!TAG_OR_ID_RE.test(d.block || "")) add("block", "The block is missing or not a valid id or #tag.");
+        if (!d.item || !ID_RE.test(d.item.identifier || "")) add("item", "The item is missing or not valid.");
+        if (d.item && badRaw.has(d.item)) add("item", "The components are not valid JSON.");
+        if (typeof d.weight === "number" && d.weight < 1) add("general", "A weight under 1 never drops.", true);
+        break;
+    }
+    return out;
+  }
+
+  function entryErrors(e, index) {
+    return entryIssues(e, index).filter(function (p) { return !p.warn; }).map(function (p) { return p.msg; });
+  }
+
+  // Fish problems (the file name is checked in entryIssues).
+  function fishIssues(f, add) {
     var d = f.data;
-    if (!PATH_RE.test(f.path || "")) add("path", "File name must be lowercase letters, numbers, _ - . or /.");
-    var dup = state.fish.some(function (o, j) { return j !== index && o.path === f.path && fishNs(o) === fishNs(f); });
-    if (dup) add("path", "Another fish already uses the file name “" + f.path + "”.");
     var item = d.catch_info && d.catch_info.item && d.catch_info.item.identifier;
     if (!item || !ID_RE.test(item)) add("item", "Item id is missing or not in the form namespace:item.");
     if (hasNull(d)) add("general", "Some number fields are empty or not valid numbers.");
@@ -1303,11 +1970,6 @@
     });
     if (!d.skips_minigame && !(d.difficulty && d.difficulty.sweetspots && d.difficulty.sweetspots.length))
       add("sweetspots", "No sweetspots: the minigame cannot be won. Load a preset or add a sweetspot.", true);
-    return out;
-  }
-
-  function fishErrors(f, index) {
-    return fishIssues(f, index).filter(function (p) { return !p.warn; }).map(function (p) { return p.msg; });
   }
 
   // ---------------------------------------------------------------------
@@ -1318,8 +1980,10 @@
   var nsInput = document.getElementById("pack-namespace");
   var descInput = document.getElementById("pack-description");
   var versionSel = document.getElementById("pack-version");
+  var replaceBox = document.getElementById("pack-replace");
   VERSIONS.forEach(function (v) { versionSel.appendChild(el("option", { value: v.id, text: v.id })); });
   versionSel.addEventListener("change", function () { state.pack.version = versionSel.value; save(); });
+  replaceBox.addEventListener("change", function () { state.pack.replace = replaceBox.checked; save(); renderPreview(); });
 
   function renderPack() {
     nameInput.value = state.pack.name || "";
@@ -1327,6 +1991,7 @@
     descInput.value = state.pack.description || "";
     state.pack.version = versionById(state.pack.version).id; // older saves have no version yet
     versionSel.value = state.pack.version;
+    replaceBox.checked = !!state.pack.replace;
     nsInput.classList.toggle("invalid", !NAMESPACE_RE.test(state.pack.namespace || ""));
   }
 
@@ -1378,9 +2043,9 @@
     if (!jszipReady()) return;
     var errors = [];
     if (!NAMESPACE_RE.test(state.pack.namespace || "")) errors.push("Pack: the namespace must be lowercase letters, numbers, _ - or .");
-    if (!state.fish.length) errors.push("Pack: add at least one fish.");
-    state.fish.forEach(function (f, i) {
-      fishErrors(f, i).forEach(function (e) { errors.push((f.path || "fish " + (i + 1)) + ": " + e); });
+    if (!state.entries.length) errors.push("Pack: add at least one entry.");
+    state.entries.forEach(function (f, i) {
+      entryErrors(f, i).forEach(function (e) { errors.push(entryName(f) + ": " + e); });
     });
     if (errors.length) {
       setStatus("Fix these first:", "error", errors);
@@ -1394,9 +2059,7 @@
     var zip = new JSZip();
     zip.file("pack.mcmeta", JSON.stringify(
       packMeta(state.pack.version, state.pack.description || state.pack.name || "Starcatcher datapack"), null, 2));
-    state.fish.forEach(function (f) {
-      zip.file("data/" + fishNs(f) + "/starcatcher/fish/" + f.path + ".json", JSON.stringify(exportData(f.data), null, 2));
-    });
+    packFiles().forEach(function (f) { zip.file(f.path, JSON.stringify(f.json, null, 2)); });
 
     var fileName = (state.pack.namespace || "starcatcher_datapack") + ".zip";
     zip.generateAsync({ type: "blob", compression: "DEFLATE" })
@@ -1409,7 +2072,7 @@
         a.click();
         a.remove();
         setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
-        setStatus("Downloaded " + fileName + " with " + state.fish.length + " fish.", "ok");
+        setStatus("Downloaded " + fileName + " with " + state.entries.length + " entr" + (state.entries.length === 1 ? "y" : "ies") + ".", "ok");
       })
       .catch(function (err) { setStatus("Could not generate the datapack: " + err.message, "error"); })
       .then(function () { btn.disabled = false; });
@@ -1429,14 +2092,60 @@
   });
 
   // Files from the import button or dropped on the page: a .zip replaces the pack,
-  // .json fish files are added to it.
+  // .json files are added to it.
   function importFiles(files) {
     if (!files.length) return;
     var zips = files.filter(function (f) { return /\.zip$/i.test(f.name); });
     var jsons = files.filter(function (f) { return /\.json$/i.test(f.name); });
     if (zips.length) importZip(zips[0]);
     else if (jsons.length) importJsonFiles(jsons);
-    else setStatus("Only .zip datapacks and .json fish files can be imported.", "error");
+    else setStatus("Only .zip datapacks and .json files can be imported.", "error");
+  }
+
+  // Which kind a data map file is, from its path under data_maps/ (e.g. "item/tackle_skin").
+  // A lone .json only has its file name, so "modifiers" is taken as item modifiers.
+  function kindFromMapFile(file) {
+    var exact = MAP_KINDS.filter(function (k) { return KINDS[k].file === file; })[0];
+    if (exact) return exact;
+    var base = file.split("/").pop();
+    return MAP_KINDS.filter(function (k) { return KINDS[k].file.split("/").pop() === base; })[0] || null;
+  }
+  function kindFromListName(name) {
+    return LIST_KINDS.filter(function (k) { return KINDS[k].list === name; })[0] || null;
+  }
+
+  // Data map values -> entries of one kind
+  function entriesFromMap(kind, json) {
+    var values = json && json.values && typeof json.values === "object" && !Array.isArray(json.values) ? json.values : {};
+    return Object.keys(values).map(function (key) {
+      var v = values[key];
+      if (v && typeof v === "object" && !Array.isArray(v) && v.value !== undefined && Object.keys(v).length <= 2) v = v.value; // {"value": ..., "replace": ...} form
+      var data;
+      switch (kind) {
+        case "item_modifiers": case "enchantment_modifiers": case "effect_modifiers": data = { modifiers: Array.isArray(v) ? clone(v) : [] }; break;
+        case "treasure": v = v || {}; data = { loot_tables: clone(v.loot_tables || []), stacks: clone(v.stacks || []), blacklist: clone(v.blacklist || []) }; break;
+        case "tackle_skin": data = { skin: typeof v === "string" ? v : "" }; break;
+        case "decoration": v = v || {};
+          data = { interaction: v.interaction || "", scale: typeof v.scale === "number" ? v.scale : 0, random_scale: v.random_scale || 0,
+            offset: Array.isArray(v.offset) ? v.offset : [0, 0, 0], random_offset: Array.isArray(v.random_offset) ? v.random_offset : [0, 0, 0] };
+          break;
+        default: data = { texture: typeof v === "string" ? v : "" };
+      }
+      return { kind: kind, key: key, data: data };
+    });
+  }
+  // "add" list items -> entries of one kind
+  function entriesFromList(kind, json) {
+    return (json && Array.isArray(json.add) ? json.add : []).map(function (item) {
+      var data = clone(item);
+      if (kind === "bonemeal" && (!data.item || typeof data.item !== "object")) data.item = { identifier: "" };
+      return { kind: kind, data: data };
+    });
+  }
+  // Whether a list file removes the mod's defaults (made with "Replace the mod's data").
+  function removesDefaults(kind, json) {
+    var removed = (json && Array.isArray(json.remove) ? json.remove : []).map(canon);
+    return removed.length > 0 && removed.every(function (r) { return DEFAULT_LISTS[kind].some(function (x) { return canon(x) === r; }); });
   }
 
   // A fish file needs at least catch_info.item.identifier; anything else is filled in by the editor.
@@ -1456,18 +2165,38 @@
       var bad = [];
       results.forEach(function (r) {
         if (r.error) { bad.push(r.name + ": " + r.error); return; }
-        if (!looksLikeFish(r.data)) { bad.push(r.name + ": not a Starcatcher fish file (no catch_info.item)"); return; }
-        // File name becomes the fish's file name; fall back to the item id.
-        var base = r.name.replace(/\.json$/i, "").toLowerCase().replace(/[^a-z0-9_.\-]+/g, "_").replace(/^_+|_+$/g, "") ||
-          pathFromItem(r.data.catch_info.item.identifier) || "fish";
-        state.fish.push({ path: uniquePath(base), pathAuto: false, data: r.data });
-        added++;
+        var name = r.name.replace(/\.json$/i, "");
+        var base = name.toLowerCase().replace(/[^a-z0-9_.\-]+/g, "_").replace(/^_+|_+$/g, "");
+        if (looksLikeFish(r.data)) {
+          // File name becomes the fish's file name; fall back to the item id.
+          base = base || pathFromItem(r.data.catch_info.item.identifier) || "fish";
+          state.entries.push({ kind: "fish", path: uniquePath("fish", base), pathAuto: false, data: r.data });
+          added++;
+          return;
+        }
+        var d = r.data || {};
+        var listKind = kindFromListName(name);
+        if (listKind && Array.isArray(d.add)) {
+          entriesFromList(listKind, d).forEach(function (e) { state.entries.push(e); added++; });
+          return;
+        }
+        var mapKind = kindFromMapFile(name);
+        if (mapKind && d.values && typeof d.values === "object" && !Array.isArray(d.values)) {
+          entriesFromMap(mapKind, d).forEach(function (e) { state.entries.push(e); added++; });
+          return;
+        }
+        if (Array.isArray(d.values)) {
+          state.entries.push({ kind: "tag", path: uniquePath("tag", base || "my_fish"), data: { values: d.values.map(function (v) { return typeof v === "string" ? v : (v && v.id) || ""; }) } });
+          added++;
+          return;
+        }
+        bad.push(r.name + ": not a Starcatcher file this generator knows");
       });
       if (added) {
-        state.selected = state.fish.length - 1;
+        state.selected = state.entries.length - 1;
         rerender();
       }
-      var msg = added ? "Added " + added + " fish." : "No fish added.";
+      var msg = added ? "Added " + added + " entr" + (added === 1 ? "y" : "ies") + "." : "Nothing added.";
       if (bad.length) setStatus(msg + " Skipped:", "error", bad);
       else setStatus(msg, "ok");
     });
@@ -1505,22 +2234,32 @@
     if (!jszipReady()) return;
     setStatus("Reading " + file.name + "…");
 
+    var FISH_RE = /^(?:.*\/)?data\/([^\/]+)\/starcatcher\/fish\/(.+)\.json$/;
+    var TAG_RE = /^(?:.*\/)?data\/([^\/]+)\/tags\/starcatcher\/fish\/(.+)\.json$/;
+    var MAP_RE = /^(?:.*\/)?data\/starcatcher\/data_maps\/(.+)\.json$/;
+    var LIST_RE = /^(?:.*\/)?data\/([^\/]+)\/starcatcher\/([^\/]+)\.json$/;
+
     JSZip.loadAsync(file).then(function (zip) {
-      var fishFiles = [];
+      var wanted = [];
       var mcmeta = null;
-      var FISH_RE = /^(?:.*\/)?data\/([^\/]+)\/starcatcher\/fish\/(.+)\.json$/;
       zip.forEach(function (relPath, entry) {
         if (entry.dir) return;
         var m = relPath.match(FISH_RE);
-        if (m) fishFiles.push({ ns: m[1], path: m[2], entry: entry });
-        else if (/(^|\/)pack\.mcmeta$/.test(relPath) && !mcmeta) mcmeta = entry;
+        if (m) { wanted.push({ type: "fish", ns: m[1], path: m[2], entry: entry }); return; }
+        m = relPath.match(TAG_RE);
+        if (m) { wanted.push({ type: "tag", ns: m[1], path: m[2], entry: entry }); return; }
+        m = relPath.match(MAP_RE);
+        if (m && kindFromMapFile(m[1]) && KINDS[kindFromMapFile(m[1])].file === m[1]) { wanted.push({ type: "map", kind: kindFromMapFile(m[1]), entry: entry }); return; }
+        m = relPath.match(LIST_RE);
+        if (m && kindFromListName(m[2])) { wanted.push({ type: "list", ns: m[1], kind: kindFromListName(m[2]), entry: entry }); return; }
+        if (/(^|\/)pack\.mcmeta$/.test(relPath) && !mcmeta) mcmeta = entry;
       });
-      if (!fishFiles.length) throw new Error("no data/<namespace>/starcatcher/fish/*.json files found in this zip.");
+      if (!wanted.length) throw new Error("no Starcatcher fish, tags, data maps or lists found in this zip.");
 
-      return Promise.all(fishFiles.map(function (f) {
-        return f.entry.async("string").then(function (text) {
-          try { return { ns: f.ns, path: f.path, data: JSON.parse(text) }; }
-          catch (e) { return { ns: f.ns, path: f.path, error: e.message }; }
+      return Promise.all(wanted.map(function (w) {
+        return w.entry.async("string").then(function (text) {
+          try { w.data = JSON.parse(text); } catch (e) { w.error = e.message; }
+          return w;
         });
       })).then(function (loaded) {
         return (mcmeta ? mcmeta.async("string") : Promise.resolve(null)).then(function (metaText) {
@@ -1530,16 +2269,16 @@
     }).then(function (res) {
       var good = res.loaded.filter(function (f) { return f.data && typeof f.data === "object"; });
       var bad = res.loaded.filter(function (f) { return !f.data || typeof f.data !== "object"; });
-      if (!good.length) throw new Error("none of the fish files could be read as JSON.");
-      if (state.fish.length && !confirm("Replace the " + state.fish.length + " fish currently in the generator with the " + good.length + " from this zip?")) {
+      if (!good.length) throw new Error("none of the files could be read as JSON.");
+      if (state.entries.length && !confirm("Replace the " + state.entries.length + " entries currently in the generator with the ones from this zip?")) {
         setStatus("Import cancelled.");
         return;
       }
 
-      // Pack namespace = the one most fish use; others keep their own.
+      // Pack namespace = the one most fish, tags and lists use; fish and tags in others keep their own.
       var counts = {};
-      good.forEach(function (f) { counts[f.ns] = (counts[f.ns] || 0) + 1; });
-      var ns = Object.keys(counts).sort(function (a, b) { return counts[b] - counts[a]; })[0];
+      good.forEach(function (f) { if (f.ns) counts[f.ns] = (counts[f.ns] || 0) + 1; });
+      var ns = Object.keys(counts).sort(function (a, b) { return counts[b] - counts[a]; })[0] || state.pack.namespace;
 
       var description = "";
       var version = null;
@@ -1551,19 +2290,33 @@
       } catch (e) { /* ignore a broken pack.mcmeta */ }
       if (version) state.pack.version = version;
 
+      var entries = [], replace = false;
+      good.forEach(function (w) {
+        if (w.type === "fish" || w.type === "tag") {
+          var entry = w.type === "fish" ? { kind: "fish", path: w.path, data: w.data }
+            : { kind: "tag", path: w.path, data: { values: (Array.isArray(w.data.values) ? w.data.values : []).map(function (v) { return typeof v === "string" ? v : (v && v.id) || ""; }) } };
+          if (w.ns !== ns) entry.ns = w.ns;
+          if (w.type === "tag" && w.data.replace === true) replace = true;
+          entries.push(entry);
+        } else if (w.type === "map") {
+          if (w.data.replace === true) replace = true;
+          entriesFromMap(w.kind, w.data).forEach(function (e) { entries.push(e); });
+        } else {
+          if (removesDefaults(w.kind, w.data)) replace = true;
+          entriesFromList(w.kind, w.data).forEach(function (e) { entries.push(e); });
+        }
+      });
+
       state.pack.namespace = ns;
       state.pack.nsAuto = false;
+      state.pack.replace = replace;
       if (description) state.pack.description = description;
-      state.fish = good.map(function (f) {
-        var entry = { path: f.path, data: f.data };
-        if (f.ns !== ns) entry.ns = f.ns;
-        return entry;
-      });
-      state.selected = 0;
+      state.entries = entries;
+      state.selected = entries.length ? 0 : -1;
       renderPack();
       rerender();
-      var msg = "Imported " + good.length + " fish.";
-      if (bad.length) setStatus(msg + " Skipped files that are not valid JSON:", "error", bad.map(function (b) { return b.ns + "/" + b.path + ": " + b.error; }));
+      var msg = "Imported " + entries.length + " entr" + (entries.length === 1 ? "y" : "ies") + ".";
+      if (bad.length) setStatus(msg + " Skipped files that are not valid JSON:", "error", bad.map(function (b) { return b.entry.name + ": " + b.error; }));
       else setStatus(msg, "ok");
     }).catch(function (err) {
       setStatus("Could not import: " + err.message, "error");
@@ -1575,12 +2328,8 @@
   // ---------------------------------------------------------------------
 
   document.getElementById("clear-all").addEventListener("click", function () {
-    if (!confirm("Remove every fish and reset the pack settings? This cannot be undone.")) return;
-    state = {
-      pack: { name: "My Fish Pack", namespace: "my_fish_pack", description: "Custom Starcatcher fish", version: DEFAULT_VERSION, nsAuto: true },
-      fish: [],
-      selected: -1
-    };
+    if (!confirm("Remove every entry and reset the pack settings? This cannot be undone.")) return;
+    state = freshState();
     renderPack();
     rerender();
     setStatus("");
@@ -1590,8 +2339,8 @@
   // Boot
   // ---------------------------------------------------------------------
 
-  if (state.selected >= state.fish.length) state.selected = state.fish.length - 1;
-  if (state.selected < 0 && state.fish.length) state.selected = 0;
+  if (state.selected >= state.entries.length) state.selected = state.entries.length - 1;
+  if (state.selected < 0 && state.entries.length) state.selected = 0;
   // (?) bubbles written straight into the HTML (Pack section) also need keeping on screen.
   Array.prototype.forEach.call(document.querySelectorAll(".sidebar .tip"), function (t) {
     t.addEventListener("mouseenter", function () { fitTip(t); });
