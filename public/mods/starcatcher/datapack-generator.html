@@ -152,6 +152,9 @@
   .tip:hover .tip-text, .tip:focus-visible .tip-text { opacity: 1; visibility: visible; transition: opacity .12s; }
   /* Invisible bridge over the gap below the bubble, so the cursor can move from the (?) onto the text. */
   .tip-text::after { content: ""; position: absolute; left: 0; right: 0; top: 100%; height: 10px; }
+  /* Opened below the (?) instead, when there's no room above it (set by the script). */
+  .tip-text.below { bottom: auto; top: calc(100% + 8px); }
+  .tip-text.below::after { top: auto; bottom: 100%; }
   /* (!) bubble next to a field with a problem: red for errors, yellow for warnings. */
   .tip.alert { cursor: default; }
   .tip.alert.error { color: var(--error); border-color: var(--error); }
@@ -275,7 +278,17 @@
     border: 1px solid var(--border);
     border-radius: 8px;
   }
-  select { cursor: pointer; }
+  /* Dropdowns draw their own arrow, with room on the right, instead of the browser's tight one. */
+  select {
+    cursor: pointer;
+    appearance: none;
+    -webkit-appearance: none;
+    padding-right: 36px;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%23a9c3de' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 13px center;
+    background-size: 12px 8px;
+  }
   input:focus-visible, select:focus-visible, textarea:focus-visible, summary:focus-visible {
     outline: 2px solid var(--focus);
     outline-offset: 1px;
@@ -475,7 +488,7 @@
   .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
   /* Shown while files are dragged over the page. */
   body.dropping::after {
-    content: "Drop .json fish files to add them, or a .zip to import a datapack";
+    content: "Drop .json files to add them, or a .zip to import a datapack";
     position: fixed; inset: 12px; z-index: 100;
     display: flex; align-items: center; justify-content: center; padding: 24px; text-align: center;
     font-size: 1.1rem; font-weight: 600; color: var(--text);
@@ -483,6 +496,26 @@
     border: 2px dashed var(--focus); border-radius: 16px;
     pointer-events: none;
   }
+
+  /* ---------- kinds of entries ---------- */
+
+  /* "+" menu: what kind of entry to add. It's moved to the end of the page and placed under
+     the "+" button by the script, so the panels below can't cover or clip it. */
+  .add-wrap { position: relative; }
+  .add-menu {
+    position: fixed; z-index: 1000;
+    display: flex; flex-direction: column; gap: 2px; min-width: 230px; padding: 6px;
+    overflow-y: auto;
+    background: #0b2440; border: 1px solid var(--border); border-radius: 10px; box-shadow: 0 10px 26px rgba(0, 0, 0, .45);
+  }
+  .add-menu[hidden] { display: none; }
+  .add-menu button {
+    display: flex; align-items: center; gap: 10px; width: 100%; padding: 8px 10px; text-align: left;
+    font-weight: 500; color: var(--text); background: transparent; border-radius: 7px;
+  }
+  .add-menu button:hover, .add-menu button:focus-visible { background: rgba(190, 220, 255, .12); }
+  .section-note { margin: 0 0 12px; font-size: .88rem; color: var(--muted); line-height: 1.45; }
+  .sidebar .check { margin: 4px 0 10px; }
 </style>
 </head>
 <body>
@@ -493,7 +526,7 @@
 <div class="content">
 
 <main>
-  <h1>Starcatcher Fish Datapack Generator</h1>
+  <h1>Starcatcher Datapack Generator</h1>
 
   <div class="layout">
     <aside class="sidebar">
@@ -505,27 +538,31 @@
         <div class="field"><span>Minecraft version</span>
           <select id="pack-version" aria-label="Minecraft version"></select>
         </div>
-        <div class="field"><span>Namespace<span class="tip" tabindex="0" aria-label="Help">?<span class="tip-text" role="tooltip">The namespace of your datapack.<br><br>If you wish to override Starcatcher's base entries, this should be <code>starcatcher</code>.</span></span></span>
+        <div class="field"><span>Namespace<span class="tip" tabindex="0" aria-label="Help">?<span class="tip-text" role="tooltip">The namespace of your datapack.<br><br>If you wish to override Starcatcher's base entries, this should be <code>starcatcher</code>.<br><br>Modifiers, treasures, tackle skins, aquarium and message backgrounds always go in the <code>starcatcher</code> namespace, since that's where the mod reads them.</span></span></span>
           <input type="text" id="pack-namespace" aria-label="Namespace" autocomplete="off" spellcheck="false">
         </div>
         <div class="field"><span>Description</span>
           <input type="text" id="pack-description" aria-label="Description" autocomplete="off">
         </div>
+        <label class="check"><input type="checkbox" id="pack-replace"><span>Replace the mod's data</span><span class="tip" tabindex="0" aria-label="Help">?<span class="tip-text" role="tooltip">For every kind of entry you add (except fish), your entries replace the mod's own instead of being added to them.<br><br>Kinds you don't add anything to keep the mod's data.</span></span></label>
       </section>
 
       <section class="panel" aria-labelledby="fish-heading">
         <div class="list-head">
-          <h2 id="fish-heading">Fish in this pack</h2>
+          <h2 id="fish-heading">Entries in this pack</h2>
           <button type="button" class="icon-btn upload" id="import-zip" aria-label="Import .zip or .json" title="Import .zip or .json">
             <svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V4M7 9l5-5 5 5M5 15v3a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-3"/></svg>
           </button>
           <input type="file" id="import-file" accept=".zip,application/zip,.json,application/json" multiple class="visually-hidden" tabindex="-1">
-          <button type="button" class="icon-btn add" id="add-fish" aria-label="Add fish" title="Add fish">
-            <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>
-          </button>
+          <div class="add-wrap">
+            <button type="button" class="icon-btn add" id="add-entry" aria-label="Add entry" title="Add entry" aria-haspopup="true" aria-expanded="false">
+              <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>
+            </button>
+            <div class="add-menu" id="add-menu" hidden></div>
+          </div>
         </div>
         <ul class="fish-list" id="fish-list"></ul>
-        <p class="empty" id="fish-empty">No fish yet.</p>
+        <p class="empty" id="fish-empty">No entries yet.</p>
       </section>
 
       <section class="panel" aria-labelledby="download-heading">
@@ -538,7 +575,7 @@
       </section>
     </aside>
 
-    <section class="panel" id="editor" aria-label="Fish editor"></section>
+    <section class="panel" id="editor" aria-label="Entry editor"></section>
   </div>
 </main>
 

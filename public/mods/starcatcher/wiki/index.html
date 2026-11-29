@@ -5,12 +5,13 @@
 <link rel="icon" href="/cloud.ico">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Starcatcher Wiki</title>
-<meta name="description" content="Guides for every fish, item and secret in Starcatcher.">
+<meta name="description" content="Official wiki for Starcatcher, the Minecraft fishing mod. Find every fish, item and recipe, and learn how to fish, track and catch legendaries.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/mods/landing.css">
-<link rel="stylesheet" href="/mods/starcatcher/wiki/wiki.css">
+<link rel="stylesheet" href="/mods/wiki/wiki.css">
+<!-- Colours: Starcatcher uses the wiki defaults. Other wikis override the --wk-* variables here (see /mods/wiki/wiki.css). -->
 </head>
 <body>
 <script src="/mods/header.js" data-current="/mods/starcatcher/"></script>
@@ -19,7 +20,7 @@
 <script src="/mods/starcatcher/light.js"></script>
 <div class="content">
 <div class="wiki">
-  <!-- Sidebar: filled in by wiki.js from the PAGES list -->
+  <!-- Sidebar: filled in by wiki.js from "pages" in config.js -->
   <nav class="wiki-nav" aria-label="Wiki pages">
     <a class="wiki-title" href="#items">Starcatcher Wiki</a>
     <button class="wiki-toggle" type="button" aria-expanded="false">Pages</button>
@@ -34,7 +35,8 @@
 </div>
 </div>
 <script src="https://cdn.jsdelivr.net/npm/marked@12.0.2/marked.min.js"></script>
-<script src="/mods/starcatcher/wiki/models.js"></script>
-<script src="/mods/starcatcher/wiki/wiki.js"></script>
+<script src="/mods/starcatcher/wiki/config.js"></script>
+<script src="/mods/wiki/models.js"></script>
+<script src="/mods/wiki/wiki.js"></script>
 </body>
 </html>

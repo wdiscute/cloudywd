@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="/cloud.ico">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Artisan Machines Wiki</title>
+<meta name="description" content="Official wiki for Artisan Machines, the Minecraft mod. Learn how every machine, upgrade and hopper works, and how to add your own recipes with datapacks.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/mods/landing.css">
+<link rel="stylesheet" href="/mods/wiki/wiki.css">
+<style>
+/* Artisan Machines (soft red) theme, matching its landing page. See /mods/wiki/wiki.css for what each colour is. */
+:root{
+  --accent:#fff0ee;--focus:#ff9a8f;
+  --wk-tint:255,200,195;
+  --wk-text:#f3dcd9;--wk-text-hi:#fbecea;--wk-soft:#efcfca;--wk-dim:#d9aca6;--wk-muted:#c8918b;
+  --wk-on-accent:#3a1215;--wk-panel:rgba(40,10,12,.4);--wk-popup:#4a1c1f;
+}
+body{
+  background:
+    radial-gradient(60% 40% at 25% 0%,rgba(255,160,150,.22),transparent 70%),
+    radial-gradient(45% 35% at 80% 5%,rgba(255,160,150,.12),transparent 70%),
+    linear-gradient(180deg,#7a3434 0,#5a2427 35%,#3a171b 70%,#1a0a0c 100%);
+}
+</style>
+</head>
+<body>
+<script src="/mods/header.js" data-current="/mods/artisan-machines/"></script>
+<div class="content">
+<div class="wiki">
+  <!-- Sidebar: filled in by wiki.js from "pages" in config.js -->
+  <nav class="wiki-nav" aria-label="Wiki pages">
+    <a class="wiki-title" href="#items">Artisan Machines Wiki</a>
+    <button class="wiki-toggle" type="button" aria-expanded="false">Pages</button>
+    <div class="wiki-search">
+      <input type="search" placeholder="Search items &amp; pages…" aria-label="Search the wiki" autocomplete="off">
+      <div class="wiki-results" hidden></div>
+    </div>
+    <div class="wiki-links"></div>
+  </nav>
+  <!-- Article: the current markdown page is rendered here -->
+  <article class="wiki-page"></article>
+</div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/marked@12.0.2/marked.min.js"></script>
+<script src="/mods/artisan-machines/wiki/config.js"></script>
+<script src="/mods/wiki/models.js"></script>
+<script src="/mods/wiki/wiki.js"></script>
+</body>
+</html>

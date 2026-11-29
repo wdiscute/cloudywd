@@ -15,6 +15,7 @@
  * so its scrollbar sits below the header.
  *
  * To add, remove or reorder mods, edit the MODS list below.
+ * "color" is the colour a mod's name turns when hovered (use its page's --focus).
  * Every page updates.
  *
  * The current page is highlighted automatically from its URL.
@@ -23,15 +24,15 @@
  */
 (function () {
   var MODS = [
-    { name: "Starcatcher",           href: "/mods/starcatcher/" },
-    { name: "Starcatcher Lite",      href: "/mods/starcatcher-lite/" },
-    { name: "Starcatcher's Delight", href: "/mods/starcatchers-delight/" },
-    { name: "Timeless Echoes",       href: "/mods/timeless-echoes/" },
-    { name: "wd's Selling Bin",      href: "/mods/wds-selling-bin/" },
-    { name: "Artisan Machines",      href: "/mods/artisan-machines/" },
-    { name: "Fancy Tab Sections",    href: "/mods/fancy-tab-sections/" },
-    { name: "LibTooltips",           href: "/mods/libtooltips/" },
-    { name: "Laicaps",               href: "/mods/laicaps/" }
+    { name: "Starcatcher",           href: "/mods/starcatcher/", color: "#7cc4ff" },
+    { name: "Timeless Echoes",       href: "/mods/timeless-echoes/", color: "#b48cff" },
+    { name: "Artisan Machines",      href: "/mods/artisan-machines/", color: "#ff9a8f" },
+    { name: "Fancy Tab Sections",    href: "/mods/fancy-tab-sections/", color: "#ffd35c" },
+    { name: "wd's Selling Bin",      href: "/mods/wds-selling-bin/", color: "#7fdca8" },
+    { name: "Starcatcher Lite",      href: "/mods/starcatcher-lite/", color: "#8fd0ff" },
+    { name: "Starcatcher's Delight", href: "/mods/starcatchers-delight/", color: "#ff9ad8" },
+    { name: "LibTooltips",           href: "/mods/libtooltips/", color: "#7cc4ff" },
+    { name: "Laicaps",               href: "/mods/laicaps/", color: "#7cc4ff" }
   ];
 
   var CSS = `
@@ -71,16 +72,21 @@ body {
     overflow-y: auto;
     display: flex;
     flex-direction: column;
-    scrollbar-color: rgba(190,220,255,.35) transparent;
+    scrollbar-color: color-mix(in srgb, var(--accent, #e9ecf3) 35%, transparent) transparent;
 }
 
 .content:focus {
     outline: none;
 }
 
+/* The header takes its colours from the page's own --accent and --focus
+   (set in each page's :root), so it always matches the page. Pages that
+   don't set them (like /mods/) get a neutral grey header. */
 .site {
-    --focus: #7cc4ff;
-    --accent: #e8f4ff;
+    --hd-focus: var(--focus, #c8ccd6);
+    --hd-accent: var(--accent, #e9ecf3);
+    --hd-text: color-mix(in srgb, var(--hd-focus) 45%, #b8b8b8);
+    --hd-line: color-mix(in srgb, var(--hd-accent) 18%, transparent);
     width: 100%;
     margin: 0;
     padding: 0;
@@ -88,8 +94,8 @@ body {
     font-size: 16px;
     line-height: normal;
     box-sizing: border-box;
-    border-bottom: 1px solid rgba(190,220,255,.18);
-    background: rgba(6,22,40,.45);
+    border-bottom: 1px solid var(--hd-line);
+    background: color-mix(in srgb, color-mix(in srgb, var(--hd-focus) 10%, #000) 45%, transparent);
     backdrop-filter: blur(8px);
 }
 
@@ -119,7 +125,7 @@ body {
 }
 
 .site .root:hover {
-    color: #bfe0ff;
+    color: color-mix(in srgb, var(--hd-focus) 50%, #fff);
 }
 
 .site .wip {
@@ -137,7 +143,7 @@ body {
 }
 
 .site .sep {
-    color: rgba(190,220,255,.4);
+    color: color-mix(in srgb, var(--hd-accent) 40%, transparent);
     font-weight: 300;
     font-size: 1.4rem;
     line-height: 1;
@@ -146,7 +152,7 @@ body {
 .site .area {
     font-size: .95rem;
     font-weight: 500;
-    color: #a9c3de;
+    color: var(--hd-text);
     text-decoration: none;
     white-space: nowrap;
     transition: color .15s;
@@ -196,7 +202,7 @@ body {
     padding: 6px 0;
     font-size: .95rem;
     font-weight: 500;
-    color: #a9c3de;
+    color: var(--hd-text);
     text-decoration: none;
     transition: color .15s;
 }
@@ -216,7 +222,7 @@ body {
 }
 
 .site nav a:hover {
-    color: #fff;
+    color: var(--mod, #fff);
 }
 
 .site nav a:hover::after,
@@ -225,7 +231,7 @@ body {
 }
 
 .site nav a[aria-current="page"] {
-    color: var(--focus);
+    color: var(--hd-focus);
     font-weight: 600;
 }
 
@@ -237,7 +243,7 @@ body {
     bottom: 0;
     height: 2px;
     border-radius: 2px;
-    background: var(--focus);
+    background: var(--hd-focus);
 }
 
 .site nav a[aria-current="page"]::after {
@@ -245,7 +251,7 @@ body {
 }
 
 .site nav a[aria-current="page"]:hover {
-    color: #fff;
+    color: var(--mod, #fff);
 }
 
 .site .more {
@@ -303,8 +309,8 @@ body {
     gap: 12px;
     padding: 16px 20px;
     min-width: 190px;
-    background: rgba(7,24,44,.97);
-    border: 1px solid rgba(190,220,255,.22);
+    background: color-mix(in srgb, color-mix(in srgb, var(--hd-focus) 14%, #000) 97%, transparent);
+    border: 1px solid color-mix(in srgb, var(--hd-accent) 22%, transparent);
     border-radius: 14px;
     box-shadow: 0 12px 32px rgba(0,0,0,.4);
 }
@@ -348,7 +354,7 @@ body {
       '<a class="area" href="/mods/">Mods</a>' +
       '<nav id="modnav" aria-label="Mods">' +
         MODS.map(function (m) {
-          return '<a href="' + m.href + '" aria-label="' + m.name + '"' +
+          return '<a href="' + m.href + '" style="--mod:' + m.color + '" aria-label="' + m.name + '"' +
             (isCurrent(m) ? ' aria-current="page"' : '') +
             '><span class="label" data-text="' + m.name + '">' + m.name + '</span></a>';
         }).join("") +

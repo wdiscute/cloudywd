@@ -1,12 +1,14 @@
 /*
- * Builds the Starcatcher wiki's item / recipe data straight from the mod source.
+ * Builds a mod wiki's item / recipe data straight from the mod source.
  *
  * Run it whenever the mod changes (from the cloudywd folder):
- *   npm run wiki-data
+ *   npm run wiki-data                 (Starcatcher)
+ *   npm run wiki-data:artisan         (Artisan Machines)
  * or with custom paths:
- *   node tools/build-wiki-data.mjs --mod E:/starcatcher --jar path/to/minecraft-1.21.1-client.jar
+ *   node tools/build-wiki-data.mjs --wiki starcatcher --mod E:/starcatcher --jar path/to/minecraft-1.21.1-client.jar
+ * Each wiki's settings (namespace, source folder, output folder...) are in WIKIS below.
  *
- * It writes to public/mods/starcatcher/wiki/data/:
+ * It writes to public/mods/<mod>/wiki/data/:
  *   items.json    every Starcatcher item (+ vanilla items used in recipes): name, icon, tags,
  *                 desc (in-game tooltip text from the lang file),
  *                 caught (rarity if it can be fished up, see read-catches.mjs),
@@ -34,16 +36,36 @@ import { readModifiers } from "./read-modifiers.mjs";
 import { readCatches, readTrophies, readExtraCatches, readFishTreasures } from "./read-catches.mjs";
 import { readJeiInfo, readBonemealDrops } from "./read-jei.mjs";
 import { readFishWhere } from "./read-fish-where.mjs";
+import { readArtisanMaps, artisanItemIds, addArtisanSections, addArtisanWikiTags } from "./read-artisan.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const OUT = path.join(ROOT, "public/mods/starcatcher/wiki/data");
 const CACHE = path.join(ROOT, "tools/.cache");
-const NS = "starcatcher";
 
 // ---------- arguments ----------
 const args = process.argv.slice(2);
 const arg = (name, def) => { const i = args.indexOf(name); return i >= 0 ? args[i + 1] : def; };
-const MOD = path.resolve(arg("--mod", "E:/starcatcher"));
+
+// ---------- wikis ----------
+// ns: the mod's namespace; mod: its source folder; wiki: the wiki's folder (data/ goes inside);
+// hidden: internal items left off the wiki
+const WIKIS = {
+  "starcatcher": {
+    ns: "starcatcher", mod: "E:/starcatcher", wiki: "public/mods/starcatcher/wiki",
+    hidden: ["missingno", "deep_dark_bobber", "scalding_treasure", "unknown_fish", "waterlogged_bottle",
+             "waterlogged_satchel", "treasure", "secret_note", "settings", "tackle_box", "starcaught_lava_bucket"]
+  },
+  "artisan-machines": {
+    ns: "artisan_machines", mod: "E:/Artisan-Machines", wiki: "public/mods/artisan-machines/wiki",
+    hidden: ["frosted_tip", "infinity_roe"] // named in the lang file but not in the game
+  }
+};
+const WIKI_NAME = arg("--wiki", "starcatcher");
+const W = WIKIS[WIKI_NAME];
+if (!W) throw new Error("Unknown wiki: " + WIKI_NAME + " (known: " + Object.keys(WIKIS).join(", ") + ")");
+const NS = W.ns;
+const OUT = path.join(ROOT, W.wiki, "data");
+const MOD = path.resolve(arg("--mod", W.mod));
+fs.mkdirSync(OUT, { recursive: true });
 const JAR = arg("--jar", findJar());
 
 // Tags that come from Minecraft / NeoForge (not in the mod), shown with one example item
@@ -110,6 +132,14 @@ function extractFont() {
   execFileSync(exists(winTar) ? winTar : "tar", ["-xf", JAR, "-C", vanillaRes, "assets/minecraft/textures/font/ascii.png"]);
 }
 
+// Vanilla item tags (e.g. #minecraft:beds), for recipes and upgrades that use them.
+// The client jar has them under data/minecraft/tags/item.
+function extractVanillaTags() {
+  if (exists(path.join(vanillaRes, "data/minecraft/tags/item")) || !JAR) return;
+  const winTar = "C:/Windows/System32/tar.exe";
+  execFileSync(exists(winTar) ? winTar : "tar", ["-xf", JAR, "-C", vanillaRes, "data/minecraft/tags/item"]);
+}
+
 // ---------- names ----------
 function loadLang() {
   const lang = {};
@@ -133,6 +163,13 @@ function loadTags() {
     }
   }
   for (const [t, items] of Object.entries(TAG_EXAMPLES)) if (!raw[t]) raw[t] = items;
+  // Vanilla tags fill in whatever is still missing (TAG_EXAMPLES win: they keep short lists short)
+  const vdata = path.join(vanillaRes, "data");
+  for (const f of walk(vdata)) {
+    const m = path.relative(vdata, f).replace(/\\/g, "/").match(/^([^/]+)\/tags\/item\/(.+)\.json$/);
+    if (!m || raw[m[1] + ":" + m[2]]) continue;
+    raw[m[1] + ":" + m[2]] = (readJson(f).values || []).map(v => typeof v === "string" ? v : v.id);
+  }
   // Resolve "#other:tag" references
   const done = {};
   const resolve = (t, seen = new Set()) => {
@@ -211,6 +248,7 @@ function iconTexture(itemId) {
 // ---------- main ----------
 extractVanilla();
 extractFont();
+extractVanillaTags();
 const lang = loadLang();
 const tags = loadTags();
 
@@ -237,22 +275,23 @@ const collect = v => {
   if (Array.isArray(v)) return v.forEach(collect);
   if (typeof v.item === "string") ids.add(v.item);
   if (typeof v.id === "string" && v.id.includes(":")) ids.add(v.id);
+  if (typeof v.identifier === "string") ids.add(v.identifier); // Artisan Machines' result stacks
   if (typeof v.tag === "string") (tags[v.tag] || []).forEach(i => ids.add(i));
-  Object.values(v).forEach(collect);
+  for (const [k, x] of Object.entries(v)) if (k !== "data_components_patch" && k !== "components") collect(x); // not potion ids etc.
 };
 recipes.forEach(({ id, ...r }) => collect(r)); // skip the recipe's own id
 // Plus vanilla items the wiki pages mention, e.g. {{item minecraft:emerald}}
-const PAGES_DIR = path.join(ROOT, "public/mods/starcatcher/wiki/pages");
-for (const f of fs.readdirSync(PAGES_DIR).filter(f => f.endsWith(".md")))
+// Artisan Machines: plus every item its data maps mention (upgrades, tapper, mushroom log, fuel)
+const artisan = NS === "artisan_machines" ? readArtisanMaps(MOD) : null;
+if (artisan) artisanItemIds(artisan).forEach(id => ids.add(id));
+const PAGES_DIR = path.join(ROOT, W.wiki, "pages");
+for (const f of exists(PAGES_DIR) ? fs.readdirSync(PAGES_DIR).filter(f => f.endsWith(".md")) : [])
   for (const tag of fs.readFileSync(path.join(PAGES_DIR, f), "utf8").match(/\{\{[^}]*\}\}/g) || [])
     for (const id of tag.match(/minecraft:[a-z0-9_]+/g) || []) ids.add(id);
 // Optional compat entries in tags (other mods' fish) aren't shown
-for (const id of ids) if (!/^(minecraft|starcatcher):/.test(id)) ids.delete(id);
+for (const id of ids) if (!id.startsWith("minecraft:") && !id.startsWith(NS + ":")) ids.delete(id);
 // Internal items that shouldn't appear on the wiki
-const HIDDEN = [
-  "missingno", "deep_dark_bobber", "scalding_treasure", "unknown_fish", "waterlogged_bottle",
-  "waterlogged_satchel", "treasure", "secret_note", "settings", "tackle_box", "starcaught_lava_bucket"
-];
+const HIDDEN = W.hidden || [];
 for (const p of HIDDEN) ids.delete(NS + ":" + p);
 // ...and out of tags too, so recipes that take "any tackle box" don't cycle through them
 for (const t of Object.keys(tags)) tags[t] = tags[t].filter(i => !(i.startsWith(NS + ":") && HIDDEN.includes(i.slice(NS.length + 1))));
@@ -328,6 +367,11 @@ if (exists(fontPng)) copyIcon(fontPng, "font/ascii.png");
   }
 })(ICONS);
 
+// Artisan Machines: upgrade / machine / tapper / mushroom log / fuel sections on item pages
+if (artisan) { addArtisanWikiTags(items, artisan, tags); addArtisanSections(items, artisan, recipes); }
+
+let withModifiers = 0;
+if (NS === "starcatcher") {
 // Which items can be fished up and at what rarity (trash included), from DGStarcatcherFishes.java
 for (const [id, rarity] of Object.entries(readCatches(MOD)))
   if (items[id]) items[id].caught = rarity;
@@ -372,9 +416,9 @@ for (const page of readJeiInfo(MOD, lang)) {
 
 // What each hook / bobber / bait / hat... does, from the mod's DGSCDataMapsProvider.java
 const modifiers = readModifiers(MOD, lang);
-let withModifiers = 0;
 for (const [id, list] of Object.entries(modifiers))
   if (items[id]) { items[id].modifiers = list; withModifiers++; }
+} // end of the Starcatcher-only data
 
 const write = (name, data) => fs.writeFileSync(path.join(OUT, name), JSON.stringify(data));
 write("items.json", items);
