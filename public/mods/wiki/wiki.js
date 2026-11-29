@@ -893,7 +893,8 @@
       });
       var used = [];
       (function walk(v, key) {
-        if (!v || typeof v !== "object" || key === "result" || key === "chanced_results") return;
+        // required_upgrades aren't used up by the recipe, so they don't count as "Used to make"
+        if (!v || typeof v !== "object" || key === "result" || key === "chanced_results" || key === "required_upgrades") return;
         if (Array.isArray(v)) return v.forEach(function (x) { walk(x); });
         if (v.item || v.tag) options(v).forEach(function (i) { if (used.indexOf(i) < 0) used.push(i); });
         for (var k in v) if (k !== "item" && k !== "tag") walk(v[k], k);

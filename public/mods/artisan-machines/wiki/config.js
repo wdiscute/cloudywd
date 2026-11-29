@@ -48,7 +48,8 @@ window.WIKI = {
   pageTags: [
     { page: "machines", tags: ["artisan_machines:machines"] },
     { page: "upgrades", tags: ["wiki:upgrades"] },
-    { page: "hoppers",  tags: ["wiki:hoppers"] }
+    { page: "hoppers",  tags: ["wiki:hoppers"] },
+    { page: "tapper-and-mushroom-log-data", items: ["artisan_machines:tapper", "artisan_machines:mushroom_log"] }
   ],
 
   obtain: {},

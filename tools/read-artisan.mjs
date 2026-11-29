@@ -57,10 +57,10 @@ export function hoursText(h) {
 // A stack: {identifier|id, count, data_components_patch|components}
 function stackText(s) {
   const id = s.identifier || s.id || s.item;
-  const count = s.count > 1 ? s.count + "× " : "";
+  const count = s.count > 1 ? " ×" + s.count : "";
   const patch = s.data_components_patch || s.components || {};
   const named = patch["minecraft:custom_name"];
-  return count + `{{item ${id}}}` + (named ? ` named “${String(named).replace(/^"|"$/g, "")}”` : "");
+  return `{{item ${id}}}` + count + (named ? ` named “${String(named).replace(/^"|"$/g, "")}”` : "");
 }
 // A list of chanced stacks: "{{item a}}, 50%: {{item b}}"
 function chancedText(list) {
@@ -114,6 +114,7 @@ export function upgradeText(u) {
 // Adds item.sections = [{ title, warn, p: [text], table: { head: [], rows: [[]] } }]
 // warn: a warning box under the heading
 const EXAMPLE_WARN = name => "These are the examples that come with the mod. Modpacks change them, so check JEI in game to see what " + name + " does in the pack you're playing.";
+const CHARGING_ROD_WARN = "By default, the Charging Rod starts working on its own during thunderstorms, when lightning strikes it. Modpacks can change this, so it may work differently in the pack you're playing.";
 export function addArtisanSections(items, maps, recipes) {
   const add = (id, s) => { if (items[id]) (items[id].sections = items[id].sections || []).push(s); };
 
@@ -137,6 +138,9 @@ export function addArtisanSections(items, maps, recipes) {
     p: ["Each of these blocks near the log adds its chance to that harvest. Harvests with a higher priority are tried first, and the first one that succeeds is what grows."],
     table: { head: ["Nearby block", "Grows", "Chance per block", "Priority"], rows: mush.map(([b, m]) => [`{{item ${b}}}`, stackText(m.result), pct(m.chance), String(m.priority)]) }
   });
+
+  // Charging Rod: a warning with no heading (its storm start is a built-in upgrade modpacks can change)
+  add(NS + ":charging_rod", { warn: CHARGING_ROD_WARN });
 
   // Hopper fuel
   const fuel = Object.entries(maps.fuel);

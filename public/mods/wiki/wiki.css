@@ -360,7 +360,8 @@ a.wk-slot[href]:hover{background:#a5a5a5}
 /* Item counts, drawn with Minecraft's font texture (ascii.png: 16x16 grid of 8px glyphs,
    digits on row 3, each 5px wide + 1px gap). --px is the size of one font pixel. */
 .wk-count{
-  --px:2px;position:absolute;right:calc(var(--px) * 0.5);bottom:calc(var(--px) * 0.5);display:flex;
+  /* 2px (the slot's bevel) + one font pixel (the shadow) in from the edge, so it stays inside the square */
+  --px:2px;position:absolute;right:calc(2px + var(--px));bottom:calc(2px + var(--px));display:flex;
   filter:drop-shadow(var(--px) var(--px) 0 #3f3f3f); /* Minecraft's text shadow */
 }
 .wk-count i{
