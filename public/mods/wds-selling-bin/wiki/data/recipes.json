@@ -1,0 +1,1 @@
+[{"id":"selling_bin:selling_bin","type":"minecraft:crafting_shaped","category":"redstone","key":{"B":{"item":"minecraft:barrel"},"C":{"tag":"minecraft:wool_carpets"},"S":{"tag":"minecraft:wooden_slabs"}},"pattern":["CCC","SBS","SSS"],"result":{"item":"selling_bin:selling_bin"},"show_notification":true}]

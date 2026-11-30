@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="/cloud.ico">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>wd's Selling Bin Wiki</title>
+<meta name="description" content="Official wiki for wd's Selling Bin, the Minecraft mod. Learn how the selling bin works, which built-in datapacks it comes with, and how to set prices and currencies with your own datapacks.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/mods/landing.css">
+<link rel="stylesheet" href="/mods/wiki/wiki.css">
+<style>
+/* wd's Selling Bin (jade teal) theme, matching its landing page. See /mods/wiki/wiki.css for what each colour is. */
+:root{
+  --accent:#e6fffa;--focus:#7fdcc6;
+  --wk-tint:170,235,220;
+  --wk-text:#d4f2ea;--wk-text-hi:#e8fbf6;--wk-soft:#c3e9de;--wk-dim:#9fd4c5;--wk-muted:#82bfae;
+  --wk-on-accent:#08302b;--wk-panel:rgba(5,28,26,.4);--wk-popup:#13403b;
+}
+body{
+  background:
+    radial-gradient(60% 40% at 25% 0%,rgba(120,230,200,.22),transparent 70%),
+    radial-gradient(45% 35% at 80% 5%,rgba(120,230,200,.12),transparent 70%),
+    linear-gradient(180deg,#22685f 0,#174d48 35%,#0f3332 70%,#061615 100%);
+}
+</style>
+</head>
+<body>
+<script src="/mods/header.js" data-current="/mods/wds-selling-bin/"></script>
+<script src="/mods/wds-selling-bin/emeralds.js"></script>
+<div class="content">
+<div class="wiki">
+  <!-- Sidebar: filled in by wiki.js from "pages" in config.js -->
+  <nav class="wiki-nav" aria-label="Wiki pages">
+    <a class="wiki-title" href="#getting-started">wd's Selling Bin Wiki</a>
+    <button class="wiki-toggle" type="button" aria-expanded="false">Pages</button>
+    <div class="wiki-search">
+      <input type="search" placeholder="Search items &amp; pages…" aria-label="Search the wiki" autocomplete="off">
+      <div class="wiki-results" hidden></div>
+    </div>
+    <div class="wiki-links"></div>
+  </nav>
+  <!-- Article: the current markdown page is rendered here -->
+  <article class="wiki-page"></article>
+</div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/marked@12.0.2/marked.min.js"></script>
+<script src="/mods/wds-selling-bin/wiki/config.js"></script>
+<script src="/mods/wiki/models.js"></script>
+<script src="/mods/wiki/wiki.js"></script>
+</body>
+</html>
