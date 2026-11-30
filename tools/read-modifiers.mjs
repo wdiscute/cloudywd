@@ -35,7 +35,7 @@ export function readModifiers(modDir, lang) {
   const t = (key, ...vals) => tr("tooltip.modifier.starcatcher." + key, ...vals);
 
   const out = {};
-  const re = /\bmodifiers\.add\(/g;
+  const re = /\bmodifiers(?:_effects)?\.add\(/g; // modifiers_effects: what a potion effect does
   let m;
   while ((m = re.exec(src))) {
     const inner = balanced(src, m.index + m[0].length - 1);
@@ -171,6 +171,9 @@ function noMarkup(s) { return s.replace(/<\/?sc[a-z_]*>/g, ""); }
 export function itemId(expr, names) {
   let m = expr.match(/\b(?:SCItems|SCBlocks|CreateCompat)\.([A-Z0-9_]+)/);
   if (m) return "starcatcher:" + (names[m[1]] || m[1].toLowerCase());
+  // SCEffects.X: the effect's potion, e.g. ANGLERS_MIGHT -> starcatcher:anglers_might_potion
+  m = expr.match(/\bSCEffects\.([A-Z0-9_]+)/);
+  if (m) return "starcatcher:" + m[1].toLowerCase() + "_potion";
   m = expr.match(/\bItems\.([A-Z0-9_]+)/);
   if (m) return "minecraft:" + m[1].toLowerCase();
   return null;

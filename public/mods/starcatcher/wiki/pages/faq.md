@@ -1,1 +1,22 @@
 # FAQ
+
+## Why doesn't this fish have any sweet-spots?
+
+Looks like you've come across a legendary fish!
+
+<details class="wk-spoiler"><summary>Show answer</summary>
+<p>To catch this one, you'll need to bring your own sweet-spots with a bobber that adds them, like the {{item dripstone_bobber}} or the {{item leaf_bobber}}.</p>
+</details>
+
+## I found a fish, but my screen keeps going dark!
+
+That's one of the Deep Dark's gimmicks.
+
+<details class="wk-spoiler"><summary>Show answer</summary>
+<p>Hit the glowing sweet-spots to push the darkness away.</p>
+<p>If you'd like more of them, the {{item glowing_bobber}} and the {{item fisherman_hat_orange}} both add a glowing sweet-spot to the minigame.</p>
+</details>
+
+## Is Starcatcher coming to Fabric?
+
+There are currently no plans to port Starcatcher to Fabric.

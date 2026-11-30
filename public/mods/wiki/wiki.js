@@ -72,7 +72,10 @@
   function pretty(id) {
     return id.split(":").pop().split("/").pop().split("_").map(function (w) { return w.charAt(0).toUpperCase() + w.slice(1); }).join(" ");
   }
-  function isModItem(id) { return id.indexOf(NS + ":") === 0 && ITEMS[id]; }
+  // W.extraItems: items from other mods bundled with this one, treated like the mod's own
+  // (own page, listed on All Items), e.g. the selling bin from wd's Selling Bin
+  function isOwnItem(id) { return id.indexOf(NS + ":") === 0 || (W.extraItems || []).indexOf(id) >= 0; }
+  function isModItem(id) { return isOwnItem(id) && ITEMS[id]; }
   function itemHref(id) { return "#item/" + shortId(id); }
   function findPage(slug) {
     for (var i = 0; i < PAGES.length; i++)
@@ -89,7 +92,7 @@
   // Every mod item, in All Items order (by section, then by name)
   var ITEM_LIST = null;
   function itemList() {
-    if (!ITEM_LIST) ITEM_LIST = Object.keys(ITEMS).filter(function (id) { return id.indexOf(NS + ":") === 0; })
+    if (!ITEM_LIST) ITEM_LIST = Object.keys(ITEMS).filter(isOwnItem)
       .sort(function (a, b) { return typeOrder(a) - typeOrder(b) || itemName(a).localeCompare(itemName(b)); });
     return ITEM_LIST;
   }
@@ -251,7 +254,7 @@
   function recipeHtml(r) {
     if (r.chanced_results) return machineRecipeHtml(r);
     var type = r.type, cells = [], kind = "grid";
-    if (type === "minecraft:crafting_shaped") {
+    if (type === "minecraft:crafting_shaped" || (r.pattern && r.key)) { // mods' own shaped types too
       var pat = r.pattern || [];
       for (var y = 0; y < 3; y++) for (var x = 0; x < 3; x++) {
         var ch = (pat[y] || "").charAt(x);
@@ -321,7 +324,7 @@
     var id = el.getAttribute("data-item"), tag = el.getAttribute("data-tag");
     var r = rarityOf(id);
     tip.innerHTML = '<div class="wk-tip-name' + (r ? " wk-desc-" + r.id : "") + '">' + esc(itemName(id)) + "</div>" +
-      (tag ? '<div class="wk-tip-line">Accepts any ' + esc(pretty(tag)) + "</div>" : "");
+      (tag ? '<div class="wk-tip-line">Accepts any ' + esc(pretty(tag).replace(/\bFishes\b/g, "Fish")) + "</div>" : ""); // "fish" is its own plural
     tip.hidden = false;
     tipFor = el;
   }
@@ -455,7 +458,8 @@
     var kinds = [], byKind = {};
     rows.forEach(function (r) {
       if (!byKind[r.kind]) { byKind[r.kind] = []; kinds.push(r.kind); }
-      var v = r.item ? '<span class="wk-where-pre">' + esc(r.text) + "</span> " + chip(r.item) : esc(r.text);
+      var v = r.html != null ? r.html // already-built cell (trophy milestones, treasure fish)
+        : r.item ? '<span class="wk-where-pre">' + esc(r.text) + "</span> " + chip(r.item) : esc(r.text);
       if (r.kind === "Mod") v += ' <span class="wk-where-note">(only with it installed)</span>';
       if (r.note) v += ' <span class="wk-where-note">' + esc(r.note) + "</span>";
       byKind[r.kind].push(v);
@@ -463,6 +467,22 @@
     return '<table class="wk-where"><tbody>' + kinds.map(function (k) {
       return "<tr><th>" + esc(WHERE_LABELS[k] || k) + "</th><td>" + byKind[k].join("<br>") + "</td></tr>";
     }).join("") + "</tbody></table>";
+  }
+
+  // A rare catch's conditions (it.rareCatch.where, plain sentences like "Biome: Forest")
+  // as rows for whereTable, so they look like a fish's table
+  function rareCatchRows(list) {
+    return list.map(function (w) {
+      var m;
+      if ((m = w.match(/^([A-Za-z ]+):\s*(.+)$/))) return { kind: m[1], text: m[2] };
+      if ((m = w.match(/^In the (.+)$/))) return { kind: "Dimension", text: m[1] };
+      if ((m = w.match(/^Fishing in (.+)$/))) return { kind: "Fluid", text: m[1][0].toUpperCase() + m[1].slice(1) };
+      if ((m = w.match(/^Using (.+)$/))) return { kind: "Bait", text: m[1] };
+      if ((m = w.match(/^Near an? (.+)$/))) return { kind: "Structure", text: m[1][0].toUpperCase() + m[1].slice(1) };
+      if (/^(Above|Below) Y/.test(w)) return { kind: "Elevation", text: w };
+      if (/rain|thunder|clear/i.test(w)) return { kind: "Weather", text: w };
+      return { kind: "Needs", text: w };
+    });
   }
 
   function pageTitle(slug) {
@@ -529,6 +549,22 @@
       var desc = esc(it.desc).replace(/&lt;sc([a-z]+)&gt;([\s\S]*?)&lt;\/sc\1&gt;/g, '<span class="wk-desc-$1">$2</span>');
       html += '<blockquote class="wk-desc' + (rarity ? " " + rarity.id : "") + '">' + desc + "</blockquote>";
     }
+    // W.notes: a short line written for the wiki under the description, keyed by item id
+    // or by "#tag" for every item in that tag. [text](slug) links to an article,
+    // {{item id}} becomes a clickable item.
+    var notes = W.notes || {}, note = notes[id];
+    if (!note) (it.tags || []).some(function (t) { return (note = notes["#" + t]); });
+    // [text](slug) -> article link, [text](/path/) -> link to another page of the site
+    var noteHtml = function (s) {
+      return itemTags(esc(s).replace(/\[([^\]]+)\]\((\/[^)\s]*|[a-z0-9-]+)\)/g, function (m, text, to) {
+        return '<a href="' + (to.charAt(0) === "/" ? to : "#" + to) + '">' + text + "</a>";
+      }));
+    };
+    // W.warnings: a warning box on an item's page (same keys and links as W.notes)
+    var warnings = W.warnings || {}, warn = warnings[id];
+    if (!warn) (it.tags || []).some(function (t) { return (warn = warnings["#" + t]); });
+    if (warn) html += '<div class="wk-warn">' + noteHtml(warn) + "</div>";
+    if (note) html += '<p class="wk-note">' + noteHtml(note) + "</p>";
     // What the item does when equipped (from the mod's modifier data maps)
     if (it.modifiers && it.modifiers.length) {
       html += "<h2>Modifiers</h2><ul class=\"wk-mods\">" + it.modifiers.map(function (m) {
@@ -556,7 +592,7 @@
     // it.caught: the rarity it's fished up at (from the mod's fish datagen), e.g. "trash"
     // it.trophy: milestones needed before the trophy can be fished up (from DGTrophies.java)
     if (it.trophy) html += "<p>Fished up, only once, after you've reached these milestones:</p>" +
-      '<ul class="wk-goals">' + it.trophy.map(function (g) { return "<li>" + trophyGoal(g) + "</li>"; }).join("") + "</ul>";
+      whereTable([{ kind: it.trophy.length > 1 ? "Milestones" : "Milestone", html: it.trophy.map(trophyGoal).join("<br>") }]);
     else if (it.caught === "trash") html += "<p>Caught by fishing, as trash.</p>";
     else if (rarity && it.where && it.where.length) html += "<p>Caught by fishing:</p>" + whereTable(it.where);
     else if (it.caught || rarity) html += "<p>Caught by fishing.</p>";
@@ -570,10 +606,9 @@
     // it.rareCatch: a rare catch in a specific place; it.treasureFrom: treasure from these fish
     // (smithing templates, from DGTrophies.java and DGSCDataMapsProvider.java)
     if (it.rareCatch) html += "<p>A rare catch" + (it.rareCatch.chance ? " (" + it.rareCatch.chance + "% chance)" : "") +
-      " when fishing with all of these:</p>" +
-      '<ul class="wk-goals">' + it.rareCatch.where.map(function (w) { return "<li>" + esc(w) + "</li>"; }).join("") + "</ul>";
-    if (it.treasureFrom && it.treasureFrom.length) html += "<p>Found as treasure while reeling in " +
-      it.treasureFrom.map(chip).join(" or ") + ".</p>";
+      " when fishing with all of these:</p>" + whereTable(rareCatchRows(it.rareCatch.where));
+    if (it.treasureFrom && it.treasureFrom.length) html += "<p>Found as treasure while reeling in one of these fish:</p>" +
+      whereTable([{ kind: "Treasure from", html: it.treasureFrom.map(chip).join("<br>") }]);
     var other = it.trophy || it.caught || rarity || it.obtain || OBTAIN[id] || it.rareCatch || (it.treasureFrom && it.treasureFrom.length);
     if (made.length) html += (other ? "<p>It can also be crafted:</p>" : "") + recipesFor(id);
     else if (!other) html += '<p class="wk-empty">' + esc(W.noRecipeText || "This item has no recipe.") + "</p>";
@@ -881,7 +916,9 @@
   page.classList.add("loading");
   var get = function (f) { return fetch(BASE + "data/" + f).then(function (r) { return r.ok ? r.json() : (f === "recipes.json" ? [] : {}); }).catch(function () { return f === "recipes.json" ? [] : {}; }); };
   Promise.all([get("items.json"), get("recipes.json"), get("tags.json")]).then(function (d) {
-    ITEMS = d[0]; RECIPES = d[1]; TAGS = d[2];
+    ITEMS = d[0]; TAGS = d[2];
+    // W.hiddenRecipes: recipe ids left off the wiki (e.g. ones that turn an item into itself)
+    RECIPES = d[1].filter(function (r) { return (W.hiddenRecipes || []).indexOf(r.id) < 0; });
     // Index recipes by what they make and what they use
     RECIPES.forEach(function (r) {
       var out = r.result && (r.result.id || r.result.item);

@@ -4,7 +4,7 @@ Hooks and bobbers are the main way to add **modifiers** to your rod. Each one gi
 
 Picking the right hook and bobber is a big part of Starcatcher's strategy. You can swap them at any time using a [Tackle Box](tackle-boxes).
 
-Learn more about casting and the minigame in [Fishing Basics](fishing-basics).
+Learn more about casting and the minigame in [Getting Started](getting-started).
 
 ## Hooks
 

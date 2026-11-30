@@ -4,6 +4,7 @@
  * Run it whenever the mod changes (from the cloudywd folder):
  *   npm run wiki-data                 (Starcatcher)
  *   npm run wiki-data:artisan         (Artisan Machines)
+ *   npm run wiki-data:selling-bin     (wd's Selling Bin)
  * or with custom paths:
  *   node tools/build-wiki-data.mjs --wiki starcatcher --mod E:/starcatcher --jar path/to/minecraft-1.21.1-client.jar
  * Each wiki's settings (namespace, source folder, output folder...) are in WIKIS below.
@@ -52,11 +53,16 @@ const WIKIS = {
   "starcatcher": {
     ns: "starcatcher", mod: "E:/starcatcher", wiki: "public/mods/starcatcher/wiki",
     hidden: ["missingno", "deep_dark_bobber", "scalding_treasure", "unknown_fish", "waterlogged_bottle",
-             "waterlogged_satchel", "treasure", "secret_note", "settings", "tackle_box", "starcaught_lava_bucket"]
+             "waterlogged_satchel", "treasure", "secret_note", "settings", "tackle_box", "starcaught_lava_bucket"],
+    // Items from other mods bundled with this one: their names, icons, models and recipes are read from that mod's folder
+    extraMods: [{ dir: "E:/Selling-Bin", ns: "selling_bin", items: ["selling_bin:selling_bin"] }]
   },
   "artisan-machines": {
     ns: "artisan_machines", mod: "E:/Artisan-Machines", wiki: "public/mods/artisan-machines/wiki",
     hidden: ["frosted_tip", "infinity_roe"] // named in the lang file but not in the game
+  },
+  "wds-selling-bin": {
+    ns: "selling_bin", mod: "E:/Selling-Bin", wiki: "public/mods/wds-selling-bin/wiki"
   }
 };
 const WIKI_NAME = arg("--wiki", "starcatcher");
@@ -104,7 +110,9 @@ function walk(dir, out = []) {
 // Resource folders, searched in order
 const modRes = [path.join(MOD, "src/generated/resources"), path.join(MOD, "src/main/resources")];
 const vanillaRes = path.join(CACHE, "vanilla");
-const allRes = [...modRes, vanillaRes];
+const EXTRA_MODS = (W.extraMods || []).filter(x => exists(x.dir) || console.warn("! Extra mod not found: " + x.dir));
+const extraRes = EXTRA_MODS.flatMap(x => [path.join(x.dir, "src/generated/resources"), path.join(x.dir, "src/main/resources")]);
+const allRes = [...modRes, ...extraRes, vanillaRes];
 function resFile(rel) {
   for (const r of allRes) { const f = path.join(r, rel); if (exists(f)) return f; }
   return null;
@@ -143,7 +151,9 @@ function extractVanillaTags() {
 // ---------- names ----------
 function loadLang() {
   const lang = {};
-  for (const f of [path.join(vanillaRes, "assets/minecraft/lang/en_us.json"), ...modRes.map(r => path.join(r, "assets", NS, "lang/en_us.json"))])
+  for (const f of [path.join(vanillaRes, "assets/minecraft/lang/en_us.json"),
+                   ...EXTRA_MODS.flatMap(x => extraRes.map(r => path.join(r, "assets", x.ns, "lang/en_us.json"))),
+                   ...modRes.map(r => path.join(r, "assets", NS, "lang/en_us.json"))])
     if (exists(f)) Object.assign(lang, readJson(f));
   return lang;
 }
@@ -252,14 +262,23 @@ extractVanillaTags();
 const lang = loadLang();
 const tags = loadTags();
 
-// Recipes
+// Recipes (1.20.1 mods keep them in "recipes")
 const recipes = [];
-for (const r of modRes) {
-  const dir = path.join(r, "data", NS, "recipe");
+for (const r of modRes) for (const folder of ["recipe", "recipes"]) {
+  const dir = path.join(r, "data", NS, folder);
   for (const f of walk(dir).filter(f => f.endsWith(".json"))) {
     const id = NS + ":" + path.relative(dir, f).replace(/\\/g, "/").replace(/\.json$/, "");
     if (recipes.some(x => x.id === id)) continue;
     recipes.push({ id, ...readJson(f) });
+  }
+}
+// Recipes of the extra mods' items (older mods keep them in "recipes")
+for (const x of EXTRA_MODS) for (const r of extraRes) for (const folder of ["recipe", "recipes"]) {
+  const dir = path.join(r, "data", x.ns, folder);
+  for (const f of walk(dir).filter(f => f.endsWith(".json"))) {
+    const id = x.ns + ":" + path.relative(dir, f).replace(/\\/g, "/").replace(/\.json$/, "");
+    const rec = readJson(f), out = rec.result && (rec.result.id || rec.result.item);
+    if (x.items.includes(out) && !recipes.some(y => y.id === id)) recipes.push({ id, ...rec });
   }
 }
 
@@ -269,6 +288,15 @@ for (const k of Object.keys(lang)) {
   const m = k.match(new RegExp(`^(?:item|block)\\.${NS}\\.([a-z0-9_]+)$`));
   if (m) ids.add(NS + ":" + m[1]);
 }
+// Plus items that aren't items of their own in the game, like the mod's potion (a vanilla
+// potion with the mod's effect). Their icon is hand-made in tools/wiki-icons.
+const EXTRA_ITEMS = NS === "starcatcher" ? {
+  "starcatcher:anglers_might_potion": {
+    name: lang["item.minecraft.potion.effect.anglers_might"]
+  }
+} : {};
+Object.keys(EXTRA_ITEMS).forEach(id => ids.add(id));
+EXTRA_MODS.forEach(x => x.items.forEach(id => ids.add(id)));
 // Plus every item recipes and tags mention (vanilla ones included)
 const collect = v => {
   if (!v || typeof v !== "object") return;
@@ -289,7 +317,8 @@ for (const f of exists(PAGES_DIR) ? fs.readdirSync(PAGES_DIR).filter(f => f.ends
   for (const tag of fs.readFileSync(path.join(PAGES_DIR, f), "utf8").match(/\{\{[^}]*\}\}/g) || [])
     for (const id of tag.match(/minecraft:[a-z0-9_]+/g) || []) ids.add(id);
 // Optional compat entries in tags (other mods' fish) aren't shown
-for (const id of ids) if (!id.startsWith("minecraft:") && !id.startsWith(NS + ":")) ids.delete(id);
+const extraIds = EXTRA_MODS.flatMap(x => x.items);
+for (const id of ids) if (!id.startsWith("minecraft:") && !id.startsWith(NS + ":") && !extraIds.includes(id)) ids.delete(id);
 // Internal items that shouldn't appear on the wiki
 const HIDDEN = W.hidden || [];
 for (const p of HIDDEN) ids.delete(NS + ":" + p);
@@ -332,6 +361,7 @@ for (const id of [...ids].sort()) {
   const desc = [];
   for (let n = 0; lang[`tooltip.${ns}.${p}.${n}`] != null; n++) desc.push(lang[`tooltip.${ns}.${p}.${n}`].trim());
   if (desc.some(Boolean)) entry.desc = desc.filter(Boolean).join(" ");
+  if (EXTRA_ITEMS[id]) Object.assign(entry, EXTRA_ITEMS[id]);
   // 3D models (hats, tackle boxes, vanilla blocks...): the wiki draws these in the browser.
   // A hand-made icon in tools/wiki-icons always wins over the 3D render.
   const model = !exists(path.join(ROOT, "tools/wiki-icons", ns, p + ".png")) && resolveModel(id);
@@ -418,6 +448,13 @@ for (const page of readJeiInfo(MOD, lang)) {
 const modifiers = readModifiers(MOD, lang);
 for (const [id, list] of Object.entries(modifiers))
   if (items[id]) { items[id].modifiers = list; withModifiers++; }
+// Targeted Bait: its modifier is added by its crafting recipe (TargetedBaitRecipe), for the fish it's crafted with
+const targeted = recipes.find(r => r.type === NS + ":targeted_bait");
+if (targeted && items[NS + ":targeted_bait"]) {
+  items[NS + ":targeted_bait"].modifiers = [{ text: "You're more likely to catch the fish it was crafted with",
+    note: "Weight +" + targeted.extra_chance }];
+  withModifiers++;
+}
 } // end of the Starcatcher-only data
 
 const write = (name, data) => fs.writeFileSync(path.join(OUT, name), JSON.stringify(data));

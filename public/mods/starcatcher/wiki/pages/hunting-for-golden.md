@@ -1,4 +1,4 @@
-# Golden Fish
+# Hunting For Golden
 
 Every fish has a super rare golden variant. Golden fish shine with a golden glow, sell for 10 times their usual value at the [Selling Bin](selling-bin), and count towards some of the [Trophies](trophies).
 
@@ -18,9 +18,11 @@ Each source of golden chance below rolls separately, so stacking several of them
 | {{item golden_bobber}} | +5% on every catch. |
 | {{item fisherman_hat_yellow}} | +5% on perfect catches, but fish take longer to bite and it increases the penalty for missing a sweet-spot. |
 | <a class="wk-chip" href="#baits/worms"><span class="wk-icon wk-gold-tint" style="background-image:url(/mods/starcatcher/wiki/data/icons/starcatcher/worm.png)"></span><span>Golden worms</span></a> | A golden {{item worm}}, {{item almighty_worm}} or {{item seeking_worm}} used as bait gives +10% on every catch. Golden worms can be found by using bone meal on farmland. |
+| {{item legendary_bait}} | +5% on every catch. |
+| {{item anglers_might_potion}} | +10% on every catch, and fish have 25% less HP. Brewed by adding any legendary fish to an Awkward Potion. It lasts 3 minutes, or 8 minutes with redstone added. |
 | <a class="wk-chip" href="https://minecraft.wiki/w/Netherite_Upgrade" target="_blank" rel="noopener"><span class="wk-icon" style="background-image:url(/mods/starcatcher/wiki/data/icons/minecraft/netherite_upgrade_smithing_template.png)"></span><span>Netherite upgrade</span></a> | Upgrading your rod with a {{item minecraft:netherite_upgrade_smithing_template}} gives +10% on perfect catches, along with lava fishing. |
 
-With everything combined, the best total chance is about **19.6%** on a normal catch and **31.9%** on a perfect catch.
+With everything combined, the best total chance is about **27.6%** on a normal catch and **38.7%** on a perfect catch.
 
 ## Preventing Golden Fish
 

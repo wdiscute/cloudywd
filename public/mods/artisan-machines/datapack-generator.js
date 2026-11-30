@@ -993,6 +993,8 @@
   function entrySub(e) {
     if (e.kind === "recipe") return machineName(e.data.type) + " recipe";
     if (e.kind === "settings") return "Machine settings";
+    if (e.kind === "tapper") return "Tapper Entry";
+    if (e.kind === "mushroom") return "Mushroom Log Entry";
     return KINDS[e.kind].label;
   }
 

@@ -65,7 +65,7 @@
 .wiki-page a{color:var(--focus);text-underline-offset:3px}
 .wiki-page a:hover{color:#fff}
 .wiki-page strong{color:#fff}
-.wiki-page img{max-width:100%;height:auto;border-radius:10px}
+.wiki-page img{display:block;margin:0 auto;max-width:100%;height:auto;border-radius:10px}
 .wiki-page code{font-size:.9em;padding:2px 6px;border-radius:6px;background:rgba(255,255,255,.1)}
 .wiki-page pre{padding:14px 16px;border-radius:10px;background:rgba(0,0,0,.3);overflow-x:auto}
 .wiki-page pre code{padding:0;background:none}
@@ -76,6 +76,15 @@
 .wiki-page .wk-warn::before{content:"!";position:absolute;left:14px;top:15px;width:18px;height:18px;border-radius:50%;background:#f5c64b;color:#1a1300;
   font-size:.8rem;font-weight:800;line-height:18px;text-align:center}
 .wiki-page .wk-warn a{color:#ffd970}
+/* Spoiler for articles, hidden until clicked: <details class="wk-spoiler"><summary>Show answer</summary>...</details> */
+.wiki-page details.wk-spoiler{margin-top:12px;border:1px solid rgba(var(--wk-tint),.22);border-radius:10px;background:rgba(255,255,255,.04)}
+.wiki-page .wk-spoiler summary{cursor:pointer;padding:9px 16px;font-weight:600;color:var(--wk-soft);list-style:none;user-select:none}
+.wiki-page .wk-spoiler summary::-webkit-details-marker{display:none}
+.wiki-page .wk-spoiler summary::before{content:"\25B8";display:inline-block;margin-right:8px;transition:transform .15s}
+.wiki-page .wk-spoiler[open] summary::before{transform:rotate(90deg)}
+.wiki-page .wk-spoiler summary:hover{color:var(--wk-text-hi)}
+.wiki-page .wk-spoiler summary:focus-visible{outline:2px solid var(--focus);outline-offset:2px;border-radius:10px}
+.wiki-page .wk-spoiler > :not(summary){margin:0;padding:0 16px 12px}
 /* Tip box for articles, in the wiki's own colour: <div class="wk-tip">...</div> (links inside need <a href>) */
 .wiki-page .wk-tip{margin-top:12px;padding:10px 16px;border:1px solid color-mix(in srgb,var(--focus) 40%,transparent);border-left:3px solid var(--focus);
   background:color-mix(in srgb,var(--focus) 10%,transparent);border-radius:0 10px 10px 0;color:var(--wk-text-hi)}

@@ -10,6 +10,8 @@ To get started, you'll just need a Tournament Stand.
 
 Use a Tournament Stand to open the tournament screen. As the organizer, you can name the tournament, set how long it lasts and choose how catches are scored. Hold Shift while changing a setting to change it 10 times faster.
 
+![The tournament screen, with the settings on the left and the players signed up on the right](images/tournaments.png)
+
 Other players sign up at the same stand, and can withdraw before it starts. Once everyone is ready, press **Start**. Everyone signed up gets a message when the tournament starts and when it ends, along with the winner and their score.
 
 While a tournament is running, press **Tab** to toggle the scoreboard. Past tournaments and their results can be looked up at any stand.

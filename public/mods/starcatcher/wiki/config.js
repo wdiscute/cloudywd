@@ -19,11 +19,10 @@ window.WIKI = {
       { slug: "items",             title: "All Items" }
     ]},
     { section: "Fishing", pages: [
-      { slug: "fishing-basics",    title: "Fishing Basics" },
-      { slug: "tracking",          title: "Tracking" },
+      { slug: "getting-started",   title: "Getting Started" },
+      { slug: "tracking-fish",     title: "Tracking Fish" },
       { slug: "hunting-for-legendary", title: "Hunting For Legendary" },
-      { slug: "golden-fish",       title: "Golden Fish" },
-      { slug: "tips-and-tricks",   title: "Tips & Tricks" },
+      { slug: "hunting-for-golden", title: "Hunting For Golden" },
       { slug: "faq",               title: "FAQ" }
     ]},
     { section: "Features", pages: [
@@ -65,7 +64,7 @@ window.WIKI = {
   // Separate from "categories" (those only sort and filter the All Items page).
   // An item gets the tag if it has one of "tags", is listed in "items", or its id matches "match".
   pageTags: [
-    { page: "fishing-basics",    tags: ["starcatcher:common_fishes", "starcatcher:uncommon_fishes", "starcatcher:rare_fishes",
+    { page: "getting-started",   tags: ["starcatcher:common_fishes", "starcatcher:uncommon_fishes", "starcatcher:rare_fishes",
                                         "starcatcher:epic_fishes", "starcatcher:legendary_fishes", "starcatcher:rods"] },
     { page: "bobbers-and-hooks", tags: ["starcatcher:hooks", "starcatcher:bobbers"] },
     { page: "baits",             tags: ["starcatcher:baits"] },
@@ -73,6 +72,9 @@ window.WIKI = {
     { page: "tackle-boxes",      tags: ["starcatcher:tackle_boxes"], match: /_tackle_box_boat$/ },
     { page: "fish-plaques",      tags: ["starcatcher:fish_plaques"] },
     { page: "aquariums",         items: ["starcatcher:aquarium"] },
+    { page: "tournaments",       items: ["starcatcher:tournament_stand"] },
+    { page: "selling-bin",       items: ["selling_bin:selling_bin"] },
+    { page: "display-blocks",    items: ["starcatcher:display"] },
     { page: "trophies",          match: /^starcatcher:trophy_/ },
     { page: "messages-in-a-bottle", items: ["starcatcher:letter", "starcatcher:bottled_letter", "starcatcher:message",
                                             "starcatcher:message_in_a_bottle", "starcatcher:broken_bottle"] }
@@ -81,11 +83,52 @@ window.WIKI = {
   // Extra "How to get" text written for the wiki, for items the mod's data doesn't explain.
   // {{item id}} inside the text becomes a clickable item, like in the pages.
   obtain: {
-    "starcatcher:starcaught_bucket": "Using a bucket as a bait will give you this item, containing the fish caught.",
+    "starcatcher:anglers_might_potion": "Brewed in a brewing stand by adding any legendary fish to an Awkward Potion. It lasts 3 minutes, or 8 minutes if you add redstone to it afterwards.",
+    "starcatcher:starcaught_bucket":"Using a bucket as a bait will give you this item, containing the fish caught.",
     "starcatcher:message_in_a_bottle": "Fished up when another player throws a {{item bottled_letter}} into the sea, or from one of the secret messages in a bottle built into Starcatcher.",
     "starcatcher:message": "Obtained by breaking open a {{item message_in_a_bottle}}.",
     "starcatcher:broken_bottle": "Obtained when you break open a {{item message_in_a_bottle}} by throwing it. It can be thrown at entities to damage them."
   },
+
+  // Items from other mods bundled with Starcatcher: they get their own page and show on All Items
+  extraItems: ["selling_bin:selling_bin"],
+
+  // A warning box on an item's page, under its description. Same keys and links as "notes",
+  // plus [text](/path/) for other pages of the site.
+  warnings: {
+    "selling_bin:selling_bin": "The selling bin comes from its own mod, [wd's Selling Bin](/mods/wds-selling-bin/), which is included with Starcatcher."
+  },
+
+  // A short line on an item's page, under its description. Keyed by item id, or by "#tag"
+  // for every item in that tag. [text](slug) links to an article, {{item id}} becomes a clickable item.
+  notes: Object.assign({
+    "starcatcher:tournament_stand": "Host fishing competitions with your friends, with your own duration and scoring rules. Learn how in [Tournaments](tournaments).",
+    "starcatcher:letter": "Write down your stories, put them in a bottle and throw them out to the ocean. Learn more in [Messages In A Bottle](messages-in-a-bottle).",
+    "starcatcher:bottled_letter": "Write down your stories, put them in a bottle and throw them out to the ocean. Learn more in [Messages In A Bottle](messages-in-a-bottle).",
+    "starcatcher:message_in_a_bottle": "Long forgotten stories drifting amid the waves, waiting to be fished up and read. Learn more in [Messages In A Bottle](messages-in-a-bottle).",
+    "starcatcher:message": "Long forgotten stories drifting amid the waves, waiting to be fished up and read. Learn more in [Messages In A Bottle](messages-in-a-bottle).",
+    "starcatcher:broken_bottle": "Long forgotten stories drifting amid the waves, waiting to be fished up and read. Learn more in [Messages In A Bottle](messages-in-a-bottle).",
+    "starcatcher:display": "Show off your best fish, or your signed guide so your friends can look through your collection. Learn more in [Display Blocks](display-blocks).",
+    "starcatcher:aquarium":"Place aquarium blocks next to each other to build a tank of any shape and size, then fill it with your fish and decorations. Learn more in [Aquariums](aquariums).",
+    "selling_bin:selling_bin": "Trade your fish for emeralds, with bonuses for big, golden and high quality catches. Learn how in [Selling Bin](selling-bin).",
+    "#starcatcher:tackle_boxes": "Store your fish and fishing gear, and swap your rod's attachments straight from it. Learn more in [Tackle Boxes](tackle-boxes).",
+    "#starcatcher:hooks": "Hooks add a modifier to your rod, and can be swapped at any time using a tackle box. Learn more in [Bobbers & Hooks](bobbers-and-hooks).",
+    "#starcatcher:bobbers": "Bobbers add a modifier to your rod, and can be swapped at any time using a tackle box. Learn more in [Bobbers & Hooks](bobbers-and-hooks).",
+    "#starcatcher:baits": "Baits make fish bite faster, and most come with their own modifier too. Learn more in [Baits](baits).",
+    "#starcatcher:fish_plaques": "Hang your best catches on the wall. Place it on a wall and right click it with a fish to mount it. Learn more in [Fish Plaques](fish-plaques).",
+    "#starcatcher:hats":"Each hat changes how fishing plays while you wear it, for better or worse. Learn more in [Hats](hats)."
+  },
+    // each trophy
+    ["copper", "iron", "gold", "emerald", "diamond", "of_the_older_angler"].reduce(function (o, t) {
+      o["starcatcher:trophy_" + t] = "Show off your skill as an angler. Trophies aren't crafted, they bite your hook once you meet their requirements. Learn more in [Trophies](trophies).";
+      return o;
+    }, {}),
+    // each tackle box boat
+    ["oak", "spruce", "birch", "jungle", "acacia", "dark_oak", "mangrove", "cherry", "bamboo"].reduce(function (o, w) {
+      o["starcatcher:" + w + "_tackle_box_boat"] = "A boat with a tackle box on the back, so your gear comes with you on the water. Sneak and use it to open the tackle box. Learn more in [Tackle Boxes](tackle-boxes).";
+      return o;
+    }, {})
+  ),
 
   // Related items: each group's item pages show the others under "See also".
   related: [
@@ -112,9 +155,16 @@ window.WIKI = {
                text: "Completing the minigame without missing a single time." }
   },
 
+  // Recipes left off the wiki
+  hiddenRecipes: [
+    "starcatcher:guide_sign_reset" // guide -> guide, resets who signed it
+  ],
+
   // Names for the mod's own recipe types
   recipeLabels: {
     "starcatcher:starcatcher_rod_smithing_recipe": "Smithing Table",
+    "starcatcher:rod_crafting": "Crafting Table",
+    "starcatcher:rod_shapeless": "Crafting Table (shapeless)",
     "starcatcher:bottled_letter": "Crafting Table (shapeless)",
     "starcatcher:tackle_box_boat": "Crafting Table (shapeless)",
     "starcatcher:targeted_bait": "Crafting Table (shapeless)"

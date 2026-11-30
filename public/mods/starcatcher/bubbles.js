@@ -16,6 +16,11 @@
  *   <script src="/mods/starcatcher/bubbles.js"></script>
  */
 (function () {
+  // The best score button sits in the bottom left corner. Add data-counter="center" to the
+  // script tag to put it at the bottom center instead (the landing page does).
+  var script = document.currentScript;
+  var CENTER = !!(script && script.dataset.counter === "center");
+
   // 7x7 pixel bubble: X = outline, H = shine, . = see-through inside, space = empty
   var ART = [
     "  XXX  ",
@@ -78,13 +83,14 @@
     ".sc-game .end p{margin:8px 0 0;color:#a9c3de}" +
     ".sc-game .end .new{color:#ffd27c;font-weight:600}" +
     ".sc-game .end .hint{margin-top:18px;font-size:.9rem;opacity:.7}" +
-    // Best score button, bottom center (hidden while playing)
-    ".sc-best{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:10;" +
+    // Best score button, bottom left (hidden while playing)
+    ".sc-best{position:fixed;left:16px;bottom:16px;z-index:10;" +
     "display:flex;align-items:center;gap:8px;padding:8px 16px 8px 12px;font:inherit;font-size:.95rem;font-weight:600;" +
     "color:#e6f0fa;background:rgba(255,255,255,.07);border:1px solid rgba(190,220,255,.28);border-radius:999px;" +
     "cursor:pointer;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);" +
     "transition:background .15s,border-color .15s,opacity .3s,visibility .3s}" +
     ".sc-best:hover{background:rgba(255,255,255,.16);border-color:rgba(210,232,255,.7)}" +
+    ".sc-best.center{left:50%;transform:translateX(-50%)}" +
     ".sc-best img{width:21px;height:21px;image-rendering:pixelated}" +
     "body.sc-playing .sc-best{opacity:0;visibility:hidden}";
   document.head.appendChild(style);
@@ -322,7 +328,7 @@
     updateBestButton();
   }
 
-  // Once someone has played, their best score sits at the bottom center.
+  // Once someone has played, their best score sits at the bottom left.
   // Clicking it starts a new game.
   var bestBtn = null;
   function updateBestButton() {
@@ -332,7 +338,7 @@
     if (!bestBtn) {
       bestBtn = document.createElement("button");
       bestBtn.type = "button";
-      bestBtn.className = "sc-best";
+      bestBtn.className = "sc-best" + (CENTER ? " center" : "");
       bestBtn.innerHTML = '<img src="' + SRC + '" alt=""><span></span>';
       bestBtn.addEventListener("click", function () { if (!game) startGame(); });
       document.body.appendChild(bestBtn);
