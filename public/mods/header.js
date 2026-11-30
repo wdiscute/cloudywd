@@ -409,12 +409,14 @@ body {
       return a + b;
     }, 0) + gap * (n - 1);
 
+    // Not all of them fit: show as many as fit next to "More". On narrow screens that can
+    // be none at all, and every mod goes in "More" (instead of one link overlapping "Mods").
     if (total > avail) {
-      k = 1;
-      var used = w[0];
+      k = 0;
+      var used = 0;
 
-      for (var i = 1; i < n; i++) {
-        used += gap + w[i];
+      for (var i = 0; i < n; i++) {
+        used += (i ? gap : 0) + w[i];
 
         if (used + gap + moreW <= avail) {
           k = i + 1;

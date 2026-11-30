@@ -116,8 +116,4 @@ For [Let's Do] Brewery. Multiplies the price by the beer's quality.
 |---|---|
 | `quality_multipliers` | Each quality (written as text) and what it multiplies the price by. Qualities that aren't listed keep their price |
 
-## Which versions have them
-
-`durability_processor`, `food_processor` and `enchantments_processor` work everywhere. The other three are only on 1.20.1 and 1.21.1, and only when their mod is installed. A processor that isn't available does nothing, and the item still sells for the rest of its price.
-
 <div class="wk-tip">Want a processor for another mod? Ask on the <a href="https://discord.gg/tCs89QTuzn" target="_blank" rel="noopener">Discord</a>.</div>

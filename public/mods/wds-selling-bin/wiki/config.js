@@ -22,8 +22,7 @@ window.WIKI = {
     ]},
     { section: "For Players", pages: [
       { slug: "getting-started",    title: "Getting Started" },
-      { slug: "built-in-datapacks", title: "Built-in Datapacks" },
-      { slug: "mod-compatibility",  title: "Mod Compatibility" }
+      { slug: "built-in-datapacks", title: "Built-in Datapacks" }
     ]},
     { section: "For Developers", pages: [
       { slug: "making-a-datapack",  title: "Making a Datapack" },

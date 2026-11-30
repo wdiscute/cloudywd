@@ -58,6 +58,6 @@ To throw away every entry from the datapacks loaded before yours, add `"replace"
 
 ## Installing it
 
-Put the folder or .zip in your world's `datapacks` folder, then run `/reload` in game (or reopen the world). For a modpack, use a mod that loads datapacks for every world, so players don't have to add it themselves.
+Put the folder or .zip in your world's `datapacks` folder, then reopen the world. For a modpack, use a mod that loads datapacks for every world, so players don't have to add it themselves.
 
 Check EMI or JEI afterwards. Your sellable items and currencies show up under the uses of the Selling Bin.
