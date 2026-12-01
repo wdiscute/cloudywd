@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="/cloud.ico">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fancy Tab Sections Wiki</title>
+<meta name="description" content="Official wiki for Fancy Tab Sections, the Minecraft library. Learn how to set it up with Gradle and add Sections to your Creative Mode Tabs.">
+<meta property="og:image" content="https://cloudywd.dev/mods/fancy-tab-sections/icon.png">
+<meta name="twitter:card" content="summary">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/mods/landing.css">
+<link rel="stylesheet" href="/mods/wiki/wiki.css">
+<style>
+/* Fancy Tab Sections (yellow) theme, matching its landing page. See /mods/wiki/wiki.css for what each colour is. */
+:root{
+  --accent:#fff8e3;--focus:#ffd35c;
+  --wk-tint:255,230,170;
+  --wk-text:#f2e8cc;--wk-text-hi:#fbf5e4;--wk-soft:#e9dcb5;--wk-dim:#d4c393;--wk-muted:#bfac78;
+  --wk-on-accent:#3a2e08;--wk-panel:rgba(30,22,4,.4);--wk-popup:#4a3b12;
+}
+body{
+  background:
+    radial-gradient(60% 40% at 25% 0%,rgba(255,220,130,.22),transparent 70%),
+    radial-gradient(45% 35% at 80% 5%,rgba(255,220,130,.12),transparent 70%),
+    linear-gradient(180deg,#7a6420 0,#5a4815 35%,#3a2e0e 70%,#1a1406 100%);
+}
+</style>
+</head>
+<body>
+<script src="/mods/header.js" data-current="/mods/fancy-tab-sections/"></script>
+<div class="content">
+<div class="wiki">
+  <!-- Sidebar: filled in by wiki.js from "pages" in config.js -->
+  <nav class="wiki-nav" aria-label="Wiki pages">
+    <a class="wiki-title" href="#getting-started">Fancy Tab Sections Wiki</a>
+    <button class="wiki-toggle" type="button" aria-expanded="false">Pages</button>
+    <div class="wiki-search">
+      <input type="search" placeholder="Search pages…" aria-label="Search the wiki" autocomplete="off">
+      <div class="wiki-results" hidden></div>
+    </div>
+    <div class="wiki-links"></div>
+  </nav>
+  <!-- Article: the current markdown page is rendered here -->
+  <article class="wiki-page"></article>
+</div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/marked@12.0.2/marked.min.js"></script>
+<script src="/mods/fancy-tab-sections/wiki/config.js"></script>
+<script src="/mods/wiki/models.js"></script>
+<script src="/mods/wiki/wiki.js"></script>
+</body>
+</html>

@@ -47,6 +47,8 @@
   var style = document.createElement("style");
   style.textContent =
     "body{position:relative;z-index:0}" +
+    // link buttons blur the goods drifting behind them, like on the Starcatcher page
+    ".btn:not(.main){-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}" +
     ".am-layer{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden}" +
     ".am-layer img,.am-drag,.am-fly,.am-count img{image-rendering:pixelated;user-select:none;-webkit-user-drag:none}" +
     ".am-good{position:absolute;left:0;top:0;width:" + SIZE + "px;height:" + SIZE + "px;will-change:transform;filter:drop-shadow(0 3px 4px rgba(0,0,0,.35))}" +
