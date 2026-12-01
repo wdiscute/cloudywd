@@ -24,12 +24,12 @@
  */
 (function () {
   var MODS = [
-    { name: "Starcatcher",           href: "/mods/starcatcher/", color: "#7cc4ff" },
+    { name: "Starcatcher",           href: "/mods/starcatcher/", color: "#8fd0ff" },
     { name: "Timeless Echoes",       href: "/mods/timeless-echoes/", color: "#b48cff" },
     { name: "Artisan Machines",      href: "/mods/artisan-machines/", color: "#ff9a8f" },
     { name: "Fancy Tab Sections",    href: "/mods/fancy-tab-sections/", color: "#ffd35c" },
     { name: "wd's Selling Bin",      href: "/mods/wds-selling-bin/", color: "#7fdcc6" },
-    { name: "Starcatcher Lite",      href: "/mods/starcatcher-lite/", color: "#8fd0ff" },
+    { name: "Starcatcher Lite",      href: "/mods/starcatcher-lite/", color: "#8fd6d6" },
     { name: "Starcatcher's Delight", href: "/mods/starcatchers-delight/", color: "#ff9ad8" },
     { name: "LibTooltips",           href: "/mods/libtooltips/", color: "#7cc4ff" },
     { name: "Laicaps",               href: "/mods/laicaps/", color: "#7cc4ff" }

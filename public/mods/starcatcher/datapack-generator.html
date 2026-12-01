@@ -11,12 +11,14 @@
 <style>
 @view-transition{navigation:auto} /* fade between pages instead of flashing */
   :root {
-    --bg-top: #0a2a4a;
-    --bg-bottom: #04101f;
-    --text: #e8f4ff;
-    --muted: #a9c3de;
-    --focus: #7cc4ff;
-    --panel: rgba(6, 22, 40, .55);
+    /* same colours as the Starcatcher wiki (theme.css + wiki.css) */
+    --accent: #eef8ff;
+    --bg-top: #2a6aa8;
+    --bg-bottom: #082040;
+    --text: #d7e6f5;
+    --muted: #9fbad6;
+    --focus: #8fd0ff;
+    --panel: rgba(6, 22, 40, .35);
     --panel-2: rgba(190, 220, 255, .05);
     --border: rgba(190, 220, 255, .22);
     --border-soft: rgba(190, 220, 255, .12);
@@ -33,7 +35,10 @@
     min-height: 100vh;
     color: var(--text);
     font-family: "Outfit", system-ui, sans-serif;
-    background: linear-gradient(180deg, var(--bg-top), var(--bg-bottom)) fixed;
+    background:
+      radial-gradient(60% 40% at 25% 0%, rgba(170,215,255,.22), transparent 70%),
+      radial-gradient(45% 35% at 80% 5%, rgba(170,215,255,.12), transparent 70%),
+      linear-gradient(180deg, #2a6aa8 0, #1d5185 35%, #113660 70%, #082040 100%) fixed;
   }
 
   main {
