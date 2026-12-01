@@ -20,3 +20,7 @@ That's one of the Deep Dark's gimmicks.
 ## Is Starcatcher coming to Fabric?
 
 There are currently no plans to port Starcatcher to Fabric.
+
+## Is Starcatcher coming to Bedrock?
+
+Unfortunately Bedrock does not have the tools for custom UI logic, making Starcatcher's minigame impossible to code. A bedrock release is unlikely.

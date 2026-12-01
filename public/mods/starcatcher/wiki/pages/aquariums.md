@@ -15,11 +15,38 @@ Use a bucket while fishing to catch a bucket of fish, then use it on an aquarium
 
 ## Ground & Decorations
 
-Use a ground block on an aquarium to give it a floor, then use a decoration on it to place it on top. Crouch and right click with an empty hand to remove the decoration, then the ground.
+Use a ground block on an aquarium to give it a floor, then use a decoration on it to place it on top. Each aquarium block holds one ground and one decoration. Placing them uses up the item, and you get it back when you remove it or break the aquarium. Crouch and right click with an empty hand to remove the decoration, then the ground.
+
+If you have JEI or EMI installed, every ground block and decoration shows up there too, so you can always check what fits.
+
+### Ground
+
+Almost any natural or building block works as ground. That covers stone, cobblestone, deepslate, tuff, calcite, basalt, blackstone, end stone, sand, sandstone, gravel, dirt, grass, podzol, mud, clay, moss, logs, wood, planks, leaves, wool, terracotta, glazed terracotta, concrete, concrete powder, glass, ores, netherrack, prismarine, quartz, bricks, stone bricks, bone blocks, snow blocks and copper, iron and gold blocks.
+
+### Decorations
 
 | Type | Items |
 |---|---|
-| Ground | Cobblestone, Mossy Cobblestone, Mossy Stone Bricks, Deepslate, Moss Block, Amethyst Block, any Wool, any Terracotta |
-| Plants | Kelp, Seagrass, Sea Pickle. Use bone meal on kelp and seagrass to grow them. |
+| Plants | Kelp, Seagrass, Sea Pickle, Lily Pad. Use bone meal on kelp and seagrass to grow them. |
 | Coral | Every coral and coral fan, alive or dead |
+| Shells | Clam, Conch |
+| Heads | Skeleton Skull, Wither Skeleton Skull, Zombie Head, Creeper Head, Piglin Head, Dragon Head |
+| Boats | Every boat, raft and tackle box boat |
+| Sunken Chest | Chest |
+| Naval Mine | TNT |
+| Houses | Sponge, Dripstone Block, Blue Ice |
 | Other | Amethyst buds and clusters, Torch |
+
+Shells and heads face you when placed, and lily pads face wherever you're looking.
+
+### Boats
+
+Boats float on the surface of the top aquarium block, facing the direction you're looking. Place one in a block with more aquarium above it and it sinks to the bottom instead, like a proper shipwreck.
+
+### Sunken Chests & Naval Mines
+
+A chest becomes a sunken chest that lands tilted at a random angle and slowly lets out bubbles. TNT becomes a naval mine in one of three random sizes. Mines need something to sit on, so they only go in the bottom aquarium block or on top of a ground block.
+
+### Houses
+
+Some blocks turn into little underwater houses for your fish. A sponge becomes a pineapple house, a dripstone block becomes a rock house and blue ice becomes a stone head house.

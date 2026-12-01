@@ -1,0 +1,40 @@
+/*
+ * Starcatcher's own colours: a light blue sky-to-water gradient, white buttons and links.
+ * Loaded after landing.css (and wiki.css) by the Starcatcher landing page and wiki only,
+ * so the other mods keep their own look.
+ */
+:root{
+  --accent:#fff;
+  --wk-tint:20,70,120;
+  --wk-text:#16406b;--wk-text-hi:#0e3358;--wk-soft:#fff;--wk-dim:#3a6b99;--wk-muted:#4f7fae;
+  --wk-on-accent:#0e3358;--wk-panel:rgba(255,255,255,.35);--wk-popup:#e4f3ff;
+}
+body{
+  color:#0e3358;
+  background:linear-gradient(180deg,#e9f6ff 0,#c4e3fa 45%,#86bfec 100%) fixed;
+}
+.tag{color:#2a5a88}
+/* the caustics title was made for a dark background: darken it so it reads on light blue */
+main h1{filter:brightness(.5) saturate(1.8)}
+
+/* Buttons and links: white */
+.btn{color:#0e3358;background:#fff;border-color:#fff;box-shadow:0 2px 10px rgba(20,70,120,.18)}
+.btn:hover{background:#fff;border-color:#fff;box-shadow:0 6px 18px rgba(20,70,120,.28)}
+.btn.main:hover{background:#fff;border-color:#fff}
+.btn .ico{border-color:rgba(10,37,66,.7)}
+.discord a{color:#fff;text-shadow:0 1px 6px rgba(20,70,120,.55)}
+.discord a:hover{color:#fff}
+.back{color:#fff}
+
+/* Wiki */
+.wiki-title,.wiki-page h1,.wiki-page h2,.wiki-page h3,.wiki-page strong{color:#0e3358}
+.wiki-nav{background:rgba(255,255,255,.35)}
+.wiki-links a{color:#0e3358}
+.wiki-links a:hover{background:rgba(255,255,255,.6);color:#0e3358}
+.wiki-links a.on,.wiki-links a[data-slug="items"].on{background:#fff;color:#0e3358}
+.wiki-links a[data-slug="items"]{color:#0e3358;background:#fff;border-color:#fff}
+.wiki-page a{color:#fff;text-shadow:0 1px 4px rgba(20,70,120,.5)}
+.wiki-page a:hover{color:#fff}
+.wiki-page code{background:rgba(255,255,255,.55)}
+.wiki-search input,.wk-filter-text{color:#0e3358;background:rgba(255,255,255,.7)}
+.wiki-page .wk-spoiler summary,.wiki-page .wk-spoiler summary:hover{color:#0e3358}
