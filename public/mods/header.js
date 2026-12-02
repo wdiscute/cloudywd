@@ -314,6 +314,34 @@ body {
     border-radius: 14px;
     box-shadow: 0 12px 32px rgba(0,0,0,.4);
 }
+
+.site .tool {
+    flex: none;
+    width: 22px;
+    height: 22px;
+    position: absolute;
+    right: 20px;
+    top: 50%;
+    transform: translateY(-50%);
+    background: var(--hd-text);
+    -webkit-mask: url(/mods/icons/translate.png) center / contain no-repeat;
+    mask: url(/mods/icons/translate.png) center / contain no-repeat;
+    transition: background .15s;
+}
+
+@media (max-width: 1320px) {
+    .site .in {
+        padding-right: 60px;
+    }
+}
+
+.site .tool:hover {
+    background: #fff;
+}
+
+.site .tool[aria-current="page"] {
+    background: var(--hd-focus);
+}
 `;
 
   var script = document.currentScript;
@@ -363,7 +391,9 @@ body {
           '<div class="menu"><div class="menu-in"></div></div>' +
         '</div>' +
       '</nav>' +
-    '</div>';
+    '</div>' +
+      '<a class="tool" href="/mods/translating/" title="Translator" aria-label="Translator"' +
+        (path === "/mods/translating" ? ' aria-current="page"' : '') + '></a>';
 
   document.body.insertBefore(header, document.body.firstChild);
 

@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="/cloud.ico">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Translation Editor | cloudywd</title>
+<meta name="description" content="Free online editor for translating Minecraft mod language files. Load an en_us.json, translate it key by key side by side with the original, and download a lang file that keeps the original order and formatting.">
+<link rel="canonical" href="https://cloudywd.dev/mods/translating/">
+<meta property="og:title" content="Minecraft Translation Editor | cloudywd">
+<meta property="og:description" content="Translate Minecraft mod language files key by key, side by side with the original, keeping the same order and formatting.">
+<meta property="og:url" content="https://cloudywd.dev/mods/translating/">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://cloudywd.dev/mods/icons/translate.png">
+<meta name="twitter:card" content="summary">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+@view-transition{navigation:auto}
+  :root {
+    --bg-top: #4a3a28; --bg-mid: #2e2418; --bg-bottom: #16110b;
+    --tint: 240, 210, 160; --panel-rgb: 30, 22, 12; --glow: 240, 200, 135;
+    --text: #fbf3e6;
+    --muted: #cbb796;
+    --focus: #f0c987;
+    --panel: rgba(var(--panel-rgb), .6);
+    --border: rgba(var(--tint), .2);
+    --border-soft: rgba(var(--tint), .1);
+  }
+  [data-theme=night] { --bg-top:#2a3650; --bg-mid:#1b2438; --bg-bottom:#0e1420; --focus:#8fb8ff; --text:#eef3ff; --muted:#a9b6d0; --tint:190, 210, 255; --panel-rgb:12, 18, 32; --glow:140, 180, 255; }
+  [data-theme=teal] { --bg-top:#1f4a4a; --bg-mid:#14302f; --bg-bottom:#0a1716; --focus:#7fdcc6; --text:#eafbf6; --muted:#9fc9bf; --tint:170, 240, 225; --panel-rgb:8, 24, 22; --glow:127, 220, 198; }
+  [data-theme=twilight] { --bg-top:#3d2d5c; --bg-mid:#271d3d; --bg-bottom:#120d1e; --focus:#c2a3ff; --text:#f3eeff; --muted:#b9a9d6; --tint:215, 195, 255; --panel-rgb:22, 14, 36; --glow:194, 163, 255; }
+  [data-theme=forest] { --bg-top:#2c4a2a; --bg-mid:#1c301b; --bg-bottom:#0d170c; --focus:#9be27a; --text:#eefbe8; --muted:#a9c99c; --tint:190, 240, 170; --panel-rgb:14, 26, 12; --glow:155, 226, 122; }
+  .themes { position: fixed; left: 16px; bottom: 16px; display: flex; gap: 8px; z-index: 10; }
+  .themes button { width: 22px; height: 22px; padding: 0; border-radius: 6px; border: 0; opacity: .7; transition: opacity .15s, transform .15s; }
+  .themes button:hover { opacity: 1; transform: translateY(-2px); }
+  .themes button.on { opacity: 1; box-shadow: 0 0 0 2px var(--bg-bottom), 0 0 0 3px var(--focus); }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  html { min-height: 100%; background: var(--bg-bottom); }
+  body {
+    margin: 0; min-height: 100vh; color: var(--text);
+    font-family: "Outfit", system-ui, sans-serif;
+    background: radial-gradient(60% 40% at 25% 0%, rgba(var(--glow), .16), transparent 70%),
+      linear-gradient(180deg, var(--bg-top) 0, var(--bg-mid) 40%, var(--bg-bottom) 100%) fixed;
+  }
+  main { width: 100%; max-width: 1400px; margin: 0 auto; padding: 40px 16px 64px; }
+  h1 { margin: 0 0 8px; font-size: clamp(1.8rem, 4vw, 2.4rem); font-weight: 700; }
+  p.lead { margin: 0 0 24px; color: var(--muted); }
+  .bar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 18px; }
+  button, label.btn {
+    font: inherit; font-weight: 600; color: var(--text); cursor: pointer;
+    background: rgba(var(--tint), .08); border: 1px solid var(--border);
+    border-radius: 10px; padding: 9px 16px;
+  }
+  button:hover, label.btn:hover { border-color: var(--focus); color: var(--focus); }
+  button.primary { background: var(--focus); color: var(--bg-bottom); border-color: var(--focus); }
+  button.primary:hover { color: var(--bg-bottom); filter: brightness(1.1); }
+  input[type=file] { display: none; }
+  input[type=search] {
+    font: inherit; color: var(--text); background: var(--panel); border: 1px solid var(--border);
+    border-radius: 8px; padding: 6px 10px; width: 240px; max-width: 100%; font-size: .9rem;
+  }
+  input[type=search]:focus { outline: none; border-color: var(--focus); }
+  select {
+    font: inherit; font-size: .9rem; color: var(--text); background: var(--panel);
+    border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; cursor: pointer;
+  }
+  select:focus { outline: none; border-color: var(--focus); }
+  select option { background: var(--bg-mid); }
+  input[type=checkbox] { accent-color: var(--focus); vertical-align: middle; }
+  .status { color: var(--muted); font-size: .95rem; }
+  #drop {
+    border: 2px dashed var(--border); border-radius: 16px; padding: 56px 16px;
+    text-align: center; color: var(--muted); background: var(--panel);
+  }
+  #drop.over { border-color: var(--focus); color: var(--focus); }
+  .head, .row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .head { font-weight: 600; color: var(--muted); padding: 0 4px 8px; position: sticky; top: 0; }
+  .row {
+    padding: 10px; border: 1px solid var(--border-soft); border-radius: 12px;
+    background: var(--panel); margin-bottom: 8px;
+  }
+  .row:not([hidden]) ~ .row.gap { margin-top: 44px; }
+  .row.done { border-color: rgba(140, 220, 170, .35); }
+  .key { font-family: ui-monospace, Consolas, monospace; font-size: .8rem; color: var(--muted); opacity: .6; word-break: break-all; margin-top: 4px; }
+  .orig { white-space: pre-wrap; word-break: break-word; user-select: text; }
+  textarea {
+    display: block; width: 100%; resize: vertical; line-height: 1.4; font: inherit; color: var(--text);
+    background: rgba(0, 0, 0, .25); border: 1px solid var(--border); border-radius: 8px; padding: 8px;
+  }
+  textarea:focus { outline: none; border-color: var(--focus); }
+  @media (max-width: 700px) { .head, .row { grid-template-columns: 1fr; } .head span:last-child { display: none; } }
+</style>
+</head>
+<body>
+<script src="/mods/header.js"></script>
+<div class="content">
+<main>
+  <h1>Translation Editor</h1>
+  <p class="lead">Load a Minecraft language file and translate it line by line. The file you download keeps the original order and formatting.</p>
+
+  <div class="bar">
+    <label class="btn">Load original<input type="file" id="origFile" accept=".json,application/json"></label>
+    <label class="btn" id="prevBtn" hidden>Load existing translation<input type="file" id="prevFile" accept=".json,application/json"></label>
+    <select id="lang" hidden></select>
+    <input type="search" id="langOther" placeholder="Language code, e.g. xx_xx" hidden>
+    <button class="primary" id="download" hidden>Download</button>
+    <span class="status" id="status"></span>
+  </div>
+
+  <div id="drop">Drop an <code>en_us.json</code> here, or use the button above.</div>
+
+  <div id="editor" hidden>
+    <div class="bar">
+      <input type="search" id="filter" placeholder="Search keys or text">
+      <label class="status"><input type="checkbox" id="onlyTodo"> Only show untranslated</label>
+      <label class="status"><input type="checkbox" id="hideEmpty"> Hide empty originals</label>
+    </div>
+    <div class="head"><span>Original</span><span>Translation</span></div>
+    <div id="rows"></div>
+  </div>
+</main>
+</div>
+
+<script>
+(function () {
+  var raw = "", fileName = "", entries = [], STORE = "cloudywd-translate";
+
+  // Walks the raw JSON text and records each top-level "key": "string" pair with
+  // the exact position of its value, so the output can swap only the values.
+  function scan(text) {
+    var out = [], i = 0, depth = 0, n = text.length;
+    function readString() {
+      var start = i; i++;
+      while (i < n && text[i] !== '"') { if (text[i] === "\\") i++; i++; }
+      i++;
+      return { start: start, end: i, value: JSON.parse(text.slice(start, i)) };
+    }
+    function skipWs() { while (i < n && /\s/.test(text[i])) i++; }
+    while (i < n) {
+      var c = text[i];
+      if (c === '"') {
+        var s = readString();
+        if (depth === 1) {
+          skipWs();
+          if (text[i] === ":") {
+            i++; skipWs();
+            if (text[i] === '"') {
+              var v = readString();
+              var gap = /\n[ \t\r]*\n/.test(text.slice(out.length ? out[out.length - 1].end : s.start, s.start));
+              out.push({ key: s.value, value: v.value, start: v.start, end: v.end, gap: gap });
+            }
+          }
+        }
+      } else if (c === "{" || c === "[") { depth++; i++; }
+      else if (c === "}" || c === "]") { depth--; i++; }
+      else i++;
+    }
+    return out;
+  }
+
+  function save() {
+    try {
+      var t = {}; entries.forEach(function (e) { if (e.tr) t[e.key] = e.tr; });
+      localStorage.setItem(STORE, JSON.stringify({ raw: raw, name: fileName, tr: t }));
+    } catch (e) {}
+  }
+
+  function updateStatus() {
+    var done = entries.filter(function (e) { return e.tr; }).length;
+    document.getElementById("status").textContent = fileName + " • " + done + " / " + entries.length + " translated";
+  }
+
+  function render() {
+    var box = document.getElementById("rows"); box.innerHTML = "";
+    entries.forEach(function (e) {
+      var row = document.createElement("div"); row.className = "row" + (e.tr ? " done" : "") + (e.gap ? " gap" : "");
+      var left = document.createElement("div");
+      var k = document.createElement("div"); k.className = "key"; k.textContent = e.key;
+      var o = document.createElement("div"); o.className = "orig"; o.textContent = e.value;
+      left.append(o, k);
+      var ta = document.createElement("textarea"); ta.rows = 1; ta.value = e.tr || ""; ta.placeholder = e.value;
+      ta.addEventListener("input", function () {
+        var wasEmpty = !e.tr;
+        e.tr = ta.value; row.classList.toggle("done", !!ta.value);
+        var todo = document.getElementById("onlyTodo");
+        if (wasEmpty && e.tr && todo.checked) { todo.checked = false; } updateStatus(); save();
+      });
+      row.append(left, ta); e.row = row; box.appendChild(row);
+    });
+    applyFilter();
+  }
+
+  function applyFilter() {
+    var q = document.getElementById("filter").value.toLowerCase();
+    var todo = document.getElementById("onlyTodo").checked;
+    var hideEmpty = document.getElementById("hideEmpty").checked;
+    entries.forEach(function (e) {
+      var hit = !q || e.key.toLowerCase().includes(q) || e.value.toLowerCase().includes(q) || (e.tr || "").toLowerCase().includes(q);
+      e.row.hidden = !hit || (todo && e.tr) || (hideEmpty && !e.value);
+    });
+  }
+
+  function loadOriginal(text, name, tr) {
+    try { JSON.parse(text); } catch (err) { alert("That file is not valid JSON."); return; }
+    raw = text; fileName = name;
+    entries = scan(text).map(function (e) { e.tr = tr && tr[e.key] || ""; return e; });
+    document.getElementById("drop").hidden = true;
+    document.getElementById("editor").hidden = false;
+    document.getElementById("download").hidden = false;
+    document.getElementById("lang").hidden = false;
+    syncOther();
+    document.getElementById("prevBtn").hidden = false;
+    render(); updateStatus(); save();
+  }
+
+  function readFile(file, cb) { var r = new FileReader(); r.onload = function () { cb(r.result.replace(/^﻿/, "")); }; r.readAsText(file); }
+
+  document.getElementById("origFile").addEventListener("change", function () {
+    var f = this.files[0]; if (!f) return;
+    if (entries.some(function (e) { return e.tr; }) && !confirm("Loading a new original clears the current translation. Continue?")) { this.value = ""; return; }
+    readFile(f, function (t) { loadOriginal(t, f.name); pickLang(f.name); }); this.value = "";
+  });
+
+  document.getElementById("prevFile").addEventListener("change", function () {
+    var f = this.files[0]; if (!f) return;
+    readFile(f, function (t) {
+      var obj; try { obj = JSON.parse(t); } catch (err) { alert("That file is not valid JSON."); return; }
+      entries.forEach(function (e) { if (typeof obj[e.key] === "string") e.tr = obj[e.key]; });
+      pickLang(f.name);
+      render(); updateStatus(); save();
+    }); this.value = "";
+  });
+
+  document.getElementById("download").addEventListener("click", function () {
+    var out = "", last = 0;
+    entries.forEach(function (e) {
+      out += raw.slice(last, e.start) + JSON.stringify(e.tr || e.value);
+      last = e.end;
+    });
+    out += raw.slice(last);
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([out], { type: "application/json" }));
+    var code = langSel.value === "other" ? otherIn.value.trim().toLowerCase() : langSel.value;
+    a.download = code ? code + ".json" : "translated_" + (fileName || "lang.json");
+    a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
+  });
+
+  var LANGS = [
+    ["af_za","Afrikaans"],["ar_sa","Arabic"],["az_az","Azerbaijani"],["be_by","Belarusian"],
+    ["bg_bg","Bulgarian"],["bs_ba","Bosnian"],["ca_es","Catalan"],["cs_cz","Czech"],
+    ["cy_gb","Welsh"],["da_dk","Danish"],["de_at","German (Austria)"],["de_ch","German (Switzerland)"],
+    ["de_de","German"],["el_gr","Greek"],["en_au","English (Australia)"],["en_ca","English (Canada)"],
+    ["en_gb","English (UK)"],["en_nz","English (New Zealand)"],["en_us","English (US)"],["eo_uy","Esperanto"],
+    ["es_ar","Spanish (Argentina)"],["es_cl","Spanish (Chile)"],["es_ec","Spanish (Ecuador)"],["es_es","Spanish (Spain)"],
+    ["es_mx","Spanish (Mexico)"],["es_uy","Spanish (Uruguay)"],["es_ve","Spanish (Venezuela)"],["et_ee","Estonian"],
+    ["eu_es","Basque"],["fa_ir","Persian"],["fi_fi","Finnish"],["fil_ph","Filipino"],
+    ["fr_ca","French (Canada)"],["fr_fr","French"],["ga_ie","Irish"],["gl_es","Galician"],
+    ["he_il","Hebrew"],["hi_in","Hindi"],["hr_hr","Croatian"],["hu_hu","Hungarian"],
+    ["hy_am","Armenian"],["id_id","Indonesian"],["is_is","Icelandic"],["it_it","Italian"],
+    ["ja_jp","Japanese"],["ka_ge","Georgian"],["kk_kz","Kazakh"],["ko_kr","Korean"],
+    ["la_la","Latin"],["lt_lt","Lithuanian"],["lv_lv","Latvian"],["mk_mk","Macedonian"],
+    ["mn_mn","Mongolian"],["ms_my","Malay"],["mt_mt","Maltese"],["nl_be","Dutch (Belgium)"],
+    ["nl_nl","Dutch"],["nn_no","Norwegian Nynorsk"],["no_no","Norwegian Bokmål"],["pl_pl","Polish"],
+    ["pt_br","Portuguese (Brazil)"],["pt_pt","Portuguese (Portugal)"],["ro_ro","Romanian"],["ru_ru","Russian"],
+    ["sk_sk","Slovak"],["sl_si","Slovenian"],["sq_al","Albanian"],["sr_sp","Serbian"],
+    ["sv_se","Swedish"],["th_th","Thai"],["tr_tr","Turkish"],["tt_ru","Tatar"],
+    ["uk_ua","Ukrainian"],["vi_vn","Vietnamese"],["zh_cn","Chinese (Simplified)"],["zh_hk","Chinese (Hong Kong)"],
+    ["zh_tw","Chinese (Traditional)"]
+  ];
+  var langSel = document.getElementById("lang");
+  var otherIn = document.getElementById("langOther");
+  langSel.innerHTML = '<option value="">Output language</option><option value="other">Other</option>' + LANGS.map(function (l) {
+    return '<option value="' + l[0] + '">' + l[1] + " (" + l[0] + ")</option>";
+  }).join("");
+  function pickLang(name) {
+    var m = name.toLowerCase().match(/(?:^|[^a-z])([a-z]{2,3}_[a-z]{2,3})(?![a-z])/);
+    if (!m) return;
+    var known = LANGS.some(function (l) { return l[0] === m[1]; });
+    langSel.value = known ? m[1] : "other";
+    if (!known) otherIn.value = m[1];
+    syncOther();
+    try {
+      localStorage.setItem(STORE + "-lang", langSel.value);
+      localStorage.setItem(STORE + "-lang-other", otherIn.value);
+    } catch (err) {}
+  }
+  function syncOther() { otherIn.hidden = langSel.hidden || langSel.value !== "other"; }
+  try {
+    langSel.value = localStorage.getItem(STORE + "-lang") || "";
+    otherIn.value = localStorage.getItem(STORE + "-lang-other") || "";
+  } catch (e) {}
+  syncOther();
+  langSel.addEventListener("change", function () {
+    syncOther();
+    try { localStorage.setItem(STORE + "-lang", langSel.value); } catch (e) {}
+  });
+  otherIn.addEventListener("input", function () {
+    try { localStorage.setItem(STORE + "-lang-other", otherIn.value); } catch (e) {}
+  });
+
+  document.getElementById("filter").addEventListener("input", applyFilter);
+  document.getElementById("onlyTodo").addEventListener("change", applyFilter);
+  document.getElementById("hideEmpty").addEventListener("change", applyFilter);
+
+  var drop = document.getElementById("drop");
+  drop.addEventListener("dragover", function (ev) { ev.preventDefault(); drop.classList.add("over"); });
+  drop.addEventListener("dragleave", function () { drop.classList.remove("over"); });
+  drop.addEventListener("drop", function (ev) {
+    ev.preventDefault(); drop.classList.remove("over");
+    var f = ev.dataTransfer.files[0]; if (f) readFile(f, function (t) { loadOriginal(t, f.name); pickLang(f.name); });
+  });
+
+  try {
+    var saved = JSON.parse(localStorage.getItem(STORE) || "null");
+    if (saved && saved.raw) loadOriginal(saved.raw, saved.name, saved.tr);
+  } catch (e) {}
+})();
+</script>
+<div class="themes" id="themes">
+  <button data-t="night" title="Night blue" style="background:linear-gradient(135deg,#2a3650,#8fb8ff)"></button>
+  <button data-t="teal" title="Deep teal" style="background:linear-gradient(135deg,#1f4a4a,#7fdcc6)"></button>
+  <button data-t="twilight" title="Twilight purple" style="background:linear-gradient(135deg,#3d2d5c,#c2a3ff)"></button>
+  <button data-t="forest" title="Forest green" style="background:linear-gradient(135deg,#2c4a2a,#9be27a)"></button>
+</div>
+<script>
+(function () {
+  var KEY = "cloudywd-translate-theme", root = document.documentElement, box = document.getElementById("themes");
+  function apply(t) {
+    if (t) root.setAttribute("data-theme", t); else root.removeAttribute("data-theme");
+    [].forEach.call(box.children, function (b) { b.classList.toggle("on", b.dataset.t === t); });
+    try { localStorage.setItem(KEY, t || ""); } catch (e) {}
+  }
+  try { apply(localStorage.getItem(KEY) || ""); } catch (e) {}
+  box.addEventListener("click", function (ev) {
+    var t = ev.target.dataset && ev.target.dataset.t; if (!t) return;
+    apply(root.getAttribute("data-theme") === t ? "" : t);
+  });
+})();
+</script>
+</body>
+</html>

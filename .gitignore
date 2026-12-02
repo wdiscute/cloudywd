@@ -6,3 +6,5 @@ node_modules/
 
 # Vanilla assets extracted by tools/build-wiki-data.mjs
 tools/.cache/
+
+.claude/
