@@ -1,37 +1,96 @@
+const SITE = "https://cloudywd.dev";
+
 export default {
     async fetch(request, env) {
         const url = new URL(request.url);
 
-        // The homepage redirects to the mods page
-        if (url.pathname === "/") {
-            return Response.redirect(
-                new URL("/mods/", request.url),
-                302
-            );
-        }
-
         // Try to serve the requested static file
         const response = await env.ASSETS.fetch(request);
+        if (response.status !== 404) return response;
 
-        // Only handle missing pages
-        if (response.status === 404) {
-
-            // Missing URLs under /mods/ go to /mods/
-            if (url.pathname.startsWith("/mods/")) {
-                return Response.redirect(
-                    new URL("/mods/", request.url),
-                    302
-                );
-            }
-
-            // All other missing URLs go to homepage
-            return Response.redirect(
-                new URL("/", request.url),
-                302
-            );
+        // Wiki pages (/mods/<mod>/wiki/<page>) aren't files: they're the wiki's
+        // index.html with the right title and description for that page
+        const wiki = url.pathname.match(/^(\/mods\/[a-z0-9-]+\/wiki\/)(.+)$/);
+        if (wiki) {
+            const page = await wikiPage(request, env, wiki[1], wiki[2]);
+            if (page) return page;
         }
 
-        // Existing pages load normally
+        // Anything else that's missing gets the 404 page (public/404.html)
         return response;
     }
 };
+
+async function asset(env, request, path) {
+    return env.ASSETS.fetch(new Request(new URL(path, request.url), { headers: request.headers }));
+}
+
+async function wikiPage(request, env, base, rest) {
+    const configRes = await asset(env, request, base + "config.js");
+    if (!configRes.ok) return null;
+    const config = await configRes.text();
+    const wikiName = (config.match(/name:\s*"([^"]*)"/) || [])[1] || "Wiki";
+    const ns = (config.match(/ns:\s*"([^"]*)"/) || [])[1] || "";
+    const home = (config.match(/home:\s*"([^"]*)"/) || [])[1] || "items";
+    const pages = {};
+    for (const m of config.matchAll(/slug:\s*"([^"]+)",\s*title:\s*"([^"]+)"/g)) pages[m[1]] = m[2];
+    const modName = wikiName.replace(/\s*Wiki.*$/, "");
+    const link = slug => SITE + (slug === home ? base : base + slug);
+
+    let path;
+    try { path = decodeURIComponent(rest).replace(/\/+$/, ""); } catch { return null; }
+    let title, description, canonical;
+
+    if (path.startsWith("item/")) {
+        // Item pages: item/<id>, ids without a namespace are the mod's own
+        const id = path.slice(5);
+        const itemsRes = await asset(env, request, base + "data/items.json");
+        if (!itemsRes.ok) return null;
+        const items = await itemsRes.json();
+        const item = items[id.includes(":") ? id : ns + ":" + id];
+        if (!item) return null;
+        title = item.name;
+        description = `${item.name} from the ${modName} Minecraft mod. See how to get it, its recipes and what it's used for on the official ${modName} wiki.`;
+        canonical = SITE + base + "item/" + id;
+    } else {
+        // Articles: <slug> or <slug>/<heading>, plus items/<section> on the All Items page
+        const slug = path.split("/")[0];
+        if (!pages[slug]) return null;
+        title = pages[slug];
+        canonical = link(slug);
+        if (slug === "items") {
+            description = `Every item in the ${modName} Minecraft mod, with recipes and uses, on the official ${modName} wiki.`;
+        } else {
+            const mdRes = await asset(env, request, base + "pages/" + slug + ".md");
+            if (!mdRes.ok) return null;
+            description = summary(await mdRes.text()) || `${title} on the official ${modName} wiki.`;
+        }
+    }
+
+    const index = await asset(env, request, base);
+    if (!index.ok) return null;
+    const fullTitle = `${title} – ${wikiName}`;
+    const set = (attr, value) => ({ element(el) { el.setAttribute(attr, value); } });
+    return new HTMLRewriter()
+        .on("title", { element(el) { el.setInnerContent(fullTitle); } })
+        .on('link[rel="canonical"]', set("href", canonical))
+        .on('meta[name="description"]', set("content", description))
+        .on('meta[property="og:url"]', set("content", canonical))
+        .on('meta[property="og:title"]', set("content", fullTitle))
+        .on('meta[property="og:description"]', set("content", description))
+        .transform(new Response(index.body, { status: 200, headers: index.headers }));
+}
+
+// The first paragraph of a markdown article as plain text, for its search description
+function summary(md) {
+    const para = md.split(/\n\s*\n/).map(p => p.trim())
+        .find(p => p && !/^(#|!\[|\{\{|\||<|>|-|\*)/.test(p));
+    if (!para) return "";
+    const text = para
+        .replace(/\{\{\s*item\s+([^}]+?)\s*\}\}/g, (all, id) =>
+            id.split(":").pop().split("_").map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(" "))
+        .replace(/\[([^\]]*)\]\([^)]*\)/g, "$1")
+        .replace(/[*_`]/g, "")
+        .replace(/\s+/g, " ").trim();
+    return text.length > 160 ? text.slice(0, 157).replace(/\s+\S*$/, "") + "…" : text;
+}

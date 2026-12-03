@@ -14,6 +14,12 @@
 (function () {
   "use strict";
 
+  // Shared helpers from /mods/generator-common.js.
+  var G = window.GenCommon;
+  var clone = G.clone, el = G.el, withCode = G.withCode, ICONS = G.ICONS, iconButton = G.iconButton,
+    removeButton = G.removeButton, addButton = G.addButton, alertSlot = G.alertSlot, flash = G.flash,
+    makeRowDraggable = G.makeRowDraggable;
+
   // Data pack format for each supported Minecraft version (minecraft.wiki "Pack format").
   // From 1.21.9 on, formats have a minor part and pack.mcmeta uses min_format / max_format.
   // What changes between versions:
@@ -117,27 +123,6 @@
   // Helpers (same as the Artisan Machines generator)
   // ---------------------------------------------------------------------
 
-  function clone(o) { return JSON.parse(JSON.stringify(o)); }
-
-  function el(tag, attrs, children) {
-    var node = document.createElement(tag);
-    if (attrs) {
-      Object.keys(attrs).forEach(function (key) {
-        var v = attrs[key];
-        if (v === undefined || v === null || v === false) return;
-        if (key === "text") node.textContent = v;
-        else if (key === "class") node.className = v;
-        else if (key.slice(0, 2) === "on") node.addEventListener(key.slice(2), v);
-        else node.setAttribute(key, v === true ? "" : v);
-      });
-    }
-    (children || []).forEach(function (c) {
-      if (c === null || c === undefined || c === false) return;
-      node.appendChild(typeof c === "string" ? document.createTextNode(c) : c);
-    });
-    return node;
-  }
-
   var ID_RE = /^[a-z0-9_.\-]+:[a-z0-9_.\-\/]+$/;
   var TAG_OR_ID_RE = /^#?[a-z0-9_.\-]+:[a-z0-9_.\-\/]+$/;
   var PLAIN_RE = /^[a-z0-9_.\-\/]+$/;
@@ -215,13 +200,6 @@
     save();
     renderList();
     renderEditor();
-  }
-
-  // Help text where `backticks` mark code, e.g. "use `minecraft:emerald`" -> text + <code>.
-  function withCode(text) {
-    return String(text).split("`").map(function (part, i) {
-      return i % 2 ? el("code", { text: part }) : part;
-    });
   }
 
   // Keep a (?) bubble inside the window (and inside the sidebar, which clips because it
@@ -307,12 +285,6 @@
     return input;
   }
 
-  function removeButton(onRemove, what) {
-    var b = el("button", { type: "button", class: "ghost danger icon", "aria-label": "Remove " + what, title: "Remove", onclick: onRemove });
-    b.innerHTML = ICONS.trash;
-    return b;
-  }
-
   // A list that starts empty and has an "add" control. `renderItem(item, index, removeFn)` returns the row node.
   function listEditor(f, arr, renderItem, addControl) {
     var wrap = el("div", { class: "list-editor" });
@@ -326,9 +298,6 @@
     wrap.appendChild(addControl);
     if (f.hint && !f.tip) wrap.appendChild(el("span", { class: "hint", text: f.hint }));
     return wrap;
-  }
-  function addButton(label, onclick) {
-    return el("div", { class: "add-row" }, [el("button", { type: "button", class: "ghost small", text: "+ " + label, onclick: onclick })]);
   }
 
   // Custom processors whose raw JSON box currently holds invalid JSON (blocks generating).
@@ -536,13 +505,6 @@
     renderPreview();
   }
 
-  function flash(btn, text) {
-    var old = btn.textContent;
-    btn.style.width = btn.offsetWidth + "px"; // keep the button's size while the text is shorter
-    btn.textContent = text;
-    setTimeout(function () { btn.textContent = old; btn.style.width = ""; }, 1200);
-  }
-
   function entryEditor(e) {
     var k = KINDS[e.kind], d = e.data;
     var keyCtl = textInput(e, "key", { type: "id", tags: true, suggest: k.suggest,
@@ -590,11 +552,6 @@
     });
   }
 
-  // Empty spot next to a field label where renderPreview puts that field's "!" bubble.
-  function alertSlot(field) {
-    return el("span", { class: "alert-slot", "data-alert": field });
-  }
-
   // ---------------------------------------------------------------------
   // Entry list
   // ---------------------------------------------------------------------
@@ -619,25 +576,21 @@
         el("span", { class: "sub", text: entrySub(e) })
       ]);
       var label = entryName(e);
-      listEl.appendChild(el("li", { class: "fish-row" + (i === state.selected ? " current" : "") }, [
+      var row = el("li", { class: "fish-row" + (i === state.selected ? " current" : "") }, [
         btn,
         iconButton("clone", "icon-btn", "Duplicate " + label, function () { duplicateEntry(i); }),
         iconButton("trash", "icon-btn trash", "Remove " + label, function () { removeEntry(i); })
-      ]));
+      ]);
+      makeRowDraggable(listEl, row, i, moveEntry);
+      listEl.appendChild(row);
     });
   }
 
-  // Small inline SVG icons (drawn with the button's text colour).
-  var ICONS = {
-    clone: '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round">' +
-      '<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h8"/></svg>',
-    trash: '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' +
-      '<path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/></svg>'
-  };
-  function iconButton(icon, cls, label, onclick) {
-    var b = el("button", { type: "button", class: cls, "aria-label": label, title: label.split(" ")[0], onclick: onclick });
-    b.innerHTML = ICONS[icon];
-    return b;
+  function moveEntry(from, to) {
+    var selectedEntry = state.entries[state.selected];
+    state.entries.splice(to, 0, state.entries.splice(from, 1)[0]);
+    state.selected = state.entries.indexOf(selectedEntry);
+    rerender();
   }
 
   function addEntry(kind) {

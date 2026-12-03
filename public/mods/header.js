@@ -128,20 +128,6 @@ body {
     color: color-mix(in srgb, var(--hd-focus) 50%, #fff);
 }
 
-.site .wip {
-    margin-right: -6px;
-    position: relative;
-    top: 1px;
-    padding: 4px 7px 2px;
-    font-size: .7rem;
-    font-weight: 700;
-    letter-spacing: .08em;
-    color: #ffd27c;
-    border: 1px solid rgba(255,210,124,.5);
-    border-radius: 6px;
-    line-height: 1;
-}
-
 .site .sep {
     color: color-mix(in srgb, var(--hd-accent) 40%, transparent);
     font-weight: 300;
@@ -376,7 +362,6 @@ body {
 
   header.innerHTML =
     '<div class="in">' +
-      '<span class="wip">WIP</span>' +
       '<a class="root" href="/">cloudywd</a>' +
       '<span class="sep" aria-hidden="true">|</span>' +
       '<a class="area" href="/mods/">Mods</a>' +

@@ -8,7 +8,8 @@
  * To add an article:
  *   1. Create pages/<slug>.md  (slug = lowercase-with-dashes, e.g. "star-rods")
  *   2. Add it to "pages" in that wiki's config.js, under the section it belongs to.
- * Article URLs look like /mods/<mod>/wiki/#star-rods
+ * Article URLs look like /mods/<mod>/wiki/star-rods (the worker serves this wiki's index.html
+ * for them). Old #star-rods links still work and are moved to the new address.
  *
  * Inside a .md file you can write:
  *   [Star Rods](star-rods)          link to another article (just the slug)
@@ -23,8 +24,8 @@
  * ITEMS & RECIPES
  * Item names, icons, tags and recipes live in the wiki's data/ folder and are generated
  * from the mod's source (see tools/build-wiki-data.mjs).
- * Every mod item gets its own page automatically: #item/clear_bobber
- * The All Items page is #items
+ * Every mod item gets its own page automatically: /mods/<mod>/wiki/item/clear_bobber
+ * The All Items page is /mods/<mod>/wiki/items
  *
  * LOOK
  * The layout and styles are in /mods/wiki/wiki.css. A wiki changes its colours by
@@ -35,7 +36,7 @@
   var NAME = W.name || "Wiki";
   var NS = W.ns;
   var BASE = W.base;                  // e.g. "/mods/starcatcher/wiki/"
-  var DEFAULT = W.home || "items";    // page shown with no #page
+  var DEFAULT = W.home || "items";    // page shown at the wiki's own address
   var PAGES = W.pages || [];
   var CATEGORIES = W.categories || [];
   var PAGE_TAGS = W.pageTags || [];
@@ -76,7 +77,9 @@
   // (own page, listed on All Items), e.g. the selling bin from wd's Selling Bin
   function isOwnItem(id) { return id.indexOf(NS + ":") === 0 || (W.extraItems || []).indexOf(id) >= 0; }
   function isModItem(id) { return isOwnItem(id) && ITEMS[id]; }
-  function itemHref(id) { return "#item/" + shortId(id); }
+  // Address of a wiki page ("baits", "baits/worms", "item/worm"). The home page is the wiki's own address.
+  function wl(slug) { return slug === DEFAULT ? BASE : BASE + slug; }
+  function itemHref(id) { return wl("item/" + shortId(id)); }
   function findPage(slug) {
     for (var i = 0; i < PAGES.length; i++)
       for (var j = 0; j < PAGES[i].pages.length; j++)
@@ -344,7 +347,7 @@
   page.addEventListener("mouseout", function (e) {
     if (tipFor && !(e.relatedTarget && tipFor.contains(e.relatedTarget))) { tip.hidden = true; tipFor = null; }
   });
-  window.addEventListener("hashchange", function () { tip.hidden = true; tipFor = null; });
+  window.addEventListener("wikiroute", function () { tip.hidden = true; tipFor = null; });
 
   /* ---------------- game terms ----------------
    * Wherever a page mentions one of the wiki's "terms" (config.js), it gets a dotted
@@ -409,11 +412,16 @@
     markTerms(page);
   }
 
-  // Links like [text](some-slug) become wiki links (#some-slug)
+  // Links like [text](some-slug) become wiki links (/mods/<mod>/wiki/some-slug),
+  // and images like images/x.png load from the wiki's folder whatever the page's address
   function fixLinks() {
+    page.querySelectorAll("img[src]").forEach(function (img) {
+      var src = img.getAttribute("src");
+      if (!/^(\/|[a-z]+:)/i.test(src)) img.setAttribute("src", BASE + src);
+    });
     page.querySelectorAll("a[href]").forEach(function (a) {
       var href = a.getAttribute("href");
-      if (/^[a-z0-9-]+(\/[a-z0-9-]+)?$/i.test(href)) a.setAttribute("href", "#" + href); // also slug/section
+      if (/^[a-z0-9-]+(\/[a-z0-9-]+)?$/i.test(href)) a.setAttribute("href", wl(href)); // also slug/section
       else if (/^https?:/i.test(href)) { a.target = "_blank"; a.rel = "noopener"; }
     });
   }
@@ -498,14 +506,14 @@
     var badges = [];
     var rarity = rarityOf(id);
     // Rarity pill: links to that rarity's section on the All Items page
-    if (rarity) badges.push('<a class="wk-rarity ' + rarity.id + '" href="#items/' + rarity.id + '" title="See all ' + esc(rarity.label) + '">' + rarity.rarity + "</a>");
+    if (rarity) badges.push('<a class="wk-rarity ' + rarity.id + '" href="' + wl("items/" + rarity.id) + '" title="See all ' + esc(rarity.label) + '">' + rarity.rarity + "</a>");
     // Page tags (see PAGE_TAGS)
     PAGE_TAGS.forEach(function (p) {
       var has = (p.tags || []).some(function (t) { return (it.tags || []).indexOf(t) >= 0; }) ||
         (p.items || []).indexOf(id) >= 0 || !!(p.match && p.match.test(id));
       if (!has) return;
       var title = pageTitle(p.page);
-      badges.push('<a class="wk-badge" href="#' + p.page + '" title="Go to ' + esc(title) + '">' + esc(title) + "</a>");
+      badges.push('<a class="wk-badge" href="' + wl(p.page) + '" title="Go to ' + esc(title) + '">' + esc(title) + "</a>");
     });
     var made = MADE_BY[id] || [];
     var used = USED_IN[id] || [];
@@ -538,7 +546,7 @@
     };
     var html = '<div class="wk-topbar">' +
       step(prev, "wk-prev", chevron("15 6 9 12 15 18"), "Previous", false) +
-      '<a class="wk-back" href="#' + backTo.slug + '">&uarr; ' + esc(backTo.title) + '</a>' +
+      '<a class="wk-back" href="' + wl(backTo.slug) + '">&uarr; ' + esc(backTo.title) + '</a>' +
       step(next, "wk-next", chevron("9 6 15 12 9 18"), "Next", true) + "</div>" +
       '<div class="wk-item-head">' + big + "<div><h1>" + esc(it.name) + "</h1>" +
       '<p class="wk-id"><code>' + esc(id) + "</code></p>" +
@@ -557,7 +565,7 @@
     // [text](slug) -> article link, [text](/path/) -> link to another page of the site
     var noteHtml = function (s) {
       return itemTags(esc(s).replace(/\[([^\]]+)\]\((\/[^)\s]*|[a-z0-9-]+)\)/g, function (m, text, to) {
-        return '<a href="' + (to.charAt(0) === "/" ? to : "#" + to) + '">' + text + "</a>";
+        return '<a href="' + (to.charAt(0) === "/" ? to : wl(to)) + '">' + text + "</a>";
       }));
     };
     // W.warnings: a warning box on an item's page (same keys and links as W.notes)
@@ -730,7 +738,7 @@
 
   function notFound() {
     setPage("<h1>Page not found</h1><p>This page doesn't exist (yet). " +
-      "<a href=\"#" + DEFAULT + "\">Back to the wiki home</a>.</p>", "Page not found");
+      "<a href=\"" + BASE + "\">Back to the wiki home</a>.</p>", "Page not found");
   }
 
   // Where an item page's back button goes: the last page that wasn't an item page
@@ -739,7 +747,9 @@
 
   function route() {
     leaveAllItems();
-    var slug = decodeURIComponent(location.hash.slice(1)) || DEFAULT;
+    window.dispatchEvent(new Event("wikiroute"));
+    var path = location.pathname.indexOf(BASE) === 0 ? location.pathname.slice(BASE.length) : "";
+    var slug = decodeURIComponent(path.replace(/\/+$/, "")) || DEFAULT;
     // #baits/worms opens the Baits article at its "Worms" heading
     var section = slug.indexOf("items/") !== 0 && slug.indexOf("item/") !== 0 && slug.indexOf("/") > 0 ? slug.slice(slug.indexOf("/") + 1) : null;
     if (section) slug = slug.slice(0, slug.indexOf("/"));
@@ -762,6 +772,11 @@
     var info = findPage(slug);
     if (!info) return notFound();
     showArticle(info, section);
+  }
+
+  function go(href) {
+    if (href !== location.pathname + location.search) history.pushState(null, "", href);
+    route();
   }
 
   /* ---------------- search ----------------
@@ -832,7 +847,7 @@
       var named = {}; // pages and items already listed by name aren't repeated as text matches
       PAGES.forEach(function (g) { g.pages.forEach(function (p) {
         var s = score(p.title);
-        if (s >= 0) { named[p.slug] = true; hits.push({ s: s, href: "#" + p.slug, html: '<span class="wk-icon none">&#128196;</span><span>' + esc(p.title) + "</span>" }); }
+        if (s >= 0) { named[p.slug] = true; hits.push({ s: s, href: wl(p.slug), html: '<span class="wk-icon none">&#128196;</span><span>' + esc(p.title) + "</span>" }); }
       }); });
       Object.keys(ITEMS).forEach(function (id) {
         if (id.indexOf(NS + ":") !== 0) return;
@@ -846,7 +861,7 @@
           var sec = p.sections[i], at = sec.text.toLowerCase().indexOf(q);
           if (at < 0) continue;
           hits.push(textHit(p.title + (sec.heading ? " › " + sec.heading : ""), snippet(sec.text, at, q.length),
-            "#" + p.slug + (sec.id ? "/" + sec.id : ""), '<span class="wk-icon none">&#128196;</span>', 2));
+            wl(p.slug + (sec.id ? "/" + sec.id : "")), '<span class="wk-icon none">&#128196;</span>', 2));
           break;
         }
       });
@@ -881,7 +896,7 @@
       sel = (sel + (e.key === "ArrowDown" ? 1 : hits.length - 1)) % hits.length;
       drawResults(search.value);
     } else if (e.key === "Enter" && hits[sel]) {
-      location.hash = hits[sel].href;
+      go(hits[sel].href);
       closeSearch(); search.blur();
     } else if (e.key === "Escape") closeSearch();
   });
@@ -900,7 +915,7 @@
     }
     group.pages.forEach(function (p) {
       var a = document.createElement("a");
-      a.href = "#" + p.slug;
+      a.href = wl(p.slug);
       a.textContent = p.title;
       a.dataset.slug = p.slug;
       links.appendChild(a);
@@ -939,7 +954,17 @@
       // results listed in hideUsedIn (config.js) are left out of "Used to make"
       if (HIDE_USED_IN.indexOf(out) < 0) used.forEach(function (i) { (USED_IN[i] = USED_IN[i] || []).push(r); });
     });
-    window.addEventListener("hashchange", route);
+    // Old links used #page addresses: move them to the real address
+    if (location.hash.length > 1 && !/^#items-/.test(location.hash)) history.replaceState(null, "", wl(decodeURIComponent(location.hash.slice(1))));
+    window.addEventListener("popstate", route);
+    // Wiki links open without reloading the page
+    document.addEventListener("click", function (e) {
+      var a = e.target.closest("a[href]");
+      if (!a || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || a.target === "_blank") return;
+      if (a.origin !== location.origin || a.pathname.indexOf(BASE) !== 0 || /^(pages|data|images)\//.test(a.pathname.slice(BASE.length))) return;
+      e.preventDefault();
+      go(a.pathname + a.search);
+    });
     route();
   });
 })();

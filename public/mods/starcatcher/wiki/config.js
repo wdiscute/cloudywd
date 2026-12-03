@@ -8,10 +8,10 @@
  * To add one: create pages/<slug>.md and add it to "pages" below.
  */
 window.WIKI = {
-  name: "Starcatcher Wiki",       // shown in the browser tab after the page title
+  name: "Starcatcher Wiki (Official)",       // shown in the browser tab after the page title
   ns: "starcatcher",              // the mod's namespace: item ids without "namespace:" use it
   base: "/mods/starcatcher/wiki/", // folder holding pages/ and data/
-  home: "items",                  // page shown with no #page in the URL
+  home: "items",                  // page shown at the wiki's own address
 
   // Sidebar: sections of articles, in order
   pages: [
