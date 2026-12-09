@@ -5,6 +5,7 @@
  *   npm run wiki-data                 (Starcatcher)
  *   npm run wiki-data:artisan         (Artisan Machines)
  *   npm run wiki-data:selling-bin     (wd's Selling Bin)
+ *   npm run wiki-data:delight         (Starcatcher's Delight)
  * or with custom paths:
  *   node tools/build-wiki-data.mjs --wiki starcatcher --mod E:/starcatcher --jar path/to/minecraft-1.21.1-client.jar
  * Each wiki's settings (namespace, source folder, output folder...) are in WIKIS below.
@@ -38,6 +39,7 @@ import { readCatches, readTrophies, readExtraCatches, readFishTreasures } from "
 import { readJeiInfo, readBonemealDrops } from "./read-jei.mjs";
 import { readFishWhere } from "./read-fish-where.mjs";
 import { readArtisanMaps, artisanItemIds, addArtisanSections, addArtisanWikiTags } from "./read-artisan.mjs";
+import { addDelightSections } from "./read-delight.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const CACHE = path.join(ROOT, "tools/.cache");
@@ -63,6 +65,21 @@ const WIKIS = {
   },
   "wds-selling-bin": {
     ns: "selling_bin", mod: "E:/Selling-Bin", wiki: "public/mods/wds-selling-bin/wiki"
+  },
+  "starcatchers-delight": {
+    ns: "starcatcher_delight", mod: "E:/Starcatcher-Delight", wiki: "public/mods/starcatchers-delight/wiki",
+    // Named in the lang file (the "<Unknown Quality>" tooltips) but not items in the game
+    hidden: ["starcaught_fillet", "hosomaki", "nigiri", "temaki", "uramaki", "fish_salad", "healthy_fish_omelette", "fish_and_chips"],
+    // Other mods whose items the recipes use: their names, icons and tags are read from a source
+    // folder or from their jar in the Gradle cache (the jar is unpacked once into tools/.cache)
+    sources: [
+      { dir: "E:/starcatcher" },
+      { gradle: "farmers-delight", version: "1.21.1-1.3.2" },
+      { gradle: "lets-do-farm-charm", version: "DlXdACqc" },
+      { gradle: "kaleidoscope-cookery", version: "1.4.1-neoforge+mc1.21.1" }
+    ],
+    // Namespaces of those mods: their items are kept for the recipes (they get no page of their own)
+    showNs: ["starcatcher", "farmersdelight", "farm_and_charm", "kaleidoscope_cookery"]
   }
 };
 const WIKI_NAME = arg("--wiki", "starcatcher");
@@ -112,7 +129,30 @@ const modRes = [path.join(MOD, "src/generated/resources"), path.join(MOD, "src/m
 const vanillaRes = path.join(CACHE, "vanilla");
 const EXTRA_MODS = (W.extraMods || []).filter(x => exists(x.dir) || console.warn("! Extra mod not found: " + x.dir));
 const extraRes = EXTRA_MODS.flatMap(x => [path.join(x.dir, "src/generated/resources"), path.join(x.dir, "src/main/resources")]);
-const allRes = [...modRes, ...extraRes, vanillaRes];
+// W.sources: resource folders of other mods (a source folder, or a jar from the Gradle cache unpacked into tools/.cache)
+function gradleJar(artifact, version) {
+  const dir = path.join(os.homedir(), ".gradle/caches/modules-2/files-2.1/maven.modrinth", artifact, version);
+  const name = artifact + "-" + version + ".jar";
+  for (const f of walk(dir)) if (path.basename(f) === name) return f;
+  return null;
+}
+const sourceRes = (W.sources || []).flatMap(s => {
+  if (s.dir) {
+    if (!exists(s.dir)) { console.warn("! Source not found: " + s.dir); return []; }
+    return [path.join(s.dir, "src/generated/resources"), path.join(s.dir, "src/main/resources")];
+  }
+  const out = path.join(CACHE, "mods", s.gradle + "-" + s.version);
+  if (!exists(out)) {
+    const jar = gradleJar(s.gradle, s.version);
+    if (!jar) { console.warn("! Jar not found in the Gradle cache: " + s.gradle + " " + s.version); return []; }
+    fs.mkdirSync(out, { recursive: true });
+    const winTar = "C:/Windows/System32/tar.exe";
+    console.log("Unpacking " + jar);
+    execFileSync(exists(winTar) ? winTar : "tar", ["-xf", jar, "-C", out, "assets", "data"]);
+  }
+  return [out];
+});
+const allRes = [...modRes, ...extraRes, ...sourceRes, vanillaRes];
 function resFile(rel) {
   for (const r of allRes) { const f = path.join(r, rel); if (exists(f)) return f; }
   return null;
@@ -153,6 +193,7 @@ function loadLang() {
   const lang = {};
   for (const f of [path.join(vanillaRes, "assets/minecraft/lang/en_us.json"),
                    ...EXTRA_MODS.flatMap(x => extraRes.map(r => path.join(r, "assets", x.ns, "lang/en_us.json"))),
+                   ...sourceRes.flatMap(r => exists(path.join(r, "assets")) ? fs.readdirSync(path.join(r, "assets")).map(ns => path.join(r, "assets", ns, "lang/en_us.json")) : []),
                    ...modRes.map(r => path.join(r, "assets", NS, "lang/en_us.json"))])
     if (exists(f)) Object.assign(lang, readJson(f));
   return lang;
@@ -162,7 +203,7 @@ const prettify = p => p.split("/").pop().split("_").map(w => w[0].toUpperCase() 
 // ---------- tags ----------
 function loadTags() {
   const raw = {};
-  for (const r of modRes) {
+  for (const r of [...modRes, ...sourceRes]) {
     const data = path.join(r, "data");
     for (const f of walk(data)) {
       const m = path.relative(data, f).replace(/\\/g, "/").match(/^([^/]+)\/tags\/item\/(.+)\.json$/);
@@ -252,7 +293,18 @@ function iconTexture(itemId) {
     || resFile(`assets/${ns}/textures/item/${p}.png`)
     || tryTex(deref(tex, "particle")) || tryTex(deref(tex, "all")) || tryTex(deref(tex, "side")) || tryTex(deref(tex, "texture"))
     || tryTex(Object.keys(tex).map(k => deref(tex, k)).find(v => v && !v.startsWith("#")))
-    || resFile(`assets/${ns}/textures/block/${p}.png`);
+    || resFile(`assets/${ns}/textures/block/${p}.png`)
+    || overrideIcon(ns, p);
+}
+// Items whose model only points at other models (e.g. Kaleidoscope's raw dough, one model per
+// stage): the first of those models' texture
+function overrideIcon(ns, p) {
+  const f = resFile(`assets/${ns}/models/item/${p}.json`);
+  const first = f && (readJson(f).overrides || [])[0];
+  if (!first) return null;
+  const s = split(first.model);
+  const t = deref(modelTextures(first.model), "layer0");
+  return t ? resFile(`assets/${split(t).ns}/textures/${split(t).p}.png`) : resFile(`assets/${s.ns}/textures/${s.p}.png`);
 }
 
 // ---------- main ----------
@@ -318,7 +370,8 @@ for (const f of exists(PAGES_DIR) ? fs.readdirSync(PAGES_DIR).filter(f => f.ends
     for (const id of tag.match(/minecraft:[a-z0-9_]+/g) || []) ids.add(id);
 // Optional compat entries in tags (other mods' fish) aren't shown
 const extraIds = EXTRA_MODS.flatMap(x => x.items);
-for (const id of ids) if (!id.startsWith("minecraft:") && !id.startsWith(NS + ":") && !extraIds.includes(id)) ids.delete(id);
+const showNs = W.showNs || [];
+for (const id of ids) if (!id.startsWith("minecraft:") && !id.startsWith(NS + ":") && !extraIds.includes(id) && !showNs.includes(split(id).ns)) ids.delete(id);
 // Internal items that shouldn't appear on the wiki
 const HIDDEN = W.hidden || [];
 for (const p of HIDDEN) ids.delete(NS + ":" + p);
@@ -396,6 +449,12 @@ if (exists(fontPng)) copyIcon(fontPng, "font/ascii.png");
     else if (!keptIcons.has(path.normalize(p))) fs.rmSync(p);
   }
 })(ICONS);
+
+// Wikis with other mods' items: tags only list items the wiki knows (not every compat fish of every mod)
+if (W.sources) for (const t of Object.keys(tags)) tags[t] = tags[t].filter(i => items[i]);
+
+// Starcatcher's Delight: hunger, saturation and effects on each dish's page
+if (NS === "starcatcher_delight") addDelightSections(items, MOD, lang, "/" + W.wiki.replace(/^public\//, "") + "/");
 
 // Artisan Machines: upgrade / machine / tapper / mushroom log / fuel sections on item pages
 if (artisan) { addArtisanWikiTags(items, artisan, tags); addArtisanSections(items, artisan, recipes); }

@@ -204,6 +204,7 @@
 }
 .wiki-page a.wk-card{color:var(--wk-text-hi)}
 a.wk-card:hover{background:rgba(255,255,255,.12);border-color:rgba(var(--wk-tint),.5);transform:translateY(-2px)}
+.wk-card-rarity{font-size:.75rem;margin-top:-4px} /* colour from .wk-desc-<rarity> */
 .wk-empty{color:var(--wk-muted);font-style:italic}
 
 /* Item page: fish description, like a note in a field guide */
@@ -365,6 +366,7 @@ a.wk-card:hover{background:rgba(255,255,255,.12);border-color:rgba(var(--wk-tint
   background:#8b8b8b;box-shadow:inset 2px 2px 0 #373737,inset -2px -2px 0 #fff;text-decoration:none;
 }
 .wk-out .wk-slot{width:52px;height:52px}
+.wk-recipe.multi .wk-out{display:flex;flex-direction:column;gap:6px} /* several results (cutting board) */
 a.wk-slot[href]:hover{background:#a5a5a5}
 /* Item counts, drawn with Minecraft's font texture (ascii.png: 16x16 grid of 8px glyphs,
    digits on row 3, each 5px wide + 1px gap). --px is the size of one font pixel. */

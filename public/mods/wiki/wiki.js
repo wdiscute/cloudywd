@@ -86,19 +86,22 @@
         if (PAGES[i].pages[j].slug === slug) return PAGES[i].pages[j];
     return null;
   }
-  // Position of the item's type in CATEGORIES (items with no type go last)
+  // Position of the item's type in CATEGORIES (items with no type go last).
+  // Categories with "hidden" aren't All Items sections (they only give items their rarity).
   function typeOrder(id) {
     var t = (ITEMS[id] && ITEMS[id].tags) || [];
-    for (var i = 0; i < CATEGORIES.length; i++) if (CATEGORIES[i].test(t, id)) return i;
+    for (var i = 0; i < CATEGORIES.length; i++) if (!CATEGORIES[i].hidden && CATEGORIES[i].test(t, id)) return i;
     return CATEGORIES.length;
   }
   // Every mod item, in All Items order (by section, then by name)
   var ITEM_LIST = null;
   function itemList() {
     if (!ITEM_LIST) ITEM_LIST = Object.keys(ITEMS).filter(isOwnItem)
-      .sort(function (a, b) { return typeOrder(a) - typeOrder(b) || itemName(a).localeCompare(itemName(b)); });
+      .sort(function (a, b) { return typeOrder(a) - typeOrder(b) || itemName(a).localeCompare(itemName(b)) || rarityRank(a) - rarityRank(b); });
     return ITEM_LIST;
   }
+  // Items with the same name (one dish in every rarity) go from common to legendary
+  function rarityRank(id) { var r = rarityOf(id); return r ? CATEGORIES.indexOf(r) : -1; }
   // The fish rarity section an item belongs to, or null if it isn't a catchable fish
   function rarityOf(id) {
     var t = (ITEMS[id] && ITEMS[id].tags) || [];
@@ -137,6 +140,9 @@
   // open their page on the Minecraft Wiki in a new tab. Returns {href, external} or null.
   function itemLink(id) {
     if (isModItem(id)) return { href: itemHref(id), external: false };
+    // W.itemLinks: items of another mod with its own wiki here, e.g. { starcatcher: "/mods/starcatcher/wiki/item/" }
+    var ns = id.split(":")[0];
+    if (W.itemLinks && W.itemLinks[ns] && ITEMS[id]) return { href: W.itemLinks[ns] + id.slice(ns.length + 1), external: false };
     if (id.indexOf("minecraft:") === 0)
       return { href: "https://minecraft.wiki/w/" + encodeURIComponent(itemName(id).replace(/ /g, "_")), external: true };
     return null;
@@ -155,10 +161,13 @@
       : '<span class="wk-chip">' + inner + "</span>";
   }
   // Grid of item cards
-  function grid(ids) {
+  // withRarity: show the item's rarity under its name (All Items and See also, when config.js sets cardRarity)
+  function grid(ids, withRarity) {
     if (!ids.length) return '<p class="wk-empty">No items.</p>';
     return '<div class="wk-grid">' + ids.map(function (id) {
-      var inner = icon(id, "big") + '<span class="wk-card-name">' + esc(itemName(id)) + "</span>";
+      var r = withRarity && rarityOf(id);
+      var inner = icon(id, "big") + '<span class="wk-card-name">' + esc(itemName(id)) + "</span>" +
+        (r ? '<span class="wk-card-rarity wk-desc-' + r.id + '">' + esc(r.rarity) + "</span>" : "");
       var link = linkAttrs(id);
       return link
         ? '<a class="wk-card"' + link + ">" + inner + "</a>"
@@ -274,14 +283,23 @@
       kind = "smith"; cells = [];
       for (var k in r) if (k !== "result" && r[k] && typeof r[k] === "object" && (r[k].item || r[k].tag)) cells.push(r[k]);
     }
-    var res = r.result || {};
-    var resId = res.id || res.item;
-    return '<div class="wk-recipe ' + kind + '">' +
+    // W.recipeLabels: what the recipe is made in, shown above it (e.g. "Cooking Pot")
+    var label = W.recipeLabels && W.recipeLabels[type];
+    var arrow = '<span class="wk-arrow" aria-hidden="true">' + (kind === "cook" && !label ? "&#128293;" : "&#10140;") + "</span>";
+    // "tool": something used but not used up (Farmer's Delight's cutting board knife), shown on the arrow
+    if (r.tool) arrow = '<span class="wk-process">' + slot(r.tool) + arrow + "</span>";
+    return '<div class="wk-recipe ' + kind + (Array.isArray(r.result) ? " multi" : "") + '">' +
+      (label ? '<div class="wk-recipe-label">' + esc(label) + "</div>" : "") +
       '<div class="wk-recipe-body">' +
-        '<div class="wk-in">' + cells.map(function (c) { return slot(c); }).join("") + "</div>" +
-        '<span class="wk-arrow" aria-hidden="true">' + (kind === "cook" ? "&#128293;" : "&#10140;") + "</span>" +
-        '<div class="wk-out">' + slot(resId ? { item: resId } : null, res.count) + "</div>" +
+        '<div class="wk-in">' + cells.map(function (c) { return slot(c); }).join("") + "</div>" + arrow +
+        '<div class="wk-out">' + resultList(r).map(function (o) { return slot({ item: o.id }, o.count); }).join("") + "</div>" +
       "</div></div>";
+  }
+  // What a recipe makes: [{id, count}]. "result" is one stack, or a list of them
+  // (Farmer's Delight's cutting board: [{item: {id, count}}])
+  function resultList(r) {
+    var list = Array.isArray(r.result) ? r.result.map(function (x) { return x.item || x; }) : [r.result || {}];
+    return list.map(function (x) { return { id: x.id || x.item, count: x.count }; }).filter(function (x) { return x.id; });
   }
   function recipesFor(id) {
     var list = MADE_BY[id] || [];
@@ -506,7 +524,9 @@
     var badges = [];
     var rarity = rarityOf(id);
     // Rarity pill: links to that rarity's section on the All Items page
-    if (rarity) badges.push('<a class="wk-rarity ' + rarity.id + '" href="' + wl("items/" + rarity.id) + '" title="See all ' + esc(rarity.label) + '">' + rarity.rarity + "</a>");
+    // (a hidden rarity has no section of its own: the pill goes to the item's section)
+    var raritySection = rarity && rarity.hidden ? (CATEGORIES[typeOrder(id)] || OTHER).id : rarity && rarity.id;
+    if (rarity) badges.push('<a class="wk-rarity ' + rarity.id + '" href="' + wl("items/" + raritySection) + '" title="See all ' + esc(rarity.label) + '">' + rarity.rarity + "</a>");
     // Page tags (see PAGE_TAGS)
     PAGE_TAGS.forEach(function (p) {
       var has = (p.tags || []).some(function (t) { return (it.tags || []).indexOf(t) >= 0; }) ||
@@ -602,8 +622,8 @@
     if (it.trophy) html += "<p>Fished up, only once, after you've reached these milestones:</p>" +
       whereTable([{ kind: it.trophy.length > 1 ? "Milestones" : "Milestone", html: it.trophy.map(trophyGoal).join("<br>") }]);
     else if (it.caught === "trash") html += "<p>Caught by fishing, as trash.</p>";
-    else if (rarity && it.where && it.where.length) html += "<p>Caught by fishing:</p>" + whereTable(it.where);
-    else if (it.caught || rarity) html += "<p>Caught by fishing.</p>";
+    else if (rarity && !rarity.notFished && it.where && it.where.length) html += "<p>Caught by fishing:</p>" + whereTable(it.where);
+    else if (it.caught || (rarity && !rarity.notFished)) html += "<p>Caught by fishing.</p>";
     // it.obtain: other ways to get it (the mod's JEI info pages); it.bonemeal: drop chances
     (it.obtain || []).forEach(function (t) { html += "<p>" + esc(t) + "</p>"; });
     if (OBTAIN[id]) html += "<p>" + itemTags(esc(OBTAIN[id])) + "</p>";
@@ -617,14 +637,14 @@
       " when fishing with all of these:</p>" + whereTable(rareCatchRows(it.rareCatch.where));
     if (it.treasureFrom && it.treasureFrom.length) html += "<p>Found as treasure while reeling in one of these fish:</p>" +
       whereTable([{ kind: "Treasure from", html: it.treasureFrom.map(chip).join("<br>") }]);
-    var other = it.trophy || it.caught || rarity || it.obtain || OBTAIN[id] || it.rareCatch || (it.treasureFrom && it.treasureFrom.length);
+    var other = it.trophy || it.caught || (rarity && !rarity.notFished) || it.obtain || OBTAIN[id] || it.rareCatch || (it.treasureFrom && it.treasureFrom.length);
     if (made.length) html += (other ? "<p>It can also be crafted:</p>" : "") + recipesFor(id);
     else if (!other) html += '<p class="wk-empty">' + esc(W.noRecipeText || "This item has no recipe.") + "</p>";
     if (used.length) {
       html += "<h2>Used to make</h2>";
       var outs = [];
       used.forEach(function (rc) {
-        var os = rc.chanced_results ? rc.chanced_results.map(function (c) { return c.stack.identifier; }) : [rc.result && (rc.result.id || rc.result.item)];
+        var os = rc.chanced_results ? rc.chanced_results.map(function (c) { return c.stack.identifier; }) : resultList(rc).map(function (o) { return o.id; });
         os.forEach(function (o) { if (o && outs.indexOf(o) < 0 && o !== id) outs.push(o); });
       });
       html += used.length <= 4 ? '<div class="wk-recipes">' + used.map(recipeHtml).join("") + "</div>" : grid(outs);
@@ -634,7 +654,7 @@
       if (g.indexOf(id) >= 0) g.forEach(function (o) { if (o !== id && ITEMS[o] && related.indexOf(o) < 0) related.push(o); });
     });
     // 1 in 100 page loads it says the wiki's seeAlsoEgg instead (if it has one)
-    if (related.length) html += "<h2>" + (W.seeAlsoEgg && Math.random() < 0.01 ? esc(W.seeAlsoEgg) : "See also") + "</h2>" + grid(related);
+    if (related.length) html += "<h2>" + (W.seeAlsoEgg && Math.random() < 0.01 ? esc(W.seeAlsoEgg) : "See also") + "</h2>" + grid(related, W.cardRarity);
     setPage(html, it.name);
   }
 
@@ -680,7 +700,7 @@
   function showAllItems(jump) {
     var all = itemList();
     var sections = CATEGORIES.concat([OTHER]);
-    var pills = sections.map(function (c) { return '<button type="button" data-jump="' + c.id + '">' + c.label + "</button>"; });
+    var pills = sections.filter(function (c) { return !c.hidden; }).map(function (c) { return '<button type="button" data-jump="' + c.id + '">' + c.label + "</button>"; });
     setPage("<h1>All Items</h1>" +
       '<input class="wk-filter-text" type="search" placeholder="Search ' + all.length + ' items…" aria-label="Search items">' +
       '<div class="wk-filters">' + pills.join("") + "</div>" +
@@ -706,7 +726,7 @@
           '<h2 class="wk-group-head"><button type="button" class="wk-collapse" data-id="' + c.id + '" aria-expanded="' + !shut + '">' +
           '<span class="wk-chevron" aria-hidden="true"></span>' + c.label +
           ' <span class="wk-group-count">' + ids.length + "</span></button></h2>" +
-          '<div class="wk-group-body">' + grid(ids) + "</div></section>";
+          '<div class="wk-group-body">' + grid(ids, W.cardRarity) + "</div></section>";
       }).join("");
       hydrate(box);
     }
@@ -936,8 +956,8 @@
     RECIPES = d[1].filter(function (r) { return (W.hiddenRecipes || []).indexOf(r.id) < 0; });
     // Index recipes by what they make and what they use
     RECIPES.forEach(function (r) {
-      var out = r.result && (r.result.id || r.result.item);
-      if (out) (MADE_BY[out] = MADE_BY[out] || []).push(r);
+      var outs = resultList(r).map(function (o) { return o.id; }), out = outs[0];
+      outs.forEach(function (o) { if ((MADE_BY[o] = MADE_BY[o] || []).indexOf(r) < 0) MADE_BY[o].push(r); });
       // machine recipes (Artisan Machines) can make several things
       (r.chanced_results || []).forEach(function (c) {
         var o = c.stack && c.stack.identifier;

@@ -21,8 +21,12 @@ export default {
     }
 };
 
+// The browser's cache headers are left out: on a refresh it asks "changed since <ETag>?",
+// and passing that on would make the file come back as an empty 304 instead of the file
 async function asset(env, request, path) {
-    return env.ASSETS.fetch(new Request(new URL(path, request.url), { headers: request.headers }));
+    const headers = new Headers(request.headers);
+    for (const h of ["If-None-Match", "If-Modified-Since", "If-Match", "If-Unmodified-Since", "If-Range", "Range"]) headers.delete(h);
+    return env.ASSETS.fetch(new Request(new URL(path, request.url), { headers }));
 }
 
 async function wikiPage(request, env, base, rest) {

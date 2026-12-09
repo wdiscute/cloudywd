@@ -103,6 +103,28 @@ body::after{
 @keyframes te-height-a{from{-webkit-mask-size:100% 60%;mask-size:100% 60%}to{-webkit-mask-size:100% 150%;mask-size:100% 150%}}
 @keyframes te-height-b{from{-webkit-mask-size:100% 130%;mask-size:100% 130%}to{-webkit-mask-size:100% 50%;mask-size:100% 50%}}
 @media (prefers-reduced-motion:reduce){body::before,body::after{animation:none}}
+/* floating gleemslate pillars on both sides (built by pillars.js). Each block is a cube of
+   four (or five, at the ends) faces showing the first frame of the animated texture. */
+.te-pillars{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden;perspective:1400px}
+.te-float{position:absolute;transform-style:preserve-3d;animation:te-float 12s ease-in-out infinite alternate}
+.te-pillar{display:flex;flex-direction:column;transform-style:preserve-3d;transform:rotateX(-8deg) rotateY(40deg)}
+.te-r .te-pillar{transform:rotateX(-8deg) rotateY(-40deg)}
+.te-block{position:relative;width:var(--s);height:var(--s);transform-style:preserve-3d}
+.te-face{position:absolute;inset:0;backface-visibility:hidden;image-rendering:pixelated;background:0 0/100% 300% no-repeat}
+.te-trimmed .te-face{background-image:url("/mods/timeless-echoes/textures/trimmed_gleemslate_side.png")}
+.te-trimmed .te-top,.te-trimmed .te-bottom{background-image:url("/mods/timeless-echoes/textures/trimmed_gleemslate_top.png")}
+/* side faces reach 1px past the block on top and bottom so stacked blocks overlap with no seam */
+.te-front,.te-back,.te-left,.te-right{inset:-1px 0}
+.te-column .te-face{background-image:url("/mods/timeless-echoes/textures/gleemslate_pillar_side.png")}
+.te-front{transform:translateZ(calc(var(--s)/2));filter:brightness(calc(.8*var(--dim)))}
+.te-back{transform:rotateY(180deg) translateZ(calc(var(--s)/2));filter:brightness(calc(.8*var(--dim)))}
+.te-right{transform:rotateY(90deg) translateZ(calc(var(--s)/2));filter:brightness(calc(.6*var(--dim)))}
+.te-left{transform:rotateY(-90deg) translateZ(calc(var(--s)/2));filter:brightness(calc(.6*var(--dim)))}
+.te-top{transform:rotateX(90deg) translateZ(calc(var(--s)/2));filter:brightness(var(--dim))}
+.te-bottom{transform:rotateX(-90deg) translateZ(calc(var(--s)/2));filter:brightness(calc(.5*var(--dim)))}
+@keyframes te-float{from{transform:translateY(-22px)}to{transform:translateY(22px)}}
+@media (max-width:1100px){.te-pillars{display:none}}
+@media (prefers-reduced-motion:reduce){.te-float{animation:none}}
 h1{background:linear-gradient(180deg,#ffffff 0%,#e3d3ff 50%,#a57fe0 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 22px rgba(200,160,255,.35))}
 .tag{color:#bfaedb}
 .btn{background:rgba(40,30,60,.35);border-color:rgba(200,170,255,.28)}
@@ -116,6 +138,7 @@ h1{background:linear-gradient(180deg,#ffffff 0%,#e3d3ff 50%,#a57fe0 100%);-webki
 </style>
 </head>
 <body>
+<script src="/mods/timeless-echoes/pillars.js"></script>
 <script src="/mods/header.js"></script>
 <div class="content">
 <!-- Placeholder page: replace with a full landing page (see /mods/starcatcher/index.html) -->

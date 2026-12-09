@@ -71,6 +71,8 @@
   main { width: 100%; max-width: 1400px; margin: 0 auto; padding: 40px 16px 64px; }
   h1 { margin: 0 0 8px; font-size: clamp(1.8rem, 4vw, 2.4rem); font-weight: 700; }
   p.lead { margin: 0 0 24px; color: var(--muted); }
+  p.lead + p.lead { margin-top: -16px; }
+  p.lead a { color: var(--focus); }
   .bar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 18px; }
   button, label.btn {
     font: inherit; font-weight: 600; color: var(--text); cursor: pointer;
@@ -123,6 +125,7 @@
 <main>
   <h1>Translation Editor</h1>
   <p class="lead">Load a Minecraft language file and translate it line by line. The file you download keeps the original order and formatting.</p>
+  <p class="lead">Want to translate one of my mods? Reach out to me on <a href="https://discord.gg/tCs89QTuzn" target="_blank" rel="noopener">Discord</a> and we can get it added to the mod.</p>
 
   <div class="bar">
     <label class="btn">Load original<input type="file" id="origFile" accept=".json,application/json"></label>

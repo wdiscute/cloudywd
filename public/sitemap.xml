@@ -12,6 +12,7 @@
   <url><loc>https://cloudywd.dev/mods/starcatcher-lite/</loc><priority>0.8</priority></url>
   <url><loc>https://cloudywd.dev/mods/starcatcher/</loc><priority>0.8</priority></url>
   <url><loc>https://cloudywd.dev/mods/starcatchers-delight/</loc><priority>0.8</priority></url>
+  <url><loc>https://cloudywd.dev/mods/starcatchers-delight/wiki/</loc><priority>0.8</priority></url>
   <url><loc>https://cloudywd.dev/mods/timeless-echoes/</loc><priority>0.8</priority></url>
   <url><loc>https://cloudywd.dev/mods/wds-selling-bin/</loc><priority>0.8</priority></url>
   <url><loc>https://cloudywd.dev/mods/wds-selling-bin/wiki/</loc><priority>0.8</priority></url>
@@ -44,6 +45,14 @@
   <url><loc>https://cloudywd.dev/mods/starcatcher/wiki/tournaments</loc><priority>0.7</priority></url>
   <url><loc>https://cloudywd.dev/mods/starcatcher/wiki/tracking-fish</loc><priority>0.7</priority></url>
   <url><loc>https://cloudywd.dev/mods/starcatcher/wiki/trophies</loc><priority>0.7</priority></url>
+  <url><loc>https://cloudywd.dev/mods/starcatchers-delight/wiki/cooking-mods</loc><priority>0.7</priority></url>
+  <url><loc>https://cloudywd.dev/mods/starcatchers-delight/wiki/effects</loc><priority>0.7</priority></url>
+  <url><loc>https://cloudywd.dev/mods/starcatchers-delight/wiki/fillet-dishes</loc><priority>0.7</priority></url>
+  <url><loc>https://cloudywd.dev/mods/starcatchers-delight/wiki/getting-started</loc><priority>0.7</priority></url>
+  <url><loc>https://cloudywd.dev/mods/starcatchers-delight/wiki/taiyaki</loc><priority>0.7</priority></url>
+  <url><loc>https://cloudywd.dev/mods/starcatchers-delight/wiki/unique-dishes</loc><priority>0.7</priority></url>
+  <url><loc>https://cloudywd.dev/mods/wds-selling-bin/wiki/addon-api</loc><priority>0.7</priority></url>
+  <url><loc>https://cloudywd.dev/mods/wds-selling-bin/wiki/advancements</loc><priority>0.7</priority></url>
   <url><loc>https://cloudywd.dev/mods/wds-selling-bin/wiki/built-in-datapacks</loc><priority>0.7</priority></url>
   <url><loc>https://cloudywd.dev/mods/wds-selling-bin/wiki/config</loc><priority>0.7</priority></url>
   <url><loc>https://cloudywd.dev/mods/wds-selling-bin/wiki/currencies</loc><priority>0.7</priority></url>
@@ -369,6 +378,61 @@
   <url><loc>https://cloudywd.dev/mods/starcatcher/wiki/item/wood_hook</loc><priority>0.6</priority></url>
   <url><loc>https://cloudywd.dev/mods/starcatcher/wiki/item/worm</loc><priority>0.6</priority></url>
   <url><loc>https://cloudywd.dev/mods/starcatcher/wiki/item/yellowstone_fish</loc><priority>0.6</priority></url>
+  <url><loc>https://cloudywd.dev/mods/starcatchers-delight/wiki/item/blossom_toast</loc><priority>0.6</priority></url>
+  <url><loc>https://cloudywd.dev/mods/starcatchers-delight/wiki/item/cactifish_stew</loc><priority>0.6</priority></url>
+  <url><loc>https://cloudywd.dev/mods/starcatchers-delight/wiki/item/chocolate_taiyaki</loc><priority>0.6</priority></url>
+  <url><loc>https://cloudywd.dev/mods/starcatchers-delight/wiki/item/fish_and_chips_common</loc><priority>0.6</priority></url>
+  <url><loc>https://cloudywd.dev/mods/starcatchers-delight/wiki/item/fish_and_chips_epic</loc><priority>0.6</priority></url>
+  <url><loc>https://cloudywd.dev/mods/starcatchers-delight/wiki/item/fish_and_chips_legendary</loc><priority>0.6</priority></url>
+  <url><loc>https://cloudywd.dev/mods/starcatchers-delight/wiki/item/fish_and_chips_rare</loc><priority>0.6</priority></url>
+  <url><loc>https://cloudywd.dev/mods/starcatchers-delight/wiki/item/fish_and_chips_uncommon</loc><priority>0.6</priority></url>
+  <url><loc>https://cloudywd.dev/mods/starcatchers-delight/wiki/item/fish_salad_common</loc><priority>0.6</priority></url>
+  <url><loc>https://cloudywd.dev/mods/starcatchers-delight/wiki/item/fish_salad_epic</loc><priority>0.6</priority></url>
+  <url><loc>https://cloudywd.dev/mods/starcatchers-delight/wiki/item/fish_salad_legendary</loc><priority>0.6</priority></url>
+  <url><loc>https://cloudywd.dev/mods/starcatchers-delight/wiki/item/fish_salad_rare</loc><priority>0.6</priority></url>
+  <url><loc>https://cloudywd.dev/mods/starcatchers-delight/wiki/item/fish_salad_uncommon</loc><priority>0.6</priority></url>
+  <url><loc>https://cloudywd.dev/mods/starcatchers-delight/wiki/item/glow_berry_taiyaki</loc><priority>0.6</priority></url>
+  <url><loc>https://cloudywd.dev/mods/starcatchers-delight/wiki/item/grilled_shroomfish</loc><priority>0.6</priority></url>
+  <url><loc>https://cloudywd.dev/mods/starcatchers-delight/wiki/item/healthy_fish_omelette_common</loc><priority>0.6</priority></url>
+  <url><loc>https://cloudywd.dev/mods/starcatchers-delight/wiki/item/healthy_fish_omelette_epic</loc><priority>0.6</priority></url>
+  <url><loc>https://cloudywd.dev/mods/starcatchers-delight/wiki/item/healthy_fish_omelette_legendary</loc><priority>0.6</priority></url>
+  <url><loc>https://cloudywd.dev/mods/starcatchers-delight/wiki/item/healthy_fish_omelette_rare</loc><priority>0.6</priority></url>
+  <url><loc>https://cloudywd.dev/mods/starcatchers-delight/wiki/item/healthy_fish_omelette_uncommon</loc><priority>0.6</priority></url>
+  <url><loc>https://cloudywd.dev/mods/starcatchers-delight/wiki/item/honey_taiyaki</loc><priority>0.6</priority></url>
+  <url><loc>https://cloudywd.dev/mods/starcatchers-delight/wiki/item/hosomaki_common</loc><priority>0.6</priority></url>
+  <url><loc>https://cloudywd.dev/mods/starcatchers-delight/wiki/item/hosomaki_epic</loc><priority>0.6</priority></url>
+  <url><loc>https://cloudywd.dev/mods/starcatchers-delight/wiki/item/hosomaki_legendary</loc><priority>0.6</priority></url>
+  <url><loc>https://cloudywd.dev/mods/starcatchers-delight/wiki/item/hosomaki_rare</loc><priority>0.6</priority></url>
+  <url><loc>https://cloudywd.dev/mods/starcatchers-delight/wiki/item/hosomaki_uncommon</loc><priority>0.6</priority></url>
+  <url><loc>https://cloudywd.dev/mods/starcatchers-delight/wiki/item/magma_fish_balls</loc><priority>0.6</priority></url>
+  <url><loc>https://cloudywd.dev/mods/starcatchers-delight/wiki/item/nigiri_common</loc><priority>0.6</priority></url>
+  <url><loc>https://cloudywd.dev/mods/starcatchers-delight/wiki/item/nigiri_epic</loc><priority>0.6</priority></url>
+  <url><loc>https://cloudywd.dev/mods/starcatchers-delight/wiki/item/nigiri_legendary</loc><priority>0.6</priority></url>
+  <url><loc>https://cloudywd.dev/mods/starcatchers-delight/wiki/item/nigiri_rare</loc><priority>0.6</priority></url>
+  <url><loc>https://cloudywd.dev/mods/starcatchers-delight/wiki/item/nigiri_uncommon</loc><priority>0.6</priority></url>
+  <url><loc>https://cloudywd.dev/mods/starcatchers-delight/wiki/item/pumpkin_taiyaki</loc><priority>0.6</priority></url>
+  <url><loc>https://cloudywd.dev/mods/starcatchers-delight/wiki/item/sludge_stew</loc><priority>0.6</priority></url>
+  <url><loc>https://cloudywd.dev/mods/starcatchers-delight/wiki/item/spore_nigiri</loc><priority>0.6</priority></url>
+  <url><loc>https://cloudywd.dev/mods/starcatchers-delight/wiki/item/starcaught_fillet_common</loc><priority>0.6</priority></url>
+  <url><loc>https://cloudywd.dev/mods/starcatchers-delight/wiki/item/starcaught_fillet_epic</loc><priority>0.6</priority></url>
+  <url><loc>https://cloudywd.dev/mods/starcatchers-delight/wiki/item/starcaught_fillet_legendary</loc><priority>0.6</priority></url>
+  <url><loc>https://cloudywd.dev/mods/starcatchers-delight/wiki/item/starcaught_fillet_rare</loc><priority>0.6</priority></url>
+  <url><loc>https://cloudywd.dev/mods/starcatchers-delight/wiki/item/starcaught_fillet_uncommon</loc><priority>0.6</priority></url>
+  <url><loc>https://cloudywd.dev/mods/starcatchers-delight/wiki/item/steamed_redscaled_tuna</loc><priority>0.6</priority></url>
+  <url><loc>https://cloudywd.dev/mods/starcatchers-delight/wiki/item/suspicious_taiyaki</loc><priority>0.6</priority></url>
+  <url><loc>https://cloudywd.dev/mods/starcatchers-delight/wiki/item/sweet_berry_taiyaki</loc><priority>0.6</priority></url>
+  <url><loc>https://cloudywd.dev/mods/starcatchers-delight/wiki/item/temaki_common</loc><priority>0.6</priority></url>
+  <url><loc>https://cloudywd.dev/mods/starcatchers-delight/wiki/item/temaki_epic</loc><priority>0.6</priority></url>
+  <url><loc>https://cloudywd.dev/mods/starcatchers-delight/wiki/item/temaki_legendary</loc><priority>0.6</priority></url>
+  <url><loc>https://cloudywd.dev/mods/starcatchers-delight/wiki/item/temaki_rare</loc><priority>0.6</priority></url>
+  <url><loc>https://cloudywd.dev/mods/starcatchers-delight/wiki/item/temaki_uncommon</loc><priority>0.6</priority></url>
+  <url><loc>https://cloudywd.dev/mods/starcatchers-delight/wiki/item/uramaki_common</loc><priority>0.6</priority></url>
+  <url><loc>https://cloudywd.dev/mods/starcatchers-delight/wiki/item/uramaki_epic</loc><priority>0.6</priority></url>
+  <url><loc>https://cloudywd.dev/mods/starcatchers-delight/wiki/item/uramaki_legendary</loc><priority>0.6</priority></url>
+  <url><loc>https://cloudywd.dev/mods/starcatchers-delight/wiki/item/uramaki_rare</loc><priority>0.6</priority></url>
+  <url><loc>https://cloudywd.dev/mods/starcatchers-delight/wiki/item/uramaki_uncommon</loc><priority>0.6</priority></url>
+  <url><loc>https://cloudywd.dev/mods/starcatchers-delight/wiki/item/watermelon_taiyaki</loc><priority>0.6</priority></url>
+  <url><loc>https://cloudywd.dev/mods/starcatchers-delight/wiki/item/weather_soup</loc><priority>0.6</priority></url>
   <url><loc>https://cloudywd.dev/mods/wds-selling-bin/wiki/item/selling_bin</loc><priority>0.6</priority></url>
   <url><loc>https://cloudywd.dev/mods/artisan-machines/datapack-generator</loc><priority>0.5</priority></url>
   <url><loc>https://cloudywd.dev/mods/starcatcher/datapack-generator</loc><priority>0.5</priority></url>

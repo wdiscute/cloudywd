@@ -29,7 +29,7 @@ Players can turn currency back into other currencies. The bin counts whatever is
 
 ## Tooltips
 
-The price tooltip names the currency with its plural name when there's more than one. The mod looks for a translation key ending in `.plural`, e.g. `item.minecraft.emerald.plural`, and uses the item's normal name if there isn't one. Add these to a resource pack's lang file for your own currencies.
+Price tooltips show each currency's icon. With `show_currency_names` on in the [Config](config), and in EMI and JEI, the currency's name is written too, using its plural name when there's more than one. The mod looks for a translation key ending in `.plural`, e.g. `item.minecraft.emerald.plural`, and uses the item's normal name if there isn't one. Add these to a resource pack's lang file for your own currencies.
 
 ```json
 {

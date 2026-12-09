@@ -29,7 +29,9 @@ window.WIKI = {
       { slug: "sellable-items",     title: "Sellable Items" },
       { slug: "currencies",         title: "Currencies" },
       { slug: "processors",         title: "Processors" },
-      { slug: "config",             title: "Config" }
+      { slug: "advancements",       title: "Advancements" },
+      { slug: "config",             title: "Config" },
+      { slug: "addon-api",          title: "Addon API" }
     ]}
   ],
 

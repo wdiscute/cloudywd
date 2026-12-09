@@ -17,6 +17,8 @@ Processors change an item's price based on the item itself, like how damaged it 
 
 Every processor has a `type`. They run in the order they're listed, and each one works with the price the ones before it left. Processors are shown on the item in EMI and JEI.
 
+Mods can also give players their own processors, which apply to everything sold in bins they own. See the [Addon API](addon-api).
+
 ## durability_processor
 
 Scales the price by how much durability is left. A brand new item sells for its full price, and one at half durability sells for half.
