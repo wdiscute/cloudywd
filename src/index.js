@@ -43,7 +43,7 @@ async function wikiPage(request, env, base, rest) {
 
     let path;
     try { path = decodeURIComponent(rest).replace(/\/+$/, ""); } catch { return null; }
-    let title, description, canonical;
+    let title, description, canonical, body = "";
 
     if (path.startsWith("item/")) {
         // Item pages: item/<id>, ids without a namespace are the mod's own
@@ -56,6 +56,13 @@ async function wikiPage(request, env, base, rest) {
         title = item.name;
         description = `${item.name} from the ${modName} Minecraft mod. See how to get it, its recipes and what it's used for on the official ${modName} wiki.`;
         canonical = SITE + base + "item/" + id;
+        // The item's own text goes into the page so each one reads differently before
+        // wiki.js runs (wiki.js replaces it with the full page once it loads)
+        body = `<h1>${esc(item.name)}</h1>`;
+        if (item.desc) body += `<p>${esc(item.desc)}</p>`;
+        if (item.where && item.where.length) {
+            body += "<ul>" + item.where.map(w => `<li>${esc(w.kind)} ${esc(w.text)}</li>`).join("") + "</ul>";
+        }
     } else {
         // Articles: <slug> or <slug>/<heading>, plus items/<section> on the All Items page
         const slug = path.split("/")[0];
@@ -82,7 +89,12 @@ async function wikiPage(request, env, base, rest) {
         .on('meta[property="og:url"]', set("content", canonical))
         .on('meta[property="og:title"]', set("content", fullTitle))
         .on('meta[property="og:description"]', set("content", description))
+        .on("article.wiki-page", { element(el) { if (body) el.setInnerContent(body, { html: true }); } })
         .transform(new Response(index.body, { status: 200, headers: index.headers }));
+}
+
+function esc(s) {
+    return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 }
 
 // The first paragraph of a markdown article as plain text, for its search description
