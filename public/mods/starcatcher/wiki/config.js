@@ -23,6 +23,8 @@ window.WIKI = {
       { slug: "tracking-fish",     title: "Tracking Fish" },
       { slug: "hunting-for-legendary", title: "Hunting For Legendary" },
       { slug: "hunting-for-golden", title: "Hunting For Golden" },
+      { slug: "fish-of-the-day",   title: "Fish of the Day" },
+      { slug: "advancements",      title: "Advancements" },
       { slug: "faq",               title: "FAQ" }
     ]},
     { section: "Features", pages: [
@@ -75,6 +77,7 @@ window.WIKI = {
     { page: "tournaments",       items: ["starcatcher:tournament_stand"] },
     { page: "selling-bin",       items: ["selling_bin:selling_bin"] },
     { page: "display-blocks",    items: ["starcatcher:display"] },
+    { page: "fish-of-the-day",   items: ["starcatcher:fish_of_the_day_calendar"] },
     { page: "trophies",          match: /^starcatcher:trophy_/ },
     { page: "messages-in-a-bottle", items: ["starcatcher:letter", "starcatcher:bottled_letter", "starcatcher:message",
                                             "starcatcher:message_in_a_bottle", "starcatcher:broken_bottle"] }
@@ -109,6 +112,8 @@ window.WIKI = {
     "starcatcher:message": "Long forgotten stories drifting amid the waves, waiting to be fished up and read. Learn more in [Messages In A Bottle](messages-in-a-bottle).",
     "starcatcher:broken_bottle": "Long forgotten stories drifting amid the waves, waiting to be fished up and read. Learn more in [Messages In A Bottle](messages-in-a-bottle).",
     "starcatcher:display": "Show off your best fish, or your signed guide so your friends can look through your collection. Learn more in [Display Blocks](display-blocks).",
+    "starcatcher:fish_of_the_day_calendar": "Hang it on a wall and right click it to see today's Fish of the Day. Learn more in [Fish of the Day](fish-of-the-day).",
+    "starcatcher:pale_pinfish": "With Vanilla Backport installed, it bites in the Pale Garden instead.",
     "starcatcher:aquarium":"Place aquarium blocks next to each other to build a tank of any shape and size, then fill it with your fish and decorations. Learn more in [Aquariums](aquariums).",
     "selling_bin:selling_bin": "Trade your fish for emeralds, with bonuses for big, golden and high quality catches. Learn how in [Selling Bin](selling-bin).",
     "#starcatcher:tackle_boxes": "Store your fish and fishing gear, and swap your rod's attachments straight from it. Learn more in [Tackle Boxes](tackle-boxes).",
@@ -129,6 +134,10 @@ window.WIKI = {
       return o;
     }, {})
   ),
+
+  // Item pages whose note links to an article show it as a "Related page" card instead of a line of text.
+  // A list of item ids, or true for every item.
+  guideCards: true,
 
   // Related items: each group's item pages show the others under "See also".
   related: [
@@ -167,6 +176,7 @@ window.WIKI = {
     "starcatcher:rod_shapeless": "Crafting Table (shapeless)",
     "starcatcher:bottled_letter": "Crafting Table (shapeless)",
     "starcatcher:tackle_box_boat": "Crafting Table (shapeless)",
+    "starcatcher:tackle_box_dye": "Crafting Table (shapeless)",
     "starcatcher:targeted_bait": "Crafting Table (shapeless)"
   },
 

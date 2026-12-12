@@ -101,6 +101,9 @@ const TAG_EXAMPLES = {
   "minecraft:wooden_slabs": ["minecraft:oak_slab", "minecraft:spruce_slab", "minecraft:birch_slab"],
   "minecraft:wool": ["minecraft:white_wool", "minecraft:red_wool", "minecraft:blue_wool", "minecraft:black_wool"]
 };
+// c:dyes/<colour> holds that colour's dye
+for (const c of ["white", "orange", "magenta", "light_blue", "yellow", "lime", "pink", "gray", "light_gray", "cyan", "purple",
+                 "blue", "brown", "green", "red", "black"]) TAG_EXAMPLES["c:dyes/" + c] = ["minecraft:" + c + "_dye"];
 
 function findJar() {
   const home = os.homedir();
@@ -331,6 +334,25 @@ for (const x of EXTRA_MODS) for (const r of extraRes) for (const folder of ["rec
     const id = x.ns + ":" + path.relative(dir, f).replace(/\\/g, "/").replace(/\.json$/, "");
     const rec = readJson(f), out = rec.result && (rec.result.id || rec.result.item);
     if (x.items.includes(out) && !recipes.some(y => y.id === id)) recipes.push({ id, ...rec });
+  }
+}
+
+// Starcatcher's tackle box boats: the mod has one recipe that splits any boat back into its
+// tackle box and boat, and one recipe per dye colour that dyes any boat (all showing the oak
+// boat). On the wiki each boat gets its own: split into a tackle box + its boat, and dyed with any dye.
+if (NS === "starcatcher") {
+  const boatRecipes = recipes.filter(r => r.type === NS + ":tackle_box_boat" && (r.ingredients || []).length === 2);
+  const drop = new Set([NS + ":tackle_box_from_boat"]);
+  recipes.filter(r => r.type === NS + ":tackle_box_dye" && r.box && r.box.tag === NS + ":tackle_box_boats").forEach(r => drop.add(r.id));
+  for (let i = recipes.length - 1; i >= 0; i--) if (drop.has(recipes[i].id)) recipes.splice(i, 1);
+  for (const r of boatRecipes) {
+    const boat = r.ingredients.find(x => x.item), box = r.ingredients.find(x => x.tag);
+    const id = r.result.id;
+    if (!boat || !box) continue;
+    recipes.push({ id: id + "_split", type: r.type, category: r.category, ingredients: [{ item: id }],
+                   result: [{ tag: box.tag, count: 1 }, { id: boat.item, count: 1 }] });
+    recipes.push({ id: id + "_dye", type: NS + ":tackle_box_dye", category: r.category, box: { item: id }, dye: { tag: "c:dyes" },
+                   result: { id, count: 1 } });
   }
 }
 

@@ -2,7 +2,7 @@
 
 Every fish has a super rare golden variant. Golden fish shine with a golden glow, sell for 10 times their usual value at the [Selling Bin](selling-bin), and count towards some of the [Trophies](trophies).
 
-Each fish can only be caught golden once. After you've caught a fish's golden variant, that fish will never come up golden again for you, so every golden catch is a new one for your collection.
+Each fish can only be caught golden once. After you've caught a fish's golden variant, that fish will never come up golden again for you, so every golden catch is a new one for your collection. The only exception is the [Fish of the Day](fish-of-the-day), which can always be caught golden again.
 
 ## Base Chance
 
@@ -21,8 +21,9 @@ Each source of golden chance below rolls separately, so stacking several of them
 | {{item legendary_bait}} | +5% on every catch. |
 | {{item anglers_might_potion}} | +10% on every catch, and fish have 25% less HP. Brewed by adding any legendary fish to an Awkward Potion. It lasts 3 minutes, or 8 minutes with redstone added. |
 | <a class="wk-chip" href="https://minecraft.wiki/w/Netherite_Upgrade" target="_blank" rel="noopener"><span class="wk-icon" style="background-image:url(/mods/starcatcher/wiki/data/icons/minecraft/netherite_upgrade_smithing_template.png)"></span><span>Netherite upgrade</span></a> | Upgrading your rod with a {{item minecraft:netherite_upgrade_smithing_template}} gives +10% on perfect catches, along with lava fishing. |
+| [Fish of the Day](fish-of-the-day) | +10% when catching the Fish of the Day. |
 
-With everything combined, the best total chance is about **27.6%** on a normal catch and **38.7%** on a perfect catch.
+With everything combined, the best total chance is about **27.6%** on a normal catch and **38.7%** on a perfect catch. For the Fish of the Day, that goes up to about **34.9%** and **44.9%**.
 
 ## Preventing Golden Fish
 

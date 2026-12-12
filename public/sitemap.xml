@@ -29,11 +29,13 @@
   <url><loc>https://cloudywd.dev/mods/artisan-machines/wiki/upgrades</loc><priority>0.7</priority></url>
   <url><loc>https://cloudywd.dev/mods/fancy-tab-sections/wiki/custom-sections</loc><priority>0.7</priority></url>
   <url><loc>https://cloudywd.dev/mods/fancy-tab-sections/wiki/registering-sections</loc><priority>0.7</priority></url>
+  <url><loc>https://cloudywd.dev/mods/starcatcher/wiki/advancements</loc><priority>0.7</priority></url>
   <url><loc>https://cloudywd.dev/mods/starcatcher/wiki/aquariums</loc><priority>0.7</priority></url>
   <url><loc>https://cloudywd.dev/mods/starcatcher/wiki/baits</loc><priority>0.7</priority></url>
   <url><loc>https://cloudywd.dev/mods/starcatcher/wiki/bobbers-and-hooks</loc><priority>0.7</priority></url>
   <url><loc>https://cloudywd.dev/mods/starcatcher/wiki/display-blocks</loc><priority>0.7</priority></url>
   <url><loc>https://cloudywd.dev/mods/starcatcher/wiki/faq</loc><priority>0.7</priority></url>
+  <url><loc>https://cloudywd.dev/mods/starcatcher/wiki/fish-of-the-day</loc><priority>0.7</priority></url>
   <url><loc>https://cloudywd.dev/mods/starcatcher/wiki/fish-plaques</loc><priority>0.7</priority></url>
   <url><loc>https://cloudywd.dev/mods/starcatcher/wiki/getting-started</loc><priority>0.7</priority></url>
   <url><loc>https://cloudywd.dev/mods/starcatcher/wiki/hats</loc><priority>0.7</priority></url>
@@ -178,6 +180,7 @@
   <url><loc>https://cloudywd.dev/mods/starcatcher/wiki/item/end_glow</loc><priority>0.6</priority></url>
   <url><loc>https://cloudywd.dev/mods/starcatcher/wiki/item/exposed_copper_hook</loc><priority>0.6</priority></url>
   <url><loc>https://cloudywd.dev/mods/starcatcher/wiki/item/fish_bones</loc><priority>0.6</priority></url>
+  <url><loc>https://cloudywd.dev/mods/starcatcher/wiki/item/fish_of_the_day_calendar</loc><priority>0.6</priority></url>
   <url><loc>https://cloudywd.dev/mods/starcatcher/wiki/item/fish_radar</loc><priority>0.6</priority></url>
   <url><loc>https://cloudywd.dev/mods/starcatcher/wiki/item/fisherman_hat_black</loc><priority>0.6</priority></url>
   <url><loc>https://cloudywd.dev/mods/starcatcher/wiki/item/fisherman_hat_blue</loc><priority>0.6</priority></url>
@@ -286,6 +289,7 @@
   <url><loc>https://cloudywd.dev/mods/starcatcher/wiki/item/pinfish</loc><priority>0.6</priority></url>
   <url><loc>https://cloudywd.dev/mods/starcatcher/wiki/item/pink_koi</loc><priority>0.6</priority></url>
   <url><loc>https://cloudywd.dev/mods/starcatcher/wiki/item/pipehead</loc><priority>0.6</priority></url>
+  <url><loc>https://cloudywd.dev/mods/starcatcher/wiki/item/pure_strain</loc><priority>0.6</priority></url>
   <url><loc>https://cloudywd.dev/mods/starcatcher/wiki/item/purple_carp</loc><priority>0.6</priority></url>
   <url><loc>https://cloudywd.dev/mods/starcatcher/wiki/item/pyrotrout</loc><priority>0.6</priority></url>
   <url><loc>https://cloudywd.dev/mods/starcatcher/wiki/item/rainfin</loc><priority>0.6</priority></url>

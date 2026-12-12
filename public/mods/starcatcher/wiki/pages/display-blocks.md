@@ -8,6 +8,10 @@ If you ever want to make your friends jealous of your angling skills, there's no
 
 Right click a display with a fish to put it on show. Right click it again to make the fish spin, or to stop it spinning. Sneak and right click to take the fish back.
 
+## Reviving Fish
+
+If lightning strikes within 3 blocks of a display, the fish on it comes back to life! It jumps off the display as a living fish, safe from the fire for a little while. Try it with a {{item minecraft:lightning_rod}} next to your display during a thunderstorm.
+
 ## Displaying Your Guide
 
 Place your {{item starcatcher_guide}} on a display and anyone can right click it to look through your collection.

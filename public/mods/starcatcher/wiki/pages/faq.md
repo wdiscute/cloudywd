@@ -17,6 +17,14 @@ That's one of the Deep Dark's gimmicks.
 <p>If you'd like more of them, the {{item glowing_bobber}} and the {{item fisherman_hat_orange}} both add a glowing sweet-spot to the minigame.</p>
 </details>
 
+## How do I change the server config without restarting?
+
+Run `/starcatcher config` as an operator. It lists every server config, and you can click one to edit it or hover over it to see what it does.
+
+## Why can't I fish with the vanilla fishing rod?
+
+Starcatcher turns off the vanilla {{item minecraft:fishing_rod}} by default, so it's only used for crafting. Make a {{item starcatcher_rod}} instead, as shown in [Getting Started](getting-started). Server owners can turn the vanilla rod back on with the "Disable Vanilla Rod" config.
+
 ## Is Starcatcher coming to Fabric?
 
 There are currently no plans to port Starcatcher to Fabric.

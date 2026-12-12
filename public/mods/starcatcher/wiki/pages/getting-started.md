@@ -10,6 +10,8 @@ Then put them together with sticks and string to make a {{item starcatcher_rod}}
 
 {{recipe starcatcher_rod}}
 
+The vanilla {{item minecraft:fishing_rod}} can't be used to fish anymore, it's only used for crafting. Server owners can bring it back with the "Disable Vanilla Rod" config.
+
 ## Casting
 
 Cast your rod into water like you normally would and wait for a bite.
@@ -44,3 +46,5 @@ Once you've got the hang of it, there's a lot more to do with your catches.
 - Show off your best catches in an [Aquarium](aquariums) or on a [Fish Plaque](fish-plaques).
 - Go after the rarest fish of all in [Hunting For Legendary](hunting-for-legendary).
 - Challenge your friends in a [Tournament](tournaments).
+- Find the [Fish of the Day](fish-of-the-day) among the stars for bigger rewards.
+- Work through every [Advancement](advancements).

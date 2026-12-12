@@ -170,6 +170,9 @@
 .wiki-page a.wk-chip{color:#fff}
 .wiki-page a.wk-chip:hover{background:rgba(255,255,255,.16)}
 .wk-chip .wk-icon{width:20px;height:20px}
+/* {{icon id}}: an item's icon on its own, not clickable */
+.wk-plain-icon{display:inline-flex;vertical-align:middle;margin-right:6px}
+.wk-plain-icon .wk-icon{width:24px;height:24px}
 /* Golden version of an icon (e.g. golden worms): a gold colour filter over its texture */
 .wk-icon.wk-gold-tint{filter:sepia(1) saturate(4) hue-rotate(-8deg) brightness(1.15)}
 /* In running text, nudge the chip up so its name lines up with the words around it
@@ -444,4 +447,22 @@ a.wk-slot[href]:hover{background:#a5a5a5}
 .wiki-page .wk-requires .wk-chip{color:#3f3f3f;background:rgba(0,0,0,.08)}
 .wiki-page .wk-requires a.wk-chip:hover{background:rgba(0,0,0,.16)}
 .wk-note{color:var(--wk-muted);font-size:.9rem}
+/* A note that points to an article, as a card (see guideCard in wiki.js). The title link covers the whole card. */
+.wk-guide{position:relative;display:flex;align-items:center;gap:16px;margin:18px 0 6px;padding:14px 18px;
+  border:1px solid rgba(var(--wk-tint),.3);border-left:3px solid var(--accent);border-radius:14px;
+  background:linear-gradient(100deg,rgba(var(--wk-tint),.14),rgba(var(--wk-tint),.04));transition:background .15s,border-color .15s,transform .15s}
+.wk-guide:hover{background:linear-gradient(100deg,rgba(var(--wk-tint),.22),rgba(var(--wk-tint),.08));border-color:rgba(var(--wk-tint),.5);transform:translateY(-1px)}
+.wk-guide-icon{flex:none;display:grid;place-items:center;width:44px;height:44px;border-radius:12px;background:rgba(var(--wk-tint),.16)}
+.wk-guide-icon svg{width:24px;height:24px;fill:none;stroke:var(--wk-text-hi);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.wk-guide-body{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.wk-guide-kicker{font-size:.7rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--wk-muted)}
+.wiki-page a.wk-guide-title{font-size:1.15rem;font-weight:700;color:var(--wk-text-hi);text-decoration:none}
+.wiki-page a.wk-guide-title::after{content:"";position:absolute;inset:0;border-radius:inherit} /* whole card clickable */
+.wiki-page .wk-guide-text{margin:2px 0 0;font-size:.9rem;color:var(--wk-dim)}
+.wk-guide-text a{position:relative;z-index:1} /* links inside the text stay clickable on their own */
+.wk-guide-go{flex:none;display:inline-flex;align-items:center;gap:6px;padding:7px 14px;border-radius:999px;
+  background:var(--accent);color:var(--wk-on-accent);font-size:.85rem;font-weight:700;white-space:nowrap}
+.wk-guide-arrow{transition:transform .15s}
+.wk-guide:hover .wk-guide-arrow{transform:translateX(3px)}
+@media (max-width:600px){.wk-guide{flex-wrap:wrap}.wk-guide-go{margin-left:60px}}
 @media (max-width:800px){.wk-recipe.machine .wk-in{max-width:calc(3 * 34px + 4px)}}

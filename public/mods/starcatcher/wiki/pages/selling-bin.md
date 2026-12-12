@@ -28,4 +28,5 @@ Every fish has a base value depending on its rarity. 100 value is worth one {{it
 |---|---|
 | Size | Fish in the top 50% for size sell for more, up to double for the biggest ones. |
 | Golden | Golden fish sell for 10 times their base value. |
+| Fish of the Day | The [Fish of the Day](fish-of-the-day) sells for 10 times its value, on top of every other bonus. |
 | Quality | With Quality Food installed, iron, gold and diamond quality fish sell for 1.25x, 1.5x and 2x. |

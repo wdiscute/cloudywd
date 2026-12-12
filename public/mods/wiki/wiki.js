@@ -15,6 +15,7 @@
  *   [Star Rods](star-rods)          link to another article (just the slug)
  *   [Worms](baits/worms)            link to a heading in an article (slug/heading in lowercase-with-dashes)
  *   {{item clear_bobber}}           item icon + name, links to its item page
+ *   {{icon clear_bobber}}           just the item's icon, not clickable
  *   {{recipe clear_bobber}}         every recipe that makes the item (own line)
  *   {{items #starcatcher:hooks}}    grid of every item in a tag (own line)
  *   {{items worm cherry_bait}}      grid of specific items (own line)
@@ -160,6 +161,10 @@
       ? '<a class="wk-chip"' + link + ">" + inner + "</a>"
       : '<span class="wk-chip">' + inner + "</span>";
   }
+  // Just the icon, not clickable (the item's name shows on hover)
+  function plainIcon(id) {
+    return '<span class="wk-plain-icon" title="' + esc(itemName(id)) + '">' + icon(id) + "</span>";
+  }
   // Grid of item cards
   // withRarity: show the item's rarity under its name (All Items and See also, when config.js sets cardRarity)
   function grid(ids, withRarity) {
@@ -180,7 +185,8 @@
   function options(ing) {
     if (!ing) return [];
     if (Array.isArray(ing)) return ing.reduce(function (a, x) { return a.concat(options(x)); }, []);
-    if (typeof ing === "string") return [ing];
+    // 1.21.2+ recipes write ingredients as plain strings, "#tag" for a tag
+    if (typeof ing === "string") return ing.charAt(0) === "#" ? TAGS[ing.slice(1)] || [] : [ing];
     if (ing.item) return [ing.item];
     if (ing.tag) return TAGS[ing.tag] || [];
     return [];
@@ -188,6 +194,7 @@
   function tagOf(ing) {
     if (!ing) return null;
     if (Array.isArray(ing)) return ing.length === 1 ? tagOf(ing[0]) : null;
+    if (typeof ing === "string") return ing.charAt(0) === "#" ? ing.slice(1) : null;
     return ing.tag || null;
   }
   // One recipe slot. Ingredients that accept several items cycle through them.
@@ -275,6 +282,9 @@
     } else if (r.ingredients) {
       cells = r.ingredients.slice(0, 9);
       while (cells.length < 9) cells.push(null);
+    } else if (r.box && r.dye) { // Starcatcher's tackle box dyeing (shapeless box + dye)
+      cells = [r.box, r.dye];
+      while (cells.length < 9) cells.push(null);
     } else if (r.ingredient) {
       kind = "cook"; cells = [r.ingredient];
     } else if (r.template || r.base || r.rod) {
@@ -292,14 +302,15 @@
       (label ? '<div class="wk-recipe-label">' + esc(label) + "</div>" : "") +
       '<div class="wk-recipe-body">' +
         '<div class="wk-in">' + cells.map(function (c) { return slot(c); }).join("") + "</div>" + arrow +
-        '<div class="wk-out">' + resultList(r).map(function (o) { return slot({ item: o.id }, o.count); }).join("") + "</div>" +
+        '<div class="wk-out">' + resultList(r).map(function (o) { return slot(o.tag ? { tag: o.tag } : { item: o.id }, o.count); }).join("") + "</div>" +
       "</div></div>";
   }
-  // What a recipe makes: [{id, count}]. "result" is one stack, or a list of them
-  // (Farmer's Delight's cutting board: [{item: {id, count}}])
+  // What a recipe makes: [{id, count}] or [{tag, count}] for "any of this tag". "result" is one
+  // stack, or a list of them (Farmer's Delight's cutting board: [{item: {id, count}}])
   function resultList(r) {
     var list = Array.isArray(r.result) ? r.result.map(function (x) { return x.item || x; }) : [r.result || {}];
-    return list.map(function (x) { return { id: x.id || x.item, count: x.count }; }).filter(function (x) { return x.id; });
+    return list.map(function (x) { return x.tag ? { tag: x.tag, count: x.count } : { id: x.id || x.item, count: x.count }; })
+      .filter(function (x) { return x.id || x.tag; });
   }
   function recipesFor(id) {
     var list = MADE_BY[id] || [];
@@ -391,6 +402,29 @@
     });
   }
 
+  // A note that links to an article ("... Learn more in [Tackle Boxes](tackle-boxes).") as a card
+  // pointing to that article, with the rest of the note as its text. W.guideCards: item ids that
+  // get the card (true for every item). Returns "" when the item doesn't get one.
+  var BOOK_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/>' +
+    '<path d="M4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5"/><path d="M8 7h8M8 11h6"/></svg>';
+  function guideCard(id, note, noteHtml) {
+    var on = W.guideCards;
+    if (!(on === true || (Array.isArray(on) && on.indexOf(id) >= 0))) return "";
+    var link = /\[([^\]]+)\]\(([a-z0-9-]+)\)/.exec(note);
+    if (!link) return "";
+    // the sentence holding the link is left out of the card's text
+    var text = note.replace(/\s*[^.!?]*\[[^\]]+\]\([a-z0-9-]+\)[^.!?]*[.!?]?/, "").trim();
+    return '<div class="wk-guide">' +
+      '<span class="wk-guide-icon">' + BOOK_SVG + "</span>" +
+      '<div class="wk-guide-body">' +
+        '<span class="wk-guide-kicker">Related page</span>' +
+        '<a class="wk-guide-title" href="' + wl(link[2]) + '">' + esc(link[1]) + "</a>" +
+        (text ? '<p class="wk-guide-text">' + noteHtml(text) + "</p>" : "") +
+      "</div>" +
+      '<span class="wk-guide-go" aria-hidden="true">Read more<span class="wk-guide-arrow">&rarr;</span></span>' +
+    "</div>";
+  }
+
   // {{item id}} inside a piece of HTML -> clickable item
   function itemTags(html) {
     return String(html).replace(/\{\{\s*item\s+([^}]+?)\s*\}\}/g, function (all, arg) { return chip(fullId(arg)); });
@@ -399,7 +433,7 @@
   /* ---------------- {{ }} tags in markdown ---------------- */
   // {{recipe}} and {{items}} make blocks. Several of them on one line sit side by side.
   function expandTags(md) {
-    var TAG = /\{\{\s*(item|recipe|items)\s+([^}]+?)\s*\}\}/g;
+    var TAG = /\{\{\s*(item|icon|recipe|items)\s+([^}]+?)\s*\}\}/g;
     var block = function (kind, arg) {
       if (kind === "recipe") return '<div class="wk-block">' + recipesFor(fullId(arg)) + "</div>";
       var ids = arg.charAt(0) === "#"
@@ -415,6 +449,7 @@
         return '\n<div class="wk-row">' + row.join("") + "</div>\n";
       }
       return line.replace(TAG, function (all, kind, arg) {
+        if (kind === "icon") return plainIcon(fullId(arg));
         return kind === "item" ? chip(fullId(arg)) : "\n" + block(kind, arg) + "\n";
       });
     }).join("\n");
@@ -592,7 +627,7 @@
     var warnings = W.warnings || {}, warn = warnings[id];
     if (!warn) (it.tags || []).some(function (t) { return (warn = warnings["#" + t]); });
     if (warn) html += '<div class="wk-warn">' + noteHtml(warn) + "</div>";
-    if (note) html += '<p class="wk-note">' + noteHtml(note) + "</p>";
+    if (note) html += guideCard(id, note, noteHtml) || '<p class="wk-note">' + noteHtml(note) + "</p>";
     // What the item does when equipped (from the mod's modifier data maps)
     if (it.modifiers && it.modifiers.length) {
       html += "<h2>Modifiers</h2><ul class=\"wk-mods\">" + it.modifiers.map(function (m) {
@@ -809,7 +844,7 @@
   // Markdown -> plain text, with {{item x}} / {{items ...}} turned into item names
   function plainText(md) {
     return md
-      .replace(/\{\{\s*recipe\s+[^}]*\}\}/g, "")
+      .replace(/\{\{\s*(recipe|icon)\s+[^}]*\}\}/g, "")
       .replace(/\{\{\s*items?\s+([^}]+?)\s*\}\}/g, function (all, arg) {
         var ids = arg.charAt(0) === "#" ? (TAGS[arg.slice(1)] || []) : arg.split(/\s+/).map(fullId);
         return ids.filter(function (i) { return ITEMS[i]; }).map(itemName).join(", ");
@@ -956,7 +991,7 @@
     RECIPES = d[1].filter(function (r) { return (W.hiddenRecipes || []).indexOf(r.id) < 0; });
     // Index recipes by what they make and what they use
     RECIPES.forEach(function (r) {
-      var outs = resultList(r).map(function (o) { return o.id; }), out = outs[0];
+      var outs = resultList(r).map(function (o) { return o.id; }).filter(Boolean), out = outs[0];
       outs.forEach(function (o) { if ((MADE_BY[o] = MADE_BY[o] || []).indexOf(r) < 0) MADE_BY[o].push(r); });
       // machine recipes (Artisan Machines) can make several things
       (r.chanced_results || []).forEach(function (c) {

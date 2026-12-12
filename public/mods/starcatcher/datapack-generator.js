@@ -1,5 +1,5 @@
 /*
- * Starcatcher datapack generator (Minecraft 1.21.1, Starcatcher 4.0).
+ * Starcatcher datapack generator (Minecraft 1.21.1, Starcatcher 5.0).
  *
  * Everything runs in the browser. Each entry is kept as plain JS objects that
  * are (almost exactly) the JSON the mod reads, so the form edits those objects
@@ -12,6 +12,7 @@
  *   enchantment_modifiers  data/starcatcher/data_maps/enchantment/modifiers.json
  *   effect_modifiers    data/starcatcher/data_maps/mob_effect/modifiers.json
  *   treasure            data/starcatcher/data_maps/starcatcher/fish/treasures.json
+ *   star                data/starcatcher/data_maps/starcatcher/fish/star.json
  *   tackle_skin         data/starcatcher/data_maps/item/tackle_skin.json
  *   decoration          data/starcatcher/data_maps/item/aquarium_decoration.json
  *   ground              data/starcatcher/data_maps/item/aquarium_ground.json
@@ -19,10 +20,11 @@
  *   catch_default       data/<namespace>/starcatcher/default_catch_modifiers.json       (one "add" item each)
  *   minigame_default    data/<namespace>/starcatcher/default_minigame_modifiers.json
  *   dimension           data/<namespace>/starcatcher/dimension_entries.json
+ *   constellation_line  data/<namespace>/starcatcher/constellation_lines.json
  *   bonemeal            data/<namespace>/starcatcher/bonemeal_interaction_drops.json
  * The formats come from the mod's codecs (FishProperties, CatchInfo, Difficulty,
  * SizeAndWeight, Textures, the fish restrictions, the modifiers, Treasure, Decoration,
- * BonemealInteractionEntry, SCDataMaps and SCDataEntries). The "add" lists are wdUtils
+ * StarData, BonemealInteractionEntry, SCDataMaps and SCDataEntries). The "add" lists are wdUtils
  * DataEntry files: every namespace's file is merged, and "remove" drops items that
  * match exactly.
  */
@@ -122,6 +124,8 @@
   };
 
   var LOOKS_LIKE = ["overworld", "the_nether", "the_end"];
+  // Dimension group entries can also turn on the star sky (no fish are restricted to it)
+  var DIMENSION_GROUPS = LOOKS_LIKE.concat([["constellations", "constellations (star sky)"]]);
 
   // Suggestions shown under text fields (players can still type anything).
   var SUGGEST = {
@@ -225,6 +229,10 @@
       { k: "sweetspot", label: "Sweetspot", type: "sweetspot" }] },
     { id: "add_basic_sweetspot", label: "Add sweetspot", fields: [
       { k: "sweetspot_to_add", label: "Sweetspot", type: "sweetspot" }] },
+    { id: "mycelium", label: "Mycelium", fields: [
+      { k: "max_mycelium", label: "Max mycelium", type: "int", def: 6, tip: true, hint: "How much mycelium can grow. Each claw hit grows one, and the handle slows down as it grows." },
+      { k: "removed_per_leg", label: "Removed per leg", type: "int", def: 1, tip: true, hint: "How much mycelium each leg hit removes." }],
+      hint: "Made for the Pure Strain's leg and claw sweetspots, so it does nothing without them." },
     { id: "freeze_on_miss", label: "Freeze on miss", fields: [
       { k: "length", label: "Length (ticks)", type: "int", def: 40 },
       { k: "rampTime", label: "Ramp time (ticks)", type: "int", def: 10 }] },
@@ -320,6 +328,11 @@
     { id: "skip_minigame_if_trigger_found", label: "Skip minigame if triggered", fields: [] },
     { id: "remove_base_fished_item", label: "Remove caught item", fields: [] },
     { id: "extra_exp_based_on_performance", label: "Extra exp from performance", fields: [] },
+    { id: "fish_of_the_day", label: "Fish of the Day", fields: [
+      { k: "golden_chance", label: "Golden chance", type: "float", def: 0.1, tip: true, hint: "Extra chance for the Fish of the Day to be golden. 0.1 is 10% more." },
+      { k: "weight_multiplier", label: "Weight multiplier", type: "int", def: 5, tip: true, hint: "Multiplies how likely the Fish of the Day is to bite. 5 makes it 5 times as likely." }],
+      hint: "Makes the Fish of the Day bite more often and more likely to be golden. It's in the mod's default catch modifiers." },
+    { id: "ftb_teams_share", label: "FTB Teams sharing", fields: [], hint: "For the FTB Teams mod. Every catch is unlocked in the guide of every online team member, if the config allows it." },
     { id: "little_joys", label: "Little Joys loot", fields: [], hint: "For the Little Joys mod." },
     { id: "quality_food", label: "Quality food", fields: [], hint: "For the Quality Food mod." },
     { id: "empty", label: "Empty", fields: [], hint: "Does nothing. Use it with a guide text override to add a tooltip line." }
@@ -359,6 +372,7 @@
         ["has_targeted_bait", "Fish that can be crafted into a targeted bait. The bait then makes that fish more likely to be caught."],
         ["has_radar_layer", "Items that show the fish radar while held or worn."],
         ["has_tracker_layer", "Items that show the fish tracker while held."],
+        ["has_star_sky", "Items that show the star sky at night while held. Looking at a star only shows its fish while scoping with a spyglass."],
         ["has_farmland_interaction", "Items that can dig worms out of farmland when used on it, if the config allows it."]
       ] },
     block_tag: { label: "Block tag", cls: "k-tag", tagDir: ["block", "blocks"], what: "block", plural: "Blocks",
@@ -382,6 +396,8 @@
       keyHint: "The potion effect that gives these modifiers while the player has it, e.g. `minecraft:luck`." + KEY_TAG_HINT },
     treasure: { label: "Treasure", cls: "k-treasure", file: "starcatcher/fish/treasures", keyLabel: "Fish entry", suggest: "fishEntries",
       keyHint: "The fish entry this treasure is for, e.g. `starcatcher:aurora`, or a tag like `#starcatcher:rare_entries`.\n\nThis is the reward the player gets when they catch treasure while fishing for that fish." },
+    star: { label: "Star", cls: "k-star", file: "starcatcher/fish/star", keyLabel: "Fish entry", suggest: "fishIds",
+      keyHint: "The fish entry this star belongs to, e.g. `starcatcher:aurora`.\n\nThe star shows in the night sky while holding a spyglass, and its fish can be picked as the Fish of the Day on nights the star is out." + KEY_TAG_HINT },
     tackle_skin: { label: "Tackle skin", cls: "k-skin", file: "item/tackle_skin", keyLabel: "Template item", suggest: "templates",
       keyHint: "The smithing template that puts this skin on a rod, e.g. `starcatcher:frog_smithing_template`." },
     decoration: { label: "Aquarium decoration", cls: "k-aquarium", file: "item/aquarium_decoration", keyLabel: "Item", suggest: "decorations",
@@ -393,10 +409,11 @@
     catch_default: { label: "Default catch modifier", cls: "k-default", list: "default_catch_modifiers" },
     minigame_default: { label: "Default minigame modifier", cls: "k-default", list: "default_minigame_modifiers" },
     dimension: { label: "Dimension group", cls: "k-dimension", list: "dimension_entries" },
+    constellation_line: { label: "Constellation line", cls: "k-star", list: "constellation_lines" },
     bonemeal: { label: "Bone meal drop", cls: "k-bonemeal", list: "bonemeal_interaction_drops" }
   };
-  var KIND_ORDER = ["fish", "tag", "item_tag", "block_tag", "biome_tag", "item_modifiers", "enchantment_modifiers", "effect_modifiers", "treasure", "tackle_skin",
-    "decoration", "ground", "message_background", "catch_default", "minigame_default", "dimension", "bonemeal"];
+  var KIND_ORDER = ["fish", "tag", "item_tag", "block_tag", "biome_tag", "item_modifiers", "enchantment_modifiers", "effect_modifiers", "treasure", "star", "constellation_line",
+    "tackle_skin", "decoration", "ground", "message_background", "catch_default", "minigame_default", "dimension", "bonemeal"];
   var MAP_KINDS = KIND_ORDER.filter(function (k) { return KINDS[k].file; });
   var LIST_KINDS = KIND_ORDER.filter(function (k) { return KINDS[k].list; });
   var TAG_KINDS = KIND_ORDER.filter(function (k) { return KINDS[k].tagDir; });
@@ -427,15 +444,48 @@
     });
     return out;
   }
+  // Lines between fish stars in the mod's own constellations (constellation_lines.json).
+  var CONSTELLATION_LINES = [
+    ["deepjaw_herring","joel"],["joel","redscaled_tuna"],["redscaled_tuna","sea_bass"],["sea_bass","dusktail_snapper"],["dusktail_snapper","blue_herring"],
+    ["blue_herring","deepjaw_herring"],["sea_bass","ironjaw_herring"],["ironjaw_herring","bigeye_tuna"],["lilac_minnow","king_of_the_frost"],
+    ["king_of_the_frost","frostbit_jelly"],["frostbit_jelly","cryospine"],["cryospine","glimmergill"],["glimmergill","king_of_the_frost"],
+    ["azure_crystalback_minnow","crystalback_minnow"],["crystalback_minnow","mothfish"],["mothfish","blue_crystal_fin"],["blue_crystal_fin","frostgill_chub"],
+    ["frostgill_chub","aurora"],["oasis_sturgeon","cactifish"],["cactifish","sandtail"],["sandtail","mirage_carp"],["mirage_carp","scorchfish"],
+    ["scorchfish","agave_bream"],["agave_bream","oasis_sturgeon"],["petaldrift_carp","vesani"],["vesani","pink_koi"],["pink_koi","rose_siamese_fish"],
+    ["rose_siamese_fish","blossomfish"],["crystalback_boreal","wintery_pike"],["wintery_pike","blue_ice_pike"],["blue_ice_pike","crystalback_sturgeon"],
+    ["crystalback_sturgeon","boreal"],["boreal","crystalback_trout"],["crystalback_trout","icetooth_sturgeon"],["icetooth_sturgeon","crystalback_sturgeon"],
+    ["boreal","frostjaw_trout"],["willow_bream","carpenjoe"],["willow_bream","silverfin_pike"],["silverfin_pike","downfall_bream"],
+    ["downfall_bream","drifting_bream"],["carpenjoe","hollowbelly_darter"],["hollowbelly_darter","mistback_chub"],["mistback_chub","bluegigi"],
+    ["sage_catfish","sludge_catfish"],["sludge_catfish","pale_carp"],["pale_carp","pale_pinfish"],["pale_pinfish","sage_catfish"],["pale_carp","lily_snapper"],
+    ["lily_snapper","pinfish"],["pinfish","pale_carp"],["pure_strain","shroomfish"],["shroomfish","petal_bass"],["petal_bass","sunflower_carp"],
+    ["sunflower_carp","sporefish"],["sporefish","pure_strain"],["pure_strain","livid_bamboo"],["scorched_bloodsucker","molten_deepslate_crab"],
+    ["scorched_bloodsucker","molten_shrimp"],["molten_deepslate_crab","pyrotrout"],["pyrotrout","obsidian_crab"],["obsidian_crab","molten_shrimp"],
+    ["molten_shrimp","suneater"],["pyrotrout","obsidian_eel"],["stonefish","whiteveil"],["whiteveil","geode_eel"],["geode_eel","gold_fan"],
+    ["gold_fan","dripfin"],["dripfin","morganite"],["geode_eel","black_eel"],["black_eel","fossilized_angelfish"],["fossilized_angelfish","yellowstone_fish"],
+    ["yellowstone_fish","stonefish"],["ghostly_pike","deepslatefish"],["deepslatefish","aquamarine_pike"],["aquamarine_pike","dark_amethyst_snapper"],
+    ["dark_amethyst_snapper","bright_amethyst_snapper"],["deepslatefish","amethystback"],["amethystback","garnet_mackerel"],["sculkfish","ward"],
+    ["ward","glowing_dark"],["cloudfin","sun_seeking_carp"],["sun_seeking_carp","peakdweller"],["sun_seeking_carp","sunny_sturgeon"],
+    ["sun_seeking_carp","twilight_koi"],["twilight_koi","rockgill"],["nebula_squid","voidbiter"],["voidbiter","chorus_minnow"],["chorus_minnow","nebula_squid"],
+    ["chorus_minnow","purple_carp"],["purple_carp","voidfin"],["voidfin","chorus_crab"],["chorus_crab","charfish"],["charfish","spacejelly"],
+    ["spacejelly","end_glow"],["end_glow","dreamliner"],["willish","glowstone_pufferfish"],["glowstone_pufferfish","embergill"],
+    ["glowstone_pufferfish","cerberay"],["cerberay","magma_fish"],["magma_fish","glowstone_seeker"],["glowstone_seeker","cinder_squid"],
+    ["cinder_squid","scalding_pike"],["scalding_pike","lava_crab"],["lightning_bass","ripple_catfish"],["ripple_catfish","elderscale"],
+    ["elderscale","silverveil_perch"],["silverveil_perch","lightning_bass"],["elderscale","obidontiee"],["obidontiee","rainfin"],["rainfin","thunder_bass"],
+    ["ripple_catfish","driftfin"],["lush_pike","vivid_moss"],["vivid_moss","mossfin"],["mossfin","the_quarrish"],["the_quarrish","shadowfin"],
+    ["shadowfin","vivid_moss"]
+  ];
   var DEFAULT_LISTS = {
     catch_default: [{ type: "starcatcher:fish_messages", chance: 0.05 }, { type: "starcatcher:little_joys" }, { type: "starcatcher:quality_food" },
       { type: "starcatcher:quality_food_roll", add_rolls: 1 }, { type: "starcatcher:quality_food_roll", add_rolls: 4, only_for_perfect_catch: true },
       { type: "starcatcher:quality_food_roll", add_min_chance: 1, only_for_golden: true },
       { type: "starcatcher:quality_food_roll", add_min_chance: 0.5, add_rolls: 3, only_for_percentile_below: 20 },
-      { type: "starcatcher:extra_golden_chance", weight: 0.01 }, { type: "starcatcher:extra_golden_chance", only_for_perfect_catch: true, weight: 0.01 }],
+      { type: "starcatcher:extra_golden_chance", weight: 0.01 }, { type: "starcatcher:extra_golden_chance", only_for_perfect_catch: true, weight: 0.01 },
+      { type: "starcatcher:ftb_teams_share" }, { type: "starcatcher:fish_of_the_day" }],
     minigame_default: [{ type: "starcatcher:kimbe_marker" }, { type: "starcatcher:spawn_treasure", chance: 0.02 }],
     dimension: [{ dimension: "minecraft:overworld", looks_like: "overworld" }, { dimension: "minecraft:the_nether", looks_like: "the_nether" },
-      { dimension: "minecraft:the_end", looks_like: "the_end" }],
+      { dimension: "minecraft:the_end", looks_like: "the_end" }, { dimension: "minecraft:overworld", looks_like: "constellations" }],
+    // The mod's constellations, as [from, to] fish entries (starcatcher: left out)
+    constellation_line: CONSTELLATION_LINES.map(function (l) { return { from: MOD + ":" + l[0], to: MOD + ":" + l[1] }; }),
     bonemeal: bonemealDefaults("#neoforge:villager_farmlands", [1485, 396, 99, 15, 4, 1])
       .concat(bonemealDefaults("farmersdelight:rich_soil_farmland", [50, 30, 20, 5, 3, 2]))
   };
@@ -453,6 +503,8 @@
   SUGGEST.fishEntries = ["#starcatcher:trash_entries", "#starcatcher:common_entries", "#starcatcher:uncommon_entries", "#starcatcher:rare_entries",
     "#starcatcher:epic_entries", "#starcatcher:legendary_entries", "starcatcher:aurora", "starcatcher:joel"];
   SUGGEST.fishIds = SUGGEST.fishEntries.slice(6);
+  SUGGEST.constellations = ["cetus", "delphinus", "pisces", "piscis_austrinus", "dorado", "ursa_major", "gemini", "volans", "bootes",
+    "orion", "leo", "perseus", "aquila", "cygnus", "draco", "scorpius", "pegasus", "lyra"].map(function (s) { return MOD + ":" + s; });
   SUGGEST.templates = ["clear", "colorful", "frog", "kimbe", "king", "pearl", "survivor", "valley"].map(function (s) { return MOD + ":" + s + "_smithing_template"; });
   SUGGEST.decorations = ["minecraft:brain_coral", "minecraft:tube_coral_fan", "minecraft:kelp", "minecraft:seagrass", "minecraft:sea_pickle",
     "minecraft:amethyst_cluster", "minecraft:bone_meal"];
@@ -602,6 +654,8 @@
       case "item_modifiers": case "enchantment_modifiers": case "effect_modifiers":
         return { kind: kind, key: "", data: { modifiers: [] } };
       case "treasure": return { kind: kind, key: "", data: { loot_tables: [], stacks: [], blacklist: [] } };
+      case "star": return { kind: kind, key: "", data: { angle: 90, height: 0, size: 1, color: "#FFFFFF", constellation: "", moon_phases: [] } };
+      case "constellation_line": return { kind: kind, data: { from: "", to: "" } };
       case "tackle_skin": return { kind: kind, key: "", data: { skin: TACKLE_SKINS[0] } };
       case "decoration": return { kind: kind, key: "", data: { interaction: INTERACTIONS[0][0], scale: 1, random_scale: 0, offset: [0, 0, 0], random_offset: [0, 0, 0] } };
       case "ground": return { kind: kind, key: "", data: { texture: GROUND_SAME } };
@@ -1607,6 +1661,32 @@
     ]);
   }
 
+  // A "#RRGGBB" string colour, like the star data map uses.
+  function hexColorInput(obj, key) {
+    var input = el("input", { type: "color", value: /^#[0-9a-f]{6}$/i.test(obj[key] || "") ? obj[key] : "#ffffff" });
+    input.addEventListener("input", function () { obj[key] = input.value.toUpperCase(); changed(); });
+    return input;
+  }
+
+  var MOON_PHASES = ["Full moon", "Waning gibbous", "Third quarter", "Waning crescent", "New moon", "Waxing crescent", "First quarter", "Waxing gibbous"];
+  // Checkboxes for the moon phases a star shows on. None ticked shows it every night.
+  function moonPhaseField(d) {
+    if (!Array.isArray(d.moon_phases)) d.moon_phases = [];
+    var boxes = MOON_PHASES.map(function (name, i) {
+      var box = el("input", { type: "checkbox" });
+      box.checked = d.moon_phases.indexOf(i) >= 0;
+      box.addEventListener("change", function () {
+        d.moon_phases = d.moon_phases.filter(function (p) { return p !== i; });
+        if (box.checked) d.moon_phases.push(i);
+        d.moon_phases.sort(function (a, b) { return a - b; });
+        changed();
+      });
+      return el("label", { class: "check" }, [box, el("span", { text: name })]);
+    });
+    return labelled({ label: "Moon phases", tip: true, hint: "The nights the star is in the sky. Leave them all unticked to show it every night.\n\nThe Fish of the Day is only picked from the stars that are out that night." },
+      el("div", { class: "grid" }, boxes), "f-full");
+  }
+
   function mapEntryEditor(e) {
     var d = e.data;
     var out = [keyRow(e)];
@@ -1625,6 +1705,19 @@
         weightedStackListEditor(d, { k: "stacks", label: "Items", addLabel: "Add item" }),
         ingredientListEditor(d, { k: "blacklist", label: "Never give", addLabel: "Add item or tag", tip: true,
           hint: "Items this treasure never gives, whether they come from a loot table, the item list or a modifier. An item id or a #tag." })
+      ]));
+    } else if (e.kind === "star") {
+      out.push(section("main", "Star", [
+        el("p", { class: "section-note", text: "Where the fish's star sits in the night sky. Hold a spyglass at night to see the stars, and look through it at one to see its fish. Only dimensions in the Constellations dimension group have a star sky." }),
+        el("div", { class: "grid" }, [
+          labelled({ label: "Angle", tip: true, hint: "How far around the sky the star is, in degrees. 0 is where the sun is and 180 is where the moon is." }, numberInput(d, "angle", true)),
+          labelled({ label: "Height", tip: true, hint: "How far the star is from the path the sun and moon take, in degrees. -90 is the north horizon and 90 the south horizon." }, numberInput(d, "height", true)),
+          labelled({ label: "Size", tip: true, hint: "How big the star is. 1 is normal size." }, numberInput(d, "size", true)),
+          labelled({ label: "Colour", tip: true, hint: "The star's colour. Most of the mod's stars are white, warm white `#FFF4EA` or blue `#AABFFF`." }, hexColorInput(d, "color")),
+          labelled({ label: "Constellation", tip: true, hint: "The constellation the star belongs to, e.g. `starcatcher:pisces`. Leave it empty for a star on its own.\n\nThe constellation's name comes from the lang key `constellation.<namespace>.<name>`, so a custom one needs a resource pack for its name." },
+            textInput(d, "constellation", { type: "id", suggest: "constellations", placeholder: "starcatcher:pisces" }), "f-pair")
+        ]),
+        moonPhaseField(d)
       ]));
     } else if (e.kind === "tackle_skin") {
       out.push(section("main", "Tackle skin", [el("div", { class: "grid" }, [
@@ -1689,12 +1782,23 @@
     var head = el("div", { class: "file-row" }, [alertSlot("general"), el("code", { class: "full-path", id: "full-path" })]);
     if (e.kind === "dimension") {
       return [head, section("main", "Dimension group", [
-        el("p", { class: "section-note", text: "Puts a dimension into a dimension group. Fish restricted to a group can be caught in every dimension in it." }),
+        el("p", { class: "section-note", text: "Puts a dimension into a dimension group. Fish restricted to a group can be caught in every dimension in it. Putting a dimension in the constellations group gives it the star sky." }),
         el("div", { class: "grid" }, [
           labelled({ label: "Dimension", tip: true, alert: "dimension", hint: "The dimension's id, e.g. `aether:the_aether`." },
             textInput(d, "dimension", { type: "id", suggest: "dimensions", placeholder: "aether:the_aether" })),
           labelled({ label: "Counts as", tip: true, hint: "The dimension group this dimension belongs to. Fish are restricted by dimension group, so they can be caught in any dimension in it.\n\nIf a fish should only be caught in one specific dimension, make a custom dimension group and add only that dimension to it." },
-            selectOrCustom(d, "looks_like", LOOKS_LIKE, { label: "Counts as", customType: "text", customPlaceholder: "aether" }), "f-pair")
+            selectOrCustom(d, "looks_like", DIMENSION_GROUPS, { label: "Counts as", customType: "text", customPlaceholder: "aether" }), "f-pair")
+        ])
+      ])];
+    }
+    if (e.kind === "constellation_line") {
+      return [head, section("main", "Constellation line", [
+        el("p", { class: "section-note", text: "Draws a line in the night sky between two fish stars. Both fish need a star, and the line gets brighter once both of them are caught." }),
+        el("div", { class: "grid" }, [
+          labelled({ label: "From", tip: true, alert: "from", hint: "The fish entry at one end of the line, e.g. `starcatcher:aurora`." },
+            textInput(d, "from", { type: "id", suggest: "fishIds", placeholder: "starcatcher:aurora" })),
+          labelled({ label: "To", tip: true, alert: "to", hint: "The fish entry at the other end of the line." },
+            textInput(d, "to", { type: "id", suggest: "fishIds", placeholder: "starcatcher:joel" }))
         ])
       ])];
     }
@@ -1723,6 +1827,15 @@
         (t.stacks || []).forEach(function (s) { if (s.stack && s.stack.count === 1) delete s.stack.count; });
         return t;
       }
+      case "star": {
+        var st = { angle: d.angle, height: d.height };
+        if (typeof d.size === "number" && d.size !== 1) st.size = d.size;
+        if (d.color && d.color.toUpperCase() !== "#FFFFFF") st.color = d.color.toUpperCase();
+        if (d.constellation) st.constellation = d.constellation;
+        if ((d.moon_phases || []).length) st.moon_phases = clone(d.moon_phases);
+        return st;
+      }
+      case "constellation_line": return { from: d.from, to: d.to };
       case "tackle_skin": return d.skin;
       case "decoration": {
         var o = { interaction: d.interaction, scale: d.scale };
@@ -1830,6 +1943,7 @@
     if (KINDS[e.kind].file) return e.key || "(no id yet)";
     if (e.kind === "catch_default" || e.kind === "minigame_default") return modifierLabel(d);
     if (e.kind === "dimension") return d.dimension || "(no dimension yet)";
+    if (e.kind === "constellation_line") return (d.from || "?") + " to " + (d.to || "?");
     if (KINDS[e.kind].tagDir) return e.key ? "#" + e.key : "(no tag yet)";
     if (e.kind === "bonemeal") return (d.item && d.item.identifier) || "(no item yet)";
     return KINDS[e.kind].label;
@@ -2014,6 +2128,16 @@
         if ((d.stacks || []).some(function (s) { return s.stack && badRaw.has(s.stack); })) add("general", "An item's components are not valid JSON.");
         if ((d.blacklist || []).some(function (b) { return b.tag !== undefined ? !ID_RE.test(b.tag) : !ID_RE.test(b.item || ""); }))
           add("general", "A never give item is empty or not a valid id or #tag.");
+        break;
+      case "star":
+        if (typeof d.height === "number" && (d.height < -90 || d.height > 90)) add("general", "Height should be between -90 and 90.", true);
+        if (d.constellation && !ID_RE.test(d.constellation)) add("general", "The constellation id is not valid.");
+        if (typeof d.size === "number" && d.size <= 0) add("general", "A size of 0 or less makes the star invisible.", true);
+        break;
+      case "constellation_line":
+        if (!ID_RE.test(d.from || "")) add("from", "The first fish entry is missing or not valid.");
+        if (!ID_RE.test(d.to || "")) add("to", "The second fish entry is missing or not valid.");
+        if (d.from && d.from === d.to) add("to", "A line from a star to itself isn't drawn.", true);
         break;
       case "tackle_skin":
         if (!ID_RE.test(d.skin || "")) add("general", "The skin id is not valid.");
@@ -2223,6 +2347,12 @@
         case "item_modifiers": case "enchantment_modifiers": case "effect_modifiers": data = { modifiers: Array.isArray(v) ? clone(v) : [] }; break;
         case "treasure": v = v || {}; data = { loot_tables: clone(v.loot_tables || []), stacks: clone(v.stacks || []), blacklist: clone(v.blacklist || []) }; break;
         case "tackle_skin": data = { skin: typeof v === "string" ? v : "" }; break;
+        case "star": v = v || {};
+          data = { angle: typeof v.angle === "number" ? v.angle : 0, height: typeof v.height === "number" ? v.height : 0,
+            size: typeof v.size === "number" ? v.size : 1, color: typeof v.color === "string" ? v.color.toUpperCase() : "#FFFFFF",
+            constellation: typeof v.constellation === "string" ? v.constellation : "",
+            moon_phases: Array.isArray(v.moon_phases) ? v.moon_phases.filter(function (p) { return typeof p === "number"; }) : [] };
+          break;
         case "decoration": v = v || {};
           data = { interaction: v.interaction || "", scale: typeof v.scale === "number" ? v.scale : 0, random_scale: v.random_scale || 0,
             offset: Array.isArray(v.offset) ? v.offset : [0, 0, 0], random_offset: Array.isArray(v.random_offset) ? v.random_offset : [0, 0, 0] };
