@@ -9,6 +9,8 @@
   <url><loc>https://cloudywd.dev/mods/fancy-tab-sections/wiki/</loc><priority>0.8</priority></url>
   <url><loc>https://cloudywd.dev/mods/laicaps/</loc><priority>0.8</priority></url>
   <url><loc>https://cloudywd.dev/mods/libtooltips/</loc><priority>0.8</priority></url>
+  <url><loc>https://cloudywd.dev/mods/libtooltips/tooltip-editor</loc><priority>0.8</priority></url>
+  <url><loc>https://cloudywd.dev/mods/libtooltips/wiki/</loc><priority>0.8</priority></url>
   <url><loc>https://cloudywd.dev/mods/starcatcher-lite/</loc><priority>0.8</priority></url>
   <url><loc>https://cloudywd.dev/mods/starcatcher/</loc><priority>0.8</priority></url>
   <url><loc>https://cloudywd.dev/mods/starcatchers-delight/</loc><priority>0.8</priority></url>
@@ -29,6 +31,11 @@
   <url><loc>https://cloudywd.dev/mods/artisan-machines/wiki/upgrades</loc><priority>0.7</priority></url>
   <url><loc>https://cloudywd.dev/mods/fancy-tab-sections/wiki/custom-sections</loc><priority>0.7</priority></url>
   <url><loc>https://cloudywd.dev/mods/fancy-tab-sections/wiki/registering-sections</loc><priority>0.7</priority></url>
+  <url><loc>https://cloudywd.dev/mods/libtooltips/wiki/adding-tooltips</loc><priority>0.7</priority></url>
+  <url><loc>https://cloudywd.dev/mods/libtooltips/wiki/config</loc><priority>0.7</priority></url>
+  <url><loc>https://cloudywd.dev/mods/libtooltips/wiki/custom-effects</loc><priority>0.7</priority></url>
+  <url><loc>https://cloudywd.dev/mods/libtooltips/wiki/in-code</loc><priority>0.7</priority></url>
+  <url><loc>https://cloudywd.dev/mods/libtooltips/wiki/text-effects</loc><priority>0.7</priority></url>
   <url><loc>https://cloudywd.dev/mods/starcatcher/wiki/advancements</loc><priority>0.7</priority></url>
   <url><loc>https://cloudywd.dev/mods/starcatcher/wiki/aquariums</loc><priority>0.7</priority></url>
   <url><loc>https://cloudywd.dev/mods/starcatcher/wiki/baits</loc><priority>0.7</priority></url>

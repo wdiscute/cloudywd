@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="/cloud.ico">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LibTooltips Wiki</title>
+<link rel="canonical" href="https://cloudywd.dev/mods/libtooltips/wiki/">
+<meta name="description" content="Official wiki for LibTooltips, the Minecraft library. Learn how to set it up with Gradle, add Shift tooltips to your items through translation keys, and animate them with rainbow, bobbing and glitching text.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="cloudywd">
+<meta property="og:title" content="LibTooltips Wiki">
+<meta property="og:description" content="Official wiki for LibTooltips, the Minecraft library. Learn how to set it up with Gradle, add Shift tooltips to your items through translation keys, and animate them with rainbow, bobbing and glitching text.">
+<meta property="og:url" content="https://cloudywd.dev/mods/libtooltips/wiki/">
+<meta property="og:image" content="https://cloudywd.dev/mods/libtooltips/icon.png">
+<meta name="twitter:card" content="summary">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebSite",
+  "name": "LibTooltips Wiki (Official)",
+  "alternateName": [
+    "Official LibTooltips Wiki",
+    "LibTooltips Wiki",
+    "wd's Tooltips Library Wiki"
+  ],
+  "url": "https://cloudywd.dev/mods/libtooltips/wiki/",
+  "description": "Official wiki for LibTooltips, the Minecraft library. Learn how to set it up with Gradle, add Shift tooltips to your items through translation keys, and animate them with rainbow, bobbing and glitching text.",
+  "inLanguage": "en",
+  "author": {
+    "@type": "Person",
+    "name": "wdiscute",
+    "url": "https://github.com/wdiscute"
+  },
+  "publisher": {
+    "@type": "Person",
+    "name": "wdiscute",
+    "url": "https://github.com/wdiscute"
+  },
+  "about": {
+    "@type": "SoftwareApplication",
+    "name": "LibTooltips",
+    "alternateName": "wd's Tooltips Library",
+    "applicationCategory": "GameApplication",
+    "operatingSystem": "Minecraft",
+    "url": "https://cloudywd.dev/mods/libtooltips/",
+    "author": {
+      "@type": "Person",
+      "name": "wdiscute"
+    },
+    "sameAs": [
+      "https://github.com/wdiscute/tooltips",
+      "https://modrinth.com/mod/libtooltips",
+      "https://www.curseforge.com/minecraft/mc-mods/libtooltips"
+    ]
+  },
+  "image": "https://cloudywd.dev/mods/libtooltips/icon.png"
+}
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/mods/landing.css">
+<link rel="stylesheet" href="/mods/wiki/wiki.css">
+<style>
+/* LibTooltips (sky blue) theme, matching its colour in the header. See /mods/wiki/wiki.css for what each colour is. */
+:root{
+  --accent:#eaf6ff;--focus:#7cc4ff;
+  --wk-tint:170,215,255;
+  --wk-text:#d3e8fa;--wk-text-hi:#e8f4ff;--wk-soft:#c0dcf3;--wk-dim:#9cc3e2;--wk-muted:#7fa9cc;
+  --wk-on-accent:#0a2238;--wk-panel:rgba(6,18,32,.4);--wk-popup:#173a5a;
+}
+body{
+  background:
+    radial-gradient(60% 40% at 25% 0%,rgba(124,196,255,.22),transparent 70%),
+    radial-gradient(45% 35% at 80% 5%,rgba(124,196,255,.12),transparent 70%),
+    linear-gradient(180deg,#22507a 0,#183b5c 35%,#10283f 70%,#06121e 100%);
+}
+</style>
+</head>
+<body>
+<script src="/mods/header.js" data-current="/mods/libtooltips/"></script>
+<div class="content">
+<div class="wiki">
+  <!-- Sidebar: filled in by wiki.js from "pages" in config.js -->
+  <nav class="wiki-nav" aria-label="Wiki pages">
+    <a class="wiki-title" href="/mods/libtooltips/wiki/">LibTooltips Wiki</a>
+    <button class="wiki-toggle" type="button" aria-expanded="false">Pages</button>
+    <div class="wiki-search">
+      <input type="search" placeholder="Search pages…" aria-label="Search the wiki" autocomplete="off">
+      <div class="wiki-results" hidden></div>
+    </div>
+    <div class="wiki-links"></div>
+  </nav>
+  <!-- Article: the current markdown page is rendered here -->
+  <article class="wiki-page"></article>
+</div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/marked@12.0.2/marked.min.js"></script>
+<script src="/mods/libtooltips/wiki/config.js"></script>
+<script src="/mods/wiki/models.js"></script>
+<script src="/mods/wiki/wiki.js"></script>
+</body>
+</html>

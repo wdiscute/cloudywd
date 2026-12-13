@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="/cloud.ico">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LibTooltips Tooltip Editor | cloudywd</title>
+<link rel="canonical" href="https://cloudywd.dev/mods/libtooltips/tooltip-editor">
+<meta name="description" content="Write LibTooltips item tooltips in your browser with a live preview of how they look in game. Add rainbow, fading, bobbing, swinging and glitching text with a few clicks, then copy the lang file, a give command or Java code.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="cloudywd">
+<meta property="og:title" content="LibTooltips Tooltip Editor | cloudywd">
+<meta property="og:description" content="Write LibTooltips item tooltips in your browser with a live preview of how they look in game. Add rainbow, fading, bobbing, swinging and glitching text with a few clicks, then copy the lang file, a give command or Java code.">
+<meta property="og:url" content="https://cloudywd.dev/mods/libtooltips/tooltip-editor">
+<meta property="og:image" content="https://cloudywd.dev/mods/libtooltips/icon.png">
+<meta name="twitter:card" content="summary">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "LibTooltips Tooltip Editor",
+  "url": "https://cloudywd.dev/mods/libtooltips/tooltip-editor",
+  "description": "Write LibTooltips item tooltips in your browser with a live preview of how they look in game. Add rainbow, fading, bobbing, swinging and glitching text with a few clicks, then copy the lang file, a give command or Java code.",
+  "applicationCategory": "DeveloperApplication",
+  "operatingSystem": "Any",
+  "browserRequirements": "Requires JavaScript",
+  "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "USD"
+  },
+  "author": {
+    "@type": "Person",
+    "name": "wdiscute",
+    "url": "https://github.com/wdiscute"
+  },
+  "about": {
+    "@type": "SoftwareApplication",
+    "name": "LibTooltips",
+    "url": "https://cloudywd.dev/mods/libtooltips/"
+  }
+}
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/mods/generator.css">
+<style>
+  :root {
+    --bg-top: #183b5c;
+    --bg-bottom: #06121e;
+    --text: #eaf6ff;
+    --muted: #a9cdea;
+    --focus: #7cc4ff;
+    --panel: rgba(6, 18, 32, .55);
+    --panel-2: rgba(170, 215, 255, .05);
+    --border: rgba(170, 215, 255, .22);
+    --border-soft: rgba(170, 215, 255, .12);
+    --error: #ff5c7a;
+    --warn: #ffd58a;
+    /* colours used by the shared rules in /mods/generator.css */
+    --tint: 170, 215, 255;
+    --field: 4, 14, 26;
+    --current: 124, 196, 255;
+    --on-accent: #06121e;
+    --accent-hover: #a8d8ff;
+    --json-text: #dcecfa;
+    --popup-bg: #173a5a;
+    --menu-bg: #173a5a;
+    --invalid-bg: rgba(90, 0, 30, .45);
+    --select-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%23a9cdea' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+    --page-bg: radial-gradient(60% 40% at 25% 0%, rgba(124, 196, 255, .22), transparent 70%),
+      radial-gradient(45% 35% at 80% 5%, rgba(124, 196, 255, .12), transparent 70%),
+      linear-gradient(180deg, #22507a 0, #183b5c 35%, #10283f 70%, #06121e 100%) fixed;
+  }
+
+  /* ---------- in-game preview ---------- */
+  .preview {
+    position: sticky; top: 0; z-index: 3;
+    margin: -20px -20px 16px; padding: 16px 20px;
+    background: rgba(6, 18, 32, .92);
+    border-bottom: 1px solid var(--border);
+    border-radius: 14px 14px 0 0;
+    backdrop-filter: blur(8px);
+  }
+  .preview-head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: 0 0 10px; }
+  .preview-head h2 { margin: 0 auto 0 0; }
+  .preview-head .check { margin: 0; }
+  .preview-head select { width: auto; padding-top: 5px; padding-bottom: 5px; font-size: .85rem; }
+  /* Dark stone-ish backdrop, like an inventory behind the tooltip. */
+  .stage {
+    display: flex; align-items: flex-start; min-height: 60px; max-height: 38vh; padding: 6px; overflow: auto;
+    background: #1d1d22 repeating-conic-gradient(#232329 0 25%, #1d1d22 0 50%) 0 0 / 24px 24px;
+    border: 1px solid var(--border-soft); border-radius: 10px; cursor: pointer;
+  }
+  .stage canvas { display: block; flex: none; image-rendering: pixelated; }
+
+  /* ---------- toolbar (pinned under the preview) ---------- */
+  .tools { display: flex; flex-direction: column; gap: 8px; margin: 12px 0 0; }
+  .toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; }
+  .toolbar .label { flex: none; width: 92px; font-size: .8rem; color: var(--muted); }
+  .toolbar button { padding: 5px 10px; font-size: .82rem; }
+  .swatch {
+    width: 22px; height: 22px; padding: 0; border-radius: 5px;
+    border: 1px solid rgba(255, 255, 255, .25);
+  }
+  .swatch:hover { outline: 2px solid #fff; outline-offset: 1px; }
+  .fmt { min-width: 34px; font-family: ui-monospace, Consolas, monospace; }
+  .fmt.b { font-weight: 800; } .fmt.i { font-style: italic; } .fmt.u { text-decoration: underline; } .fmt.s { text-decoration: line-through; }
+  .fx-rgb { background: linear-gradient(90deg, #ff6b6b, #ffd36b, #6bff8f, #6bd4ff, #b06bff); color: #111; }
+  .fx-rgb:hover { filter: brightness(1.15); background: linear-gradient(90deg, #ff6b6b, #ffd36b, #6bff8f, #6bd4ff, #b06bff); }
+
+  /* ---------- line lists ---------- */
+  .line-row { display: flex; gap: 6px; align-items: center; margin: 0 0 6px; }
+  .line-row .num { flex: none; width: 22px; text-align: right; font-size: .78rem; color: var(--muted); }
+  .line-row input { flex: 1 1 auto; min-width: 0; font-family: ui-monospace, Consolas, monospace; font-size: .86rem; }
+  .line-row input.active, .name-row input.active { border-color: var(--focus); }
+  .line-row .icon-btn { width: 30px; height: 30px; }
+  .line-row .grip { flex: none; display: flex; padding: 4px 2px; color: var(--muted); cursor: grab; opacity: .7; }
+  .line-row .grip:hover { opacity: 1; }
+  .line-row.dragging { opacity: .4; }
+  .line-row.drop-before { box-shadow: 0 -2px 0 var(--focus); }
+  .line-row.drop-after { box-shadow: 0 2px 0 var(--focus); }
+  .line-row .icon-btn svg { width: 15px; height: 15px; }
+  .subsection { margin: 4px 0 0; padding: 12px 0 0; border-top: 1px solid var(--border-soft); }
+  .sub-head { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin: 0 0 10px; }
+  .sub-head h3 { margin: 0 6px 0 0; font-size: .95rem; font-weight: 600; }
+  .lines { margin: 4px 0 12px; }
+  .lines[hidden] { display: none; }
+  /* marks the text an effect card edits, laid over the box */
+  .hl { position: relative; display: block; flex: 1 1 auto; min-width: 0; }
+  .hl > input { width: 100%; }
+  .hl-mirror {
+    position: absolute; inset: 0; overflow: hidden; white-space: pre;
+    color: transparent; pointer-events: none; border-style: solid; border-color: transparent;
+  }
+  .hl-mirror[hidden] { display: none; }
+  .hl-mirror mark { color: transparent; background: rgba(124, 196, 255, .35); border-radius: 3px; }
+  .name-row input { font-family: ui-monospace, Consolas, monospace; font-size: .86rem; }
+
+  /* ---------- effect cards ---------- */
+  .fx-list { display: flex; flex-direction: column; gap: 8px; margin: 2px 0 12px; }
+  .line-row + .fx-list { margin-left: 52px; }
+  .fx-list[hidden] { display: none; }
+  .fx-card { margin-left: calc(var(--depth, 0) * 18px); }
+  .fx-card.current { border-color: var(--focus); }
+  .fx-card .card-head:last-child { margin-bottom: 8px; }
+  .fx-card .sample { font-family: ui-monospace, Consolas, monospace; font-size: .8rem; color: var(--muted); font-weight: 400; }
+  .fx-card .grid { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); }
+  .fx-card .grid > .check { align-self: end; height: 38px; margin: 0 0 12px; }
+  .colors { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 0 0 12px; }
+  .colors .chip { display: inline-flex; align-items: center; gap: 2px; }
+  .colors .chip button { padding: 2px 6px; font-size: .8rem; }
+  .range-row { display: flex; align-items: center; gap: 8px; height: 38px; min-width: 0; }
+  .range-row input[type="range"] { flex: 1 1 auto; width: auto; min-width: 0; margin: 0; accent-color: var(--focus); }
+  .range-row output { flex: none; min-width: 3em; text-align: right; font-size: .85rem; color: var(--muted); }
+
+  /* ---------- output ---------- */
+  .tabs { display: flex; gap: 6px; flex-wrap: wrap; margin: 0 0 10px; }
+  .tabs button.on { background: var(--focus); color: var(--on-accent); border-color: var(--focus); }
+  .out-actions { display: flex; gap: 8px; flex-wrap: wrap; margin: 10px 0 0; }
+  pre.json { white-space: pre-wrap; overflow-wrap: anywhere; }
+  .extra-row { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr) auto; gap: 6px; margin: 0 0 6px; }
+  .extra-row input { font-family: ui-monospace, Consolas, monospace; font-size: .86rem; }
+  .color-reset { display: flex; align-items: center; gap: 8px; }
+  .color-reset button.icon { height: 38px; }
+  .color-reset .lang-text { flex: 1 1 auto; min-width: 0; font-family: ui-monospace, Consolas, monospace; font-size: .8rem; }
+</style>
+</head>
+<body>
+<script src="/mods/header.js" data-current="/mods/libtooltips/"></script>
+<div class="content">
+
+<main>
+  <h1>LibTooltips Tooltip Editor</h1>
+
+  <div class="layout">
+    <aside class="sidebar">
+      <section class="panel" aria-labelledby="items-heading">
+        <div class="list-head">
+          <h2 id="items-heading">Items</h2>
+          <button type="button" class="icon-btn upload" id="import-btn" aria-label="Import a lang file" title="Import a lang file">
+            <svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V4M7 9l5-5 5 5M5 15v3a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-3"/></svg>
+          </button>
+          <input type="file" id="import-file" accept=".json,application/json" class="visually-hidden" tabindex="-1">
+          <button type="button" class="icon-btn add" id="add-item" aria-label="Add item" title="Add item">
+            <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>
+          </button>
+        </div>
+        <ul class="fish-list" id="item-list"></ul>
+        <p class="empty" id="item-empty">No items yet.</p>
+      </section>
+
+      <section class="panel" aria-labelledby="config-heading">
+        <h2 id="config-heading">Preview Settings<span class="tip" tabindex="0" aria-label="Help">?<span class="tip-text" role="tooltip">These match the LibTooltips client config, so you can see how your tooltips look with each player's settings.
+
+They only change the preview, not what you export.</span></span></h2>
+        <label class="check"><input type="checkbox" id="cfg-hint"><span>Show [Shift] hint</span></label>
+        <label class="check"><input type="checkbox" id="cfg-before"><span>Empty line before</span></label>
+        <label class="check"><input type="checkbox" id="cfg-after"><span>Empty line after</span></label>
+        <div class="grid">
+          <div class="field"><span>Description colour</span><div class="color-reset"><input type="color" id="cfg-color" aria-label="Description colour"><button type="button" class="ghost icon" id="cfg-color-reset" aria-label="Reset description colour" title="Reset"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg></button></div></div>
+          <div class="field"><span>Spaces before</span><input type="number" id="cfg-spaces" min="0" max="10" step="1" aria-label="Spaces before tooltip"></div>
+        </div>
+        <div class="field"><span>Shift hint<span class="tip" tabindex="0" aria-label="Help">?<span class="tip-text" role="tooltip">The text of <code>tooltip.libtooltips.generic.shift_up</code>, shown while Shift isn't held. Change it to see how the hint looks when a resource pack replaces it.</span></span></span><div class="color-reset"><input type="text" class="lang-text" id="cfg-shift-up" spellcheck="false" autocomplete="off" aria-label="Shift hint"><button type="button" class="ghost icon" id="cfg-shift-up-reset" aria-label="Reset shift hint" title="Reset"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg></button></div></div>
+        <div class="field"><span>Shift hint while held<span class="tip" tabindex="0" aria-label="Help">?<span class="tip-text" role="tooltip">The text of <code>tooltip.libtooltips.generic.shift_down</code>, shown while Shift is held. Change it to see how the hint looks when a resource pack replaces it.</span></span></span><div class="color-reset"><input type="text" class="lang-text" id="cfg-shift-down" spellcheck="false" autocomplete="off" aria-label="Shift hint while held"><button type="button" class="ghost icon" id="cfg-shift-down-reset" aria-label="Reset shift hint while held" title="Reset"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg></button></div></div>
+      </section>
+
+      <section class="panel" aria-labelledby="download-heading">
+        <h2 id="download-heading">Download</h2>
+        <div class="field"><span>Minecraft version</span>
+          <select id="version" aria-label="Minecraft version">
+            <option value="1.20.1">1.20.1</option>
+            <option value="1.21.1">1.21.1</option>
+            <option value="26.1.2">26.1.2</option>
+            <option value="26.2">26.2</option>
+            <option value="26.3">26.3</option>
+            <option value="26.4">26.4</option>
+          </select>
+        </div>
+        <div class="row">
+          <button type="button" class="ghost danger" id="clear-all">Start over</button>
+          <button type="button" id="download">Download</button>
+        </div>
+        <div class="status" id="status" role="status" aria-live="polite"></div>
+      </section>
+    </aside>
+
+    <section class="panel" id="editor" aria-label="Tooltip editor"></section>
+  </div>
+</main>
+
+<script src="/mods/generator-common.js"></script>
+<script src="/mods/libtooltips/tooltip-editor.js"></script>
+<script src="/mods/generator-tips.js"></script>
+</div>
+</body>
+</html>
