@@ -12,6 +12,8 @@
  *   enchantment_modifiers  data/starcatcher/data_maps/enchantment/modifiers.json
  *   effect_modifiers    data/starcatcher/data_maps/mob_effect/modifiers.json
  *   treasure            data/starcatcher/data_maps/starcatcher/fish/treasures.json
+ *   global_treasure     data/<namespace>/loot_table/starcatcher_global_treasure/<name>.json  (one each, plus a
+ *                       loot modifier in loot_modifiers/ that adds it to minecraft:gameplay/fishing/treasure)
  *   star                data/starcatcher/data_maps/starcatcher/fish/star.json
  *   tackle_skin         data/starcatcher/data_maps/item/tackle_skin.json
  *   decoration          data/starcatcher/data_maps/item/aquarium_decoration.json
@@ -43,13 +45,18 @@
   // Data pack format for each supported Minecraft version (minecraft.wiki "Pack format").
   // The fish JSON is the same on all of them; only pack.mcmeta changes. From 1.21.9 on,
   // formats have a minor part and pack.mcmeta uses min_format / max_format.
+  // glm = how global treasures (NeoForge's neoforge:add_table loot modifier) are written:
+  //   (none)      1.20.1 runs on Forge, which has no add_table modifier
+  //   "listed"    1.21.1, loot modifiers only load when listed in data/neoforge/loot_modifiers/global_loot_modifiers.json
+  //   "list"      26.1.2 and 26.2, every loot_modifiers file loads; conditions are a list ("conditions": [{"condition": ...}])
+  //   "single"    26.3 on, one condition object ("condition": {"type": ...}) and loot functions are "modifier": [{"type": ...}]
   var VERSIONS = [
     { id: "1.20.1", format: 15 },
-    { id: "1.21.1", format: 48 },
-    { id: "26.1.2", format: [101, 1] },
-    { id: "26.2", format: [107, 1] },
-    { id: "26.3", format: [121, 0] },
-    { id: "26.4", format: [129, 0] }
+    { id: "1.21.1", format: 48, glm: "listed" },
+    { id: "26.1.2", format: [101, 1], glm: "list" },
+    { id: "26.2", format: [107, 1], glm: "list" },
+    { id: "26.3", format: [121, 0], glm: "single" },
+    { id: "26.4", format: [129, 0], glm: "single" }
   ];
   var DEFAULT_VERSION = "1.21.1";
 
@@ -397,6 +404,8 @@
       keyHint: "The potion effect that gives these modifiers while the player has it, e.g. `minecraft:luck`." + KEY_TAG_HINT },
     treasure: { label: "Treasure", cls: "k-treasure", file: "starcatcher/fish/treasures", keyLabel: "Fish entry", suggest: "fishEntries",
       keyHint: "The fish entry this treasure is for, e.g. `starcatcher:aurora`, or a tag like `#starcatcher:rare_entries`.\n\nThis is the reward the player gets when they catch treasure while fishing for that fish." },
+    // Not in KIND_ORDER: picked from the treasure choice that "+ Treasure" shows.
+    global_treasure: { label: "Global treasure", cls: "k-treasure" },
     star: { label: "Star", cls: "k-star", file: "starcatcher/fish/star", keyLabel: "Fish entry", suggest: "fishIds",
       keyHint: "The fish entry this star belongs to, e.g. `starcatcher:aurora`.\n\nThe star shows in the night sky while holding a spyglass, and its fish can be picked as the Fish of the Day on nights the star is out." + KEY_TAG_HINT },
     tackle_skin: { label: "Tackle skin", cls: "k-skin", file: "item/tackle_skin", keyLabel: "Template item", suggest: "templates",
@@ -431,6 +440,49 @@
   }
   function mapPath(kind) { return "data/" + MOD + "/data_maps/" + KINDS[kind].file + ".json"; }
   function listPath(kind) { return "data/" + state.pack.namespace + "/starcatcher/" + KINDS[kind].list + ".json"; }
+
+  // Global treasures. Most fish's treasure is Minecraft's fishing treasure loot table, so each
+  // global treasure is a loot table of its own plus a neoforge:add_table loot modifier that
+  // adds it to that one table only (the neoforge:loot_table_id condition), and nothing else.
+  var GLOBAL_TREASURE_DIR = "starcatcher_global_treasure";
+  var VANILLA_TREASURE = "minecraft:gameplay/fishing/treasure";
+  function globalTreasureId(e) { return fishNs(e) + ":" + GLOBAL_TREASURE_DIR + "/" + e.path; }
+  function globalModifierPath(e) { return "data/" + fishNs(e) + "/loot_modifiers/" + GLOBAL_TREASURE_DIR + "/" + e.path + ".json"; }
+  var GLM_LIST_PATH = "data/neoforge/loot_modifiers/global_loot_modifiers.json";
+  function glmStyle() { return versionById(state.pack.version).glm; }
+
+  // A loot condition or function, in the old ("condition"/"function" key) or 26.3+ ("type" key) style.
+  function lootPart(key, type, props) {
+    var o = {};
+    o[glmStyle() === "single" ? "type" : key] = type;
+    return Object.assign(o, props);
+  }
+  function globalLootTable(e) {
+    var d = e.data, single = glmStyle() === "single";
+    var entries = (d.stacks || []).map(function (s) {
+      var stack = s.stack || {};
+      var x = { type: "minecraft:item", name: stack.identifier || "" };
+      if (typeof s.weight === "number" && s.weight !== 1) x.weight = s.weight;
+      var fns = [];
+      if (typeof stack.count === "number" && stack.count !== 1) fns.push(lootPart("function", "minecraft:set_count", { count: stack.count }));
+      if (stack.data_components_patch) fns.push(lootPart("function", "minecraft:set_components", { components: clone(stack.data_components_patch) }));
+      if (fns.length) x[single ? "modifier" : "functions"] = fns;
+      return x;
+    });
+    var pool = { rolls: 1, entries: entries };
+    if (typeof d.chance === "number" && d.chance < 1) {
+      var chance = lootPart("condition", "minecraft:random_chance", { chance: d.chance });
+      if (single) pool.condition = chance; else pool.conditions = [chance];
+    }
+    return { type: "minecraft:fishing", pools: [pool] };
+  }
+  function globalModifier(e) {
+    var cond = lootPart("condition", "neoforge:loot_table_id", { loot_table_id: VANILLA_TREASURE });
+    var m = { type: "neoforge:add_table" };
+    if (glmStyle() === "single") m.condition = cond; else m.conditions = [cond];
+    m.table = globalTreasureId(e);
+    return m;
+  }
 
   // The mod's own "add" lists (src/generated/resources/data/starcatcher/starcatcher/). "Replace the
   // mod's data" removes these, which only works when the removed item matches exactly.
@@ -629,7 +681,7 @@
   }
 
   // Kinds saved as files of their own (with a file name) rather than inside a shared file.
-  function hasPath(kind) { return kind === "fish" || kind === "tag"; }
+  function hasPath(kind) { return kind === "fish" || kind === "tag" || kind === "global_treasure"; }
 
   // A file name no other entry of that kind in the same namespace uses (`except` = the entry being renamed).
   function uniquePath(kind, base, except) {
@@ -641,8 +693,9 @@
     return p;
   }
 
-  // Where a fish or tag file goes in the zip.
+  // Where a fish or tag file goes in the zip (for a global treasure, its loot table).
   function filePath(e) {
+    if (e.kind === "global_treasure") return "data/" + fishNs(e) + "/loot_table/" + GLOBAL_TREASURE_DIR + "/" + e.path + ".json";
     return "data/" + fishNs(e) + (e.kind === "tag" ? "/tags/starcatcher/fish/" : "/starcatcher/fish/") + e.path + ".json";
   }
 
@@ -655,6 +708,7 @@
       case "item_modifiers": case "enchantment_modifiers": case "effect_modifiers":
         return { kind: kind, key: "", data: { modifiers: [] } };
       case "treasure": return { kind: kind, key: "", data: { loot_tables: [], stacks: [], blacklist: [] } };
+      case "global_treasure": return { kind: kind, path: uniquePath(kind, "my_treasure"), data: { chance: 1, stacks: [] } };
       case "star": return { kind: kind, key: "", data: { angle: 90, height: 0, size: 1, color: "#FFFFFF", constellation: "", moon_phases: [] } };
       case "constellation_line": return { kind: kind, data: { from: "", to: "" } };
       case "tackle_skin": return { kind: kind, key: "", data: { skin: TACKLE_SKINS[0] } };
@@ -1250,9 +1304,10 @@
 
   var editorEl = document.getElementById("editor");
   var previewEl = null;
+  var modifierPreviewEl = null, modifierPathEl = null; // global treasures also show their loot modifier
   // Which editor sections are open; remembered across reloads in this browser.
   var SECTIONS_KEY = "starcatcher-datapack-generator-sections";
-  var openSections = { info: true, size: true, restrictions: true, difficulty: true, textures: false, main: true, json: true };
+  var openSections = { info: true, size: true, restrictions: true, difficulty: true, textures: false, main: true, json: true, modifier: true };
   try { Object.assign(openSections, JSON.parse(localStorage.getItem(SECTIONS_KEY)) || {}); } catch (e) { /* storage unavailable */ }
 
   function section(id, title, children, tip) {
@@ -1435,6 +1490,7 @@
   function renderEditor() {
     editorEl.textContent = "";
     previewEl = null;
+    modifierPreviewEl = null;
     var e = state.entries[state.selected];
     if (!e) {
       editorEl.appendChild(el("div", { class: "editor-empty" }, [
@@ -1443,7 +1499,8 @@
       ]));
       return;
     }
-    var parts = e.kind === "fish" ? fishEditor(e) : e.kind === "tag" ? tagEditor(e) : KINDS[e.kind].tagDir ? plainTagEditor(e) : KINDS[e.kind].file ? mapEntryEditor(e) : listEntryEditor(e);
+    var parts = e.kind === "fish" ? fishEditor(e) : e.kind === "tag" ? tagEditor(e) : e.kind === "global_treasure" ? globalTreasureEditor(e)
+      : KINDS[e.kind].tagDir ? plainTagEditor(e) : KINDS[e.kind].file ? mapEntryEditor(e) : listEntryEditor(e);
     parts.forEach(function (p) { editorEl.appendChild(p); });
 
     previewEl = el("pre", { class: "json" });
@@ -1454,8 +1511,40 @@
     var note = hasPath(e.kind) ? null : el("p", { class: "section-note",
       text: "Shown on its own. Every " + KINDS[e.kind].label.toLowerCase() + " entry in the pack goes into this one file." });
     editorEl.appendChild(section("json", "JSON preview", [note, el("div", { class: "row", style: "margin-bottom:8px" }, [copyBtn]), previewEl]));
+    if (e.kind === "global_treasure") {
+      modifierPreviewEl = el("pre", { class: "json" });
+      modifierPathEl = el("code", { class: "full-path" });
+      editorEl.appendChild(section("modifier", "Loot modifier preview", [
+        el("p", { class: "section-note", text: "The pack also gets this loot modifier, which adds the loot table above to Minecraft's fishing treasure loot table and to no other loot table." }),
+        modifierPathEl, modifierPreviewEl]));
+    }
     updateFullPath();
     renderPreview();
+  }
+
+  // "+ Treasure" asks here whether the treasure is for some fish (a treasures data map entry)
+  // or for every fish that uses Minecraft's fishing treasure loot table (a global treasure).
+  function chooseTreasureScope() {
+    var before = state.selected;
+    state.selected = -1;
+    renderList();
+    editorEl.textContent = "";
+    previewEl = null;
+    modifierPreviewEl = null;
+    function option(title, text, kind) {
+      return el("button", { type: "button", class: "card scope-option", onclick: function () { addEntry(kind); } }, [
+        el("span", { class: "title", text: title }), el("span", { class: "section-note", text: text })]);
+    }
+    var cancel = el("button", { type: "button", class: "ghost small", text: "Cancel", onclick: function () { state.selected = before; rerender(); } });
+    editorEl.appendChild(el("div", { class: "scope-choice" }, [
+      el("h2", { text: "Which fish is this treasure for?" }),
+      el("div", { class: "scope-options" }, [
+        option("Per fish", "Treasure for one fish entry or a fish tag. It sets the whole treasure pool of those fish, with loot tables, items and items to never give.", "treasure"),
+        option("Every fish", "Items added to Minecraft's fishing treasure loot table, which most fish use for their treasure. Fish with their own treasure pool are left alone.", "global_treasure")
+      ]),
+      cancel
+    ]));
+    editorEl.querySelector(".scope-option").focus();
   }
 
   // File name box for fish and tags, with the full path under it. Its label also carries
@@ -1626,6 +1715,23 @@
     return [path.row, section("main", "Fish tag", [idListEditor(e.data, { k: "values", label: "Fish entries", tags: true, suggest: "fishIds",
       addLabel: "Add fish entry", alert: "values", tip: true,
       hint: "Fish entry ids, e.g. `starcatcher:aurora`. The id is the namespace and file name of the fish's JSON.\n\nA #tag adds every entry of that tag." })])];
+  }
+
+  function globalTreasureEditor(e) {
+    var d = e.data;
+    if (typeof d.chance !== "number") d.chance = 1;
+    var path = pathRow(e, "The name of this global treasure's loot table and loot modifier. Each global treasure in the pack needs its own name.");
+    return [path.row, section("main", "Global treasure", [
+      el("p", { class: "section-note", text: "Most fish use Minecraft's fishing treasure loot table as their treasure, and this adds items to that loot table. " +
+        "Each time it is rolled, one item below is picked by weight and added next to the item Minecraft picked, and the player gets one of the two. " +
+        "Fish with their own treasure pool don't use that loot table, so they are left alone." }),
+      el("div", { class: "grid" }, [
+        labelled({ label: "Chance", tip: true, alert: "chance", hint: "How often an item is added when the fishing treasure loot table is rolled, from 0 to 1. 1 adds one every time, 0.25 one time in four.\n\n" +
+          "The player then gets either the added item or Minecraft's own treasure, so they get the added item about half as often as this." },
+          numberInput(d, "chance", true))
+      ]),
+      weightedStackListEditor(d, { k: "stacks", label: "Items", addLabel: "Add item" })
+    ])];
   }
 
   function plainTagEditor(e) {
@@ -1884,7 +1990,15 @@
     state.entries.forEach(function (e) {
       if (e.kind === "fish") files.push({ path: filePath(e), json: exportData(e.data) });
       if (e.kind === "tag") files.push({ path: filePath(e), json: tagJson(e) });
+      if (e.kind === "global_treasure") {
+        files.push({ path: filePath(e), json: globalLootTable(e) });
+        files.push({ path: globalModifierPath(e), json: globalModifier(e) });
+      }
     });
+    // On 1.21.1 a loot modifier only loads when it's listed here; other packs' lists are merged with this one.
+    var globals = state.entries.filter(function (e) { return e.kind === "global_treasure"; });
+    if (globals.length && glmStyle() === "listed")
+      files.push({ path: GLM_LIST_PATH, json: { replace: false, entries: globals.map(globalTreasureId) } });
     MAP_KINDS.forEach(function (kind) {
       var list = state.entries.filter(function (e) { return e.kind === kind; });
       if (!list.length) return;
@@ -1911,10 +2025,15 @@
     var json;
     if (e.kind === "fish") json = exportData(e.data);
     else if (e.kind === "tag") json = tagJson(e);
+    else if (e.kind === "global_treasure") json = globalLootTable(e);
     else if (KINDS[e.kind].tagDir) json = tagListJson([e]);
     else if (KINDS[e.kind].file) { var values = {}; values[e.key || ""] = mapValue(e); json = mapJson(values); }
     else json = listJson(e.kind, [mapValue(e)]);
     previewEl.textContent = JSON.stringify(json, null, 2);
+    if (modifierPreviewEl && e.kind === "global_treasure") {
+      modifierPreviewEl.textContent = JSON.stringify(globalModifier(e), null, 2);
+      modifierPathEl.textContent = globalModifierPath(e) + (glmStyle() === "listed" ? ", listed in " + GLM_LIST_PATH : "");
+    }
     // Fill each field's "!" slot with its problems (red for errors, yellow for warnings).
     var byField = {};
     entryIssues(e, state.selected).forEach(function (p) { (byField[p.field] = byField[p.field] || []).push(p); });
@@ -2012,7 +2131,10 @@
   var addBtn = document.getElementById("add-entry");
   var addMenu = document.getElementById("add-menu");
   KIND_ORDER.forEach(function (kind) {
-    addMenu.appendChild(el("button", { type: "button", onclick: function () { closeMenu(); addEntry(kind); } }, [KINDS[kind].label]));
+    addMenu.appendChild(el("button", { type: "button", onclick: function () {
+      closeMenu();
+      if (kind === "treasure") chooseTreasureScope(); else addEntry(kind);
+    } }, [KINDS[kind].label]));
   });
   // The menu lives at the end of the page (not inside the sidebar), so the panels below the
   // entry list can't paint over it and the sidebar's scrolling can't cut it off.
@@ -2097,6 +2219,14 @@
     }
     if (e.kind === "fish") { fishIssues(e, add); return out; }
     if (hasNull(d)) add("general", "Some number fields are empty or not valid numbers.");
+    if (e.kind === "global_treasure") {
+      if (!glmStyle()) add("general", "Global treasures use a NeoForge loot modifier, and " + state.pack.version + " runs on Forge, which doesn't have it. Pick 1.21.1 or later, or use a per fish treasure.");
+      if (typeof d.chance === "number" && (d.chance <= 0 || d.chance > 1)) add("chance", "Chance should be above 0 and at most 1.");
+      if (!(d.stacks || []).length) add("general", "Add an item, or the treasure adds nothing.", true);
+      if ((d.stacks || []).some(function (s) { return !s.stack || !ID_RE.test(s.stack.identifier || ""); })) add("general", "An item id is empty or not valid.");
+      if ((d.stacks || []).some(function (s) { return s.stack && badRaw.has(s.stack); })) add("general", "An item's components are not valid JSON.");
+      return out;
+    }
     if (KINDS[e.kind].tagDir) {
       var what = KINDS[e.kind].what;
       if (!ID_RE.test(e.key || "")) add("key", "The tag is missing or not in the form namespace:name (without the #).");
@@ -2205,7 +2335,7 @@
   var versionSel = document.getElementById("pack-version");
   var replaceBox = document.getElementById("pack-replace");
   VERSIONS.forEach(function (v) { versionSel.appendChild(el("option", { value: v.id, text: v.id })); });
-  versionSel.addEventListener("change", function () { state.pack.version = versionSel.value; save(); });
+  versionSel.addEventListener("change", function () { state.pack.version = versionSel.value; save(); renderPreview(); });
   replaceBox.addEventListener("change", function () { state.pack.replace = replaceBox.checked; save(); renderPreview(); });
 
   function renderPack() {
@@ -2464,6 +2594,25 @@
     importFiles(Array.prototype.slice.call(e.dataTransfer.files || []));
   });
 
+  // A global treasure's loot table back into { chance, stacks } (either loot style).
+  function globalTreasureFromTable(t) {
+    var pool = (t && Array.isArray(t.pools) && t.pools[0]) || {};
+    var conds = Array.isArray(pool.conditions) ? pool.conditions : pool.condition ? [pool.condition] : [];
+    var chance = 1;
+    conds.forEach(function (c) { if ((c.type || c.condition) === "minecraft:random_chance" && typeof c.chance === "number") chance = c.chance; });
+    var stacks = (Array.isArray(pool.entries) ? pool.entries : []).filter(function (x) { return x && x.type === "minecraft:item"; }).map(function (x) {
+      var stack = { identifier: x.name || "", count: 1 };
+      var fns = x.functions || x.modifier || [];
+      (Array.isArray(fns) ? fns : [fns]).forEach(function (f) {
+        var type = f && (f.type || f.function);
+        if (type === "minecraft:set_count" && typeof f.count === "number") stack.count = f.count;
+        if (type === "minecraft:set_components" && f.components && typeof f.components === "object") stack.data_components_patch = f.components;
+      });
+      return { stack: stack, weight: typeof x.weight === "number" ? x.weight : 1 };
+    });
+    return { chance: chance, stacks: stacks };
+  }
+
   function importZip(file) {
     if (!jszipReady()) return;
     setStatus("Reading " + file.name + "…");
@@ -2472,6 +2621,8 @@
     var TAG_RE = /^(?:.*\/)?data\/([^\/]+)\/tags\/starcatcher\/fish\/(.+)\.json$/;
     var MAP_RE = /^(?:.*\/)?data\/starcatcher\/data_maps\/(.+)\.json$/;
     var LIST_RE = /^(?:.*\/)?data\/([^\/]+)\/starcatcher\/([^\/]+)\.json$/;
+    // Global treasures: their loot tables (the loot modifiers are made again from them).
+    var GLOBAL_RE = new RegExp("^(?:.*/)?data/([^/]+)/loot_tables?/" + GLOBAL_TREASURE_DIR + "/(.+)\\.json$");
     // Item, block and biome tags: data/<ns>/tags/<item|items|block|blocks|worldgen/biome>/<name>.json
     var PLAIN_TAG_RE = /^(?:.*\/)?data\/([^\/]+)\/tags\/(items?|blocks?|worldgen\/biome)\/(.+)\.json$/;
     var PLAIN_TAG_KIND = { item: "item_tag", items: "item_tag", block: "block_tag", blocks: "block_tag", "worldgen/biome": "biome_tag" };
@@ -2487,6 +2638,8 @@
         if (m) { wanted.push({ type: "tag", ns: m[1], path: m[2], entry: entry }); return; }
         m = relPath.match(MAP_RE);
         if (m && kindFromMapFile(m[1]) && KINDS[kindFromMapFile(m[1])].file === m[1]) { wanted.push({ type: "map", kind: kindFromMapFile(m[1]), entry: entry }); return; }
+        m = relPath.match(GLOBAL_RE);
+        if (m) { wanted.push({ type: "global", ns: m[1], path: m[2], entry: entry }); return; }
         m = relPath.match(PLAIN_TAG_RE);
         if (m) { wanted.push({ type: "plaintag", kind: PLAIN_TAG_KIND[m[2]], key: m[1] + ":" + m[3], entry: entry }); return; }
         m = relPath.match(LIST_RE);
@@ -2537,6 +2690,10 @@
           if (w.ns !== ns) entry.ns = w.ns;
           if (w.type === "tag" && w.data.replace === true) replace = true;
           entries.push(entry);
+        } else if (w.type === "global") {
+          var g = { kind: "global_treasure", path: w.path, data: globalTreasureFromTable(w.data) };
+          if (w.ns !== ns) g.ns = w.ns;
+          entries.push(g);
         } else if (w.type === "plaintag") {
           entries.push({ kind: w.kind, key: w.key, data: { values: tagValues(w.data) } });
         } else if (w.type === "map") {
