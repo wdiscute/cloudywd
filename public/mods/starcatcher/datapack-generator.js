@@ -48,7 +48,8 @@
     { id: "1.21.1", format: 48 },
     { id: "26.1.2", format: [101, 1] },
     { id: "26.2", format: [107, 1] },
-    { id: "26.3", format: [121, 0] }
+    { id: "26.3", format: [121, 0] },
+    { id: "26.4", format: [129, 0] }
   ];
   var DEFAULT_VERSION = "1.21.1";
 

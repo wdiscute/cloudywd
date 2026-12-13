@@ -1,5 +1,5 @@
 /*
- * wd's Selling Bin datapack generator (Minecraft 1.20.1, 1.21.1, 26.1.2, 26.2 and 26.3; see VERSIONS).
+ * wd's Selling Bin datapack generator (Minecraft 1.20.1, 1.21.1, 26.1.2, 26.2, 26.3 and 26.4; see VERSIONS).
  * Same layout and form helpers as the Artisan Machines generator (/mods/artisan-machines/datapack-generator.js).
  *
  * Everything runs in the browser. Each entry is kept as plain JS objects that are
@@ -32,7 +32,8 @@
     { id: "1.21.1", format: 48, compat: true },
     { id: "26.1.2", format: [101, 1] },
     { id: "26.2", format: [107, 1] },
-    { id: "26.3", format: [121, 0] }
+    { id: "26.3", format: [121, 0] },
+    { id: "26.4", format: [129, 0] }
   ];
   var DEFAULT_VERSION = "1.21.1";
   function versionById(id) {
