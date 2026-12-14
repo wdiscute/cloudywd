@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="/cloud.ico">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Feedback | cloudywd</title>
+<link rel="canonical" href="https://cloudywd.dev/feedback/">
+<meta name="description" content="Send feedback, feature requests or bug reports for wdiscute's Minecraft mods, wikis and tools, straight to the developer.">
+<meta name="author" content="wdiscute">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="cloudywd">
+<meta property="og:title" content="Feedback | cloudywd">
+<meta property="og:description" content="Send feedback, feature requests or bug reports for wdiscute's Minecraft mods, wikis and tools.">
+<meta property="og:url" content="https://cloudywd.dev/feedback/">
+<meta name="twitter:card" content="summary">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "ContactPage",
+  "name": "Feedback",
+  "url": "https://cloudywd.dev/feedback/",
+  "description": "Send feedback, feature requests or bug reports for wdiscute's Minecraft mods, wikis and tools, straight to the developer.",
+  "inLanguage": "en",
+  "author": {"@type": "Person", "name": "wdiscute", "url": "https://github.com/wdiscute"}
+}
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/mods/landing.css">
+<style>
+  main{max-width:620px}
+  h1{font-size:clamp(2.6rem,8vw,4rem)}
+  .fb{
+    margin-top:32px;padding:26px;display:grid;grid-template-columns:1fr 1fr;gap:18px;
+    background:rgba(255,255,255,.06);border:1px solid rgba(190,220,255,.22);border-radius:18px;
+    backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
+  }
+  .fb label{display:block}
+  .fb .wide{grid-column:span 2}
+  .fb label > span{display:block;margin-bottom:6px;font-size:.9rem;font-weight:500;color:#a9c3de}
+  .fb label > span i{font-style:normal;font-weight:400;color:#7fa3c8}
+  .fb input,.fb select,.fb textarea{
+    width:100%;padding:10px 12px;font:inherit;font-size:1rem;color:#fff;
+    background:rgba(6,22,40,.45);border:1px solid rgba(190,220,255,.25);border-radius:10px;
+    transition:border-color .15s,background .15s;
+  }
+  .fb input:hover,.fb select:hover,.fb textarea:hover{border-color:rgba(190,220,255,.45)}
+  .fb input:focus,.fb select:focus,.fb textarea:focus{outline:none;border-color:var(--focus);background:rgba(6,22,40,.6)}
+  .fb select{
+    appearance:none;-webkit-appearance:none;padding-right:42px;cursor:pointer;
+    background:rgba(6,22,40,.45) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23a9c3de' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") no-repeat right 14px center / 16px;
+  }
+  .fb select:focus{background-color:rgba(6,22,40,.6)}
+  .fb select option{background:#0d2e50}
+  .fb textarea{min-height:170px;resize:vertical;line-height:1.5}
+  .fb ::placeholder{color:#6f8fb0}
+  /* hidden field only bots fill in */
+  .fb .hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+  /* feedback type picker */
+  .types{display:flex;gap:8px;flex-wrap:wrap}
+  .types label{flex:1 1 0;min-width:0}
+  .types input{position:absolute;opacity:0;pointer-events:none}
+  .types span{
+    display:block;margin:0!important;padding:9px 10px;text-align:center;white-space:nowrap;cursor:pointer;
+    font-size:.95rem!important;font-weight:600!important;color:#c9dcf0!important;
+    background:rgba(255,255,255,.06);border:1px solid rgba(190,220,255,.25);border-radius:999px;
+    transition:background .15s,border-color .15s,color .15s;
+  }
+  .types span:hover{background:rgba(255,255,255,.12);color:#fff!important}
+  .types input:checked + span{background:var(--accent);border-color:var(--accent);color:#0a2542!important}
+  .types input:focus-visible + span{outline:3px solid var(--focus);outline-offset:3px}
+  .send{display:flex;align-items:center;justify-content:space-between;gap:14px}
+  .send button{
+    padding:12px 26px;font:inherit;font-size:1.05rem;font-weight:600;color:#0a2542;cursor:pointer;
+    background:var(--accent);border:1px solid var(--accent);border-radius:999px;transition:background .15s,transform .15s;
+  }
+  .send button:hover{background:#fff;transform:translateY(-1px)}
+  .send button:disabled{opacity:.55;cursor:default;transform:none}
+  .status{font-size:.95rem;color:#a9c3de}
+  .status.err{color:#ff9a9a}
+  .done{display:none;margin-top:32px;padding:26px;text-align:center;font-size:1.1rem;color:#c9dcf0;
+    background:rgba(255,255,255,.06);border:1px solid rgba(190,220,255,.22);border-radius:18px}
+  .done b{display:block;margin-bottom:6px;font-size:1.4rem;color:#fff}
+  .done button{margin-top:16px;padding:8px 18px;font:inherit;font-weight:600;color:#c9dcf0;cursor:pointer;
+    background:rgba(255,255,255,.08);border:1px solid rgba(190,220,255,.3);border-radius:999px}
+  .done button:hover{background:rgba(255,255,255,.16);color:#fff}
+  .sent .fb{display:none}
+  .sent .done{display:block}
+  @media (max-width:560px){
+    .fb{grid-template-columns:1fr;padding:20px}
+    .fb .wide{grid-column:auto}
+    .send{flex-direction:column-reverse;align-items:stretch}
+  }
+</style>
+<!-- page switches wait until the header, background effects and page content are in -->
+<link rel="expect" href="#content" blocking="render">
+</head>
+<body>
+<script src="/mods/header.js"></script>
+<div class="content" id="content">
+<main>
+  <h1>Feedback</h1>
+  <p class="tag">Found a bug, have an idea, or just want to say something? It goes straight to me.</p>
+
+  <form class="fb" id="fb" novalidate>
+    <label class="wide"><span>Related mod</span>
+      <select name="mod" id="mod">
+        <option value="cloudywd">cloudywd.dev</option>
+        <option value="starcatcher">Starcatcher</option>
+        <option value="timeless-echoes">Timeless Echoes</option>
+        <option value="artisan-machines">Artisan Machines</option>
+        <option value="fancy-tab-sections">Fancy Tab Sections</option>
+        <option value="wds-selling-bin">wd's Selling Bin</option>
+        <option value="starcatchers-delight">Starcatcher's Delight</option>
+        <option value="starcatcher-lite">Starcatcher Lite</option>
+        <option value="libtooltips">LibTooltips</option>
+        <option value="laicaps">Laicaps</option>
+      </select>
+    </label>
+
+    <div class="wide">
+      <div class="types" role="radiogroup" aria-label="Type">
+        <label><input type="radio" name="type" value="Feedback" checked><span>Feedback</span></label>
+        <label><input type="radio" name="type" value="Feature Request"><span>Feature Request</span></label>
+        <label><input type="radio" name="type" value="Bug"><span>Bug</span></label>
+      </div>
+    </div>
+
+    <label><span>Name <i>(optional)</i></span>
+      <input type="text" name="name" maxlength="80" autocomplete="nickname">
+    </label>
+    <label><span>How to reach you <i>(optional)</i></span>
+      <input type="text" name="contact" maxlength="150" placeholder="Discord, email…" autocomplete="off">
+    </label>
+
+    <label class="wide"><span>Message</span>
+      <textarea name="message" id="message" maxlength="3000" required></textarea>
+    </label>
+
+    <label class="hp" aria-hidden="true">Website<input type="text" name="website" tabindex="-1" autocomplete="off"></label>
+
+    <div class="send wide">
+      <span class="status" id="status" role="status" aria-live="polite"></span>
+      <button type="submit" id="send">Send</button>
+    </div>
+  </form>
+
+  <div class="done" role="status">
+    <b>Thank you!</b>
+    Your message was sent.
+    <br><button type="button" id="again">Send another</button>
+  </div>
+</main>
+</div>
+<script>
+(function () {
+  var form = document.getElementById("fb");
+  var mod = document.getElementById("mod");
+  var status = document.getElementById("status");
+  var send = document.getElementById("send");
+  var main = document.querySelector("main");
+
+  //preselect the mod from ?mod=<slug>
+  var slug = new URLSearchParams(location.search).get("mod");
+  if (slug && mod.querySelector('option[value="' + CSS.escape(slug) + '"]')) mod.value = slug;
+
+  form.addEventListener("submit", function (e) {
+    e.preventDefault();
+    var data = new FormData(form);
+    if (!String(data.get("message")).trim()) {
+      status.textContent = "Write a message first.";
+      status.className = "status err";
+      document.getElementById("message").focus();
+      return;
+    }
+    send.disabled = true;
+    status.textContent = "Sending…";
+    status.className = "status";
+    fetch("/api/feedback", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        mod: mod.options[mod.selectedIndex].text,
+        type: data.get("type"),
+        name: data.get("name"),
+        contact: data.get("contact"),
+        message: data.get("message"),
+        website: data.get("website")
+      })
+    }).then(function (res) {
+      return res.json().catch(function () { return {}; }).then(function (body) {
+        if (!res.ok) throw new Error(body.error || "Couldn't send it right now. Try again in a bit.");
+      });
+    }).then(function () {
+      form.reset();
+      if (slug && mod.querySelector('option[value="' + CSS.escape(slug) + '"]')) mod.value = slug;
+      status.textContent = "";
+      main.classList.add("sent");
+    }).catch(function (err) {
+      //network errors get the generic message
+      status.textContent = err instanceof TypeError ? "Couldn't send it right now. Try again in a bit." : err.message;
+      status.className = "status err";
+    }).then(function () {
+      send.disabled = false;
+    });
+  });
+
+  document.getElementById("again").addEventListener("click", function () {
+    main.classList.remove("sent");
+  });
+})();
+</script>
+</body>
+</html>
