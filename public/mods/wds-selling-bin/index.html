@@ -59,11 +59,13 @@ body{
 /* See-through link buttons blur the falling emeralds behind them (same as Starcatcher's) */
 .btn:not(.main){-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
 </style>
+<!-- page switches wait until the header, background effects and page content are in -->
+<link rel="expect" href="#content" blocking="render">
 </head>
 <body>
 <script src="/mods/header.js"></script>
 <script src="/mods/wds-selling-bin/emeralds.js" data-counter="center"></script>
-<div class="content">
+<div class="content" id="content">
 <main>
   <h1>wd's Selling Bin</h1>
   <p class="tag">A data-driven selling bin mod.</p>
@@ -75,6 +77,7 @@ body{
     <a class="btn" href="https://github.com/wdiscute/Selling-Bin" target="_blank" rel="noopener"><span class="ico"><img src="/mods/icons/github.png" alt="" onload="this.parentNode.classList.add('ok')" onerror="this.remove()"></span>GitHub</a>
   </nav>
   <p class="discord"><a href="https://discord.gg/tCs89QTuzn" target="_blank" rel="noopener"><span class="u">Join the Discord &#9829;</span><sup aria-hidden="true">&#8599;</sup></a></p>
+  <p class="feedback-row"><a class="feedback-pill" href="/feedback/?mod=wds-selling-bin">Feedback</a></p>
 </main>
 </div>
 </body>

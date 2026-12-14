@@ -625,7 +625,7 @@
   function drawMarkBox(g, x, y, w) {
     var bx = x - 2, by = y - 2, bw = w + 3, bh = 12;
     g.save();
-    g.strokeStyle = "#7cc4ff";
+    g.strokeStyle = "#9d7bff";
     g.lineWidth = Math.max(1, Math.round(preview.scale * 0.75)) / preview.scale;
     g.beginPath();
     if (g.roundRect) g.roundRect(bx, by, bw, bh, 2);

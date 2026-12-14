@@ -61,13 +61,15 @@ h1{
 }
 @media (prefers-reduced-motion:reduce){h1{animation:none}}
 </style>
+<!-- page switches wait until the header, background effects and page content are in -->
+<link rel="expect" href="#content" blocking="render">
 </head>
 <body>
 <script src="/mods/header.js"></script>
 <script src="/mods/starcatcher/bubbles.js" data-counter="center"></script>
 <script src="/mods/starcatcher/ocean.js"></script>
 <script src="/mods/starcatcher/light.js"></script>
-<div class="content">
+<div class="content" id="content">
 <main>
   <h1>Starcatcher</h1>
   <p class="tag">A fishing overhaul with 100+ species to find, and a ton of new fishing content.</p>
@@ -79,6 +81,7 @@ h1{
     <a class="btn" href="https://github.com/wdiscute/starcatcher" target="_blank" rel="noopener"><span class="ico"><img src="/mods/icons/github.png" alt="" onload="this.parentNode.classList.add('ok')" onerror="this.remove()"></span>GitHub</a>
   </nav>
   <p class="discord"><a href="https://discord.gg/tCs89QTuzn" target="_blank" rel="noopener"><span class="u">Join the Discord &#9829;</span><sup aria-hidden="true">&#8599;</sup></a></p>
+  <p class="feedback-row"><a class="feedback-pill" href="/feedback/?mod=starcatcher">Feedback</a></p>
 </main>
 </div>
 </body>

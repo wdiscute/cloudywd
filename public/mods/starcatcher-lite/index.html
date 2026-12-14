@@ -51,13 +51,15 @@ body{color:#eefafa;background:linear-gradient(180deg,#5e8f9c 0,#3f6f7e 50%,#2449
 .ico{border-color:rgba(210,240,240,.7)}
 .btn.main .ico{border-color:#16393fb3}
 </style>
+<!-- page switches wait until the header, background effects and page content are in -->
+<link rel="expect" href="#content" blocking="render">
 </head>
 <body>
 <script src="/mods/header.js"></script>
 <script src="/mods/starcatcher/bubbles.js"></script>
 <script src="/mods/starcatcher/ocean.js"></script>
 <script src="/mods/starcatcher/light.js"></script>
-<div class="content">
+<div class="content" id="content">
 <!-- Placeholder page: replace with a full landing page (see /mods/starcatcher/index.html) -->
 <main>
   <h1>Starcatcher Lite</h1>
@@ -69,6 +71,7 @@ body{color:#eefafa;background:linear-gradient(180deg,#5e8f9c 0,#3f6f7e 50%,#2449
     <a class="btn" href="https://github.com/wdiscute/starcatcher-lite" target="_blank" rel="noopener"><span class="ico"><img src="/mods/icons/github.png" alt="" onload="this.parentNode.classList.add('ok')" onerror="this.remove()"></span>GitHub</a>
   </nav>
   <p class="discord"><a href="https://discord.gg/tCs89QTuzn" target="_blank" rel="noopener"><span class="u">Join the Discord &#9829;</span><sup aria-hidden="true">&#8599;</sup></a></p>
+  <p class="feedback-row"><a class="feedback-pill" href="/feedback/?mod=starcatcher-lite">Feedback</a></p>
 </main>
 </div>
 </body>

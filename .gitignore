@@ -11,3 +11,6 @@ tools/.cache/
 
 # Local dev launcher
 start.bat
+
+# Local secrets for "npm run dev" (the live site uses wrangler secrets)
+.dev.vars

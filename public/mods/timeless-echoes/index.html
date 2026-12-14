@@ -136,11 +136,13 @@ h1{background:linear-gradient(180deg,#ffffff 0%,#e3d3ff 50%,#a57fe0 100%);-webki
 .soon{color:#1c1033}
 .back{color:#bfaedb}
 </style>
+<!-- page switches wait until the header, background effects and page content are in -->
+<link rel="expect" href="#content" blocking="render">
 </head>
 <body>
 <script src="/mods/timeless-echoes/pillars.js"></script>
 <script src="/mods/header.js"></script>
-<div class="content">
+<div class="content" id="content">
 <!-- Placeholder page: replace with a full landing page (see /mods/starcatcher/index.html) -->
 <main>
   <h1>Timeless Echoes</h1>
@@ -152,6 +154,7 @@ h1{background:linear-gradient(180deg,#ffffff 0%,#e3d3ff 50%,#a57fe0 100%);-webki
     <a class="btn" href="https://github.com/wdiscute/echoes" target="_blank" rel="noopener"><span class="ico"><img src="/mods/icons/github.png" alt="" onload="this.parentNode.classList.add('ok')" onerror="this.remove()"></span>GitHub</a>
   </nav>
   <p class="discord"><a href="https://discord.gg/tCs89QTuzn" target="_blank" rel="noopener"><span class="u">Join the Discord &#9829;</span><sup aria-hidden="true">&#8599;</sup></a></p>
+  <p class="feedback-row"><a class="feedback-pill" href="/feedback/?mod=timeless-echoes">Feedback</a></p>
 </main>
 </div>
 </body>

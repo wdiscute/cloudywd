@@ -75,13 +75,16 @@ body{
     linear-gradient(180deg,#22685f 0,#174d48 35%,#0f3332 70%,#061615 100%);
 }
 </style>
+<!-- page switches wait until the header, background effects and page content are in -->
+<link rel="expect" href="#content" blocking="render">
 </head>
 <body>
 <script src="/mods/header.js" data-current="/mods/wds-selling-bin/"></script>
 <script src="/mods/wds-selling-bin/emeralds.js"></script>
-<div class="content">
+<div class="content" id="content">
 <div class="wiki">
   <!-- Sidebar: filled in by wiki.js from "pages" in config.js -->
+  <div class="wiki-side">
   <nav class="wiki-nav" aria-label="Wiki pages">
     <a class="wiki-title" href="/mods/wds-selling-bin/wiki/">wd's Selling Bin Wiki</a>
     <button class="wiki-toggle" type="button" aria-expanded="false">Pages</button>
@@ -91,6 +94,8 @@ body{
     </div>
     <div class="wiki-links"></div>
   </nav>
+  <a class="feedback-pill" href="/feedback/?mod=wds-selling-bin">Feedback</a>
+  </div>
   <!-- Article: the current markdown page is rendered here -->
   <article class="wiki-page"></article>
 </div>

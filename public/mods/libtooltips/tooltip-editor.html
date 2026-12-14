@@ -47,31 +47,31 @@
 <link rel="stylesheet" href="/mods/generator.css">
 <style>
   :root {
-    --bg-top: #183b5c;
-    --bg-bottom: #06121e;
-    --text: #eaf6ff;
-    --muted: #a9cdea;
-    --focus: #7cc4ff;
-    --panel: rgba(6, 18, 32, .55);
-    --panel-2: rgba(170, 215, 255, .05);
-    --border: rgba(170, 215, 255, .22);
-    --border-soft: rgba(170, 215, 255, .12);
+    --bg-top: #2c2749;
+    --bg-bottom: #0f0d1a;
+    --text: #f1ecff;
+    --muted: #c4b8ec;
+    --focus: #9d7bff;
+    --panel: rgba(16, 10, 36, .55);
+    --panel-2: rgba(205, 190, 255, .05);
+    --border: rgba(205, 190, 255, .22);
+    --border-soft: rgba(205, 190, 255, .12);
     --error: #ff5c7a;
     --warn: #ffd58a;
     /* colours used by the shared rules in /mods/generator.css */
-    --tint: 170, 215, 255;
-    --field: 4, 14, 26;
-    --current: 124, 196, 255;
-    --on-accent: #06121e;
-    --accent-hover: #a8d8ff;
-    --json-text: #dcecfa;
-    --popup-bg: #173a5a;
-    --menu-bg: #173a5a;
+    --tint: 205, 190, 255;
+    --field: 10, 6, 26;
+    --current: 157, 123, 255;
+    --on-accent: #0b0820;
+    --accent-hover: #bfaaff;
+    --json-text: #e6e0fa;
+    --popup-bg: #2c2260;
+    --menu-bg: #2c2260;
     --invalid-bg: rgba(90, 0, 30, .45);
-    --select-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%23a9cdea' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
-    --page-bg: radial-gradient(60% 40% at 25% 0%, rgba(124, 196, 255, .22), transparent 70%),
-      radial-gradient(45% 35% at 80% 5%, rgba(124, 196, 255, .12), transparent 70%),
-      linear-gradient(180deg, #22507a 0, #183b5c 35%, #10283f 70%, #06121e 100%) fixed;
+    --select-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%23c4b8ec' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+    --page-bg: radial-gradient(60% 40% at 25% 0%, rgba(180, 165, 230, .18), transparent 70%),
+      radial-gradient(45% 35% at 80% 5%, rgba(180, 165, 230, .10), transparent 70%),
+      linear-gradient(180deg, #3b3460 0, #2c2749 35%, #1e1a33 70%, #0f0d1a 100%) fixed;
   }
 
   /* ---------- in-game preview ---------- */
@@ -135,7 +135,7 @@
     color: transparent; pointer-events: none; border-style: solid; border-color: transparent;
   }
   .hl-mirror[hidden] { display: none; }
-  .hl-mirror mark { color: transparent; background: rgba(124, 196, 255, .35); border-radius: 3px; }
+  .hl-mirror mark { color: transparent; background: rgba(157, 123, 255, .35); border-radius: 3px; }
   .name-row input { font-family: ui-monospace, Consolas, monospace; font-size: .86rem; }
 
   /* ---------- effect cards ---------- */
@@ -166,10 +166,13 @@
   .color-reset button.icon { height: 38px; }
   .color-reset .lang-text { flex: 1 1 auto; min-width: 0; font-family: ui-monospace, Consolas, monospace; font-size: .8rem; }
 </style>
+<!-- page switches wait until the header, background effects and page content are in -->
+<link rel="expect" href="#content" blocking="render">
 </head>
 <body>
 <script src="/mods/header.js" data-current="/mods/libtooltips/"></script>
-<div class="content">
+<script src="/mods/libtooltips/floating-tooltips.js"></script>
+<div class="content" id="content">
 
 <main>
   <h1>LibTooltips Tooltip Editor</h1>
@@ -224,6 +227,7 @@ They only change the preview, not what you export.</span></span></h2>
         </div>
         <div class="status" id="status" role="status" aria-live="polite"></div>
       </section>
+      <a class="feedback-pill" href="/feedback/?mod=libtooltips">Feedback</a>
     </aside>
 
     <section class="panel" id="editor" aria-label="Tooltip editor"></section>

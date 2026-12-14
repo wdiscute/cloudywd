@@ -63,26 +63,30 @@
 <link rel="stylesheet" href="/mods/landing.css">
 <link rel="stylesheet" href="/mods/wiki/wiki.css">
 <style>
-/* LibTooltips (sky blue) theme, matching its colour in the header. See /mods/wiki/wiki.css for what each colour is. */
+/* LibTooltips (tooltip violet) theme, matching its colour in the header. See /mods/wiki/wiki.css for what each colour is. */
 :root{
-  --accent:#eaf6ff;--focus:#7cc4ff;
-  --wk-tint:170,215,255;
-  --wk-text:#d3e8fa;--wk-text-hi:#e8f4ff;--wk-soft:#c0dcf3;--wk-dim:#9cc3e2;--wk-muted:#7fa9cc;
-  --wk-on-accent:#0a2238;--wk-panel:rgba(6,18,32,.4);--wk-popup:#173a5a;
+  --accent:#f1ecff;--focus:#9d7bff;
+  --wk-tint:205,190,255;
+  --wk-text:#e2dcf7;--wk-text-hi:#efeaff;--wk-soft:#d3c9f3;--wk-dim:#b6a8e2;--wk-muted:#9a8acc;
+  --wk-on-accent:#1c1240;--wk-panel:rgba(16,10,36,.4);--wk-popup:#2c2260;
 }
 body{
   background:
-    radial-gradient(60% 40% at 25% 0%,rgba(124,196,255,.22),transparent 70%),
-    radial-gradient(45% 35% at 80% 5%,rgba(124,196,255,.12),transparent 70%),
-    linear-gradient(180deg,#22507a 0,#183b5c 35%,#10283f 70%,#06121e 100%);
+    radial-gradient(60% 40% at 25% 0%,rgba(180,165,230,.18),transparent 70%),
+    radial-gradient(45% 35% at 80% 5%,rgba(180,165,230,.10),transparent 70%),
+    linear-gradient(180deg,#3b3460 0,#2c2749 35%,#1e1a33 70%,#0f0d1a 100%);
 }
 </style>
+<!-- page switches wait until the header, background effects and page content are in -->
+<link rel="expect" href="#content" blocking="render">
 </head>
 <body>
 <script src="/mods/header.js" data-current="/mods/libtooltips/"></script>
-<div class="content">
+<script src="/mods/libtooltips/floating-tooltips.js"></script>
+<div class="content" id="content">
 <div class="wiki">
   <!-- Sidebar: filled in by wiki.js from "pages" in config.js -->
+  <div class="wiki-side">
   <nav class="wiki-nav" aria-label="Wiki pages">
     <a class="wiki-title" href="/mods/libtooltips/wiki/">LibTooltips Wiki</a>
     <button class="wiki-toggle" type="button" aria-expanded="false">Pages</button>
@@ -92,6 +96,8 @@ body{
     </div>
     <div class="wiki-links"></div>
   </nav>
+  <a class="feedback-pill" href="/feedback/?mod=libtooltips">Feedback</a>
+  </div>
   <!-- Article: the current markdown page is rendered here -->
   <article class="wiki-page"></article>
 </div>

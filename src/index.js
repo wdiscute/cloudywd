@@ -4,6 +4,9 @@ export default {
     async fetch(request, env) {
         const url = new URL(request.url);
 
+        // Feedback form (public/feedback/) posts here, and it's sent on to Discord
+        if (url.pathname === "/api/feedback") return feedback(request, env);
+
         // Try to serve the requested static file
         const response = await env.ASSETS.fetch(request);
         if (response.status !== 404) return response;
@@ -106,6 +109,60 @@ async function wikiPage(request, env, base, rest) {
         .on('meta[property="og:description"]', set("content", description))
         .on("article.wiki-page", { element(el) { if (body) el.setInnerContent(body, { html: true }); } })
         .transform(new Response(index.body, { status: 200, headers: index.headers }));
+}
+
+// The webhook URL is the DISCORD_WEBHOOK secret (.dev.vars locally, wrangler secret on the live site)
+async function feedback(request, env) {
+    if (request.method !== "POST") return new Response("Method not allowed", { status: 405 });
+    let data;
+    try { data = await request.json(); } catch { return Response.json({ error: "Bad request" }, { status: 400 }); }
+    const field = (key, max) => String(data[key] || "").trim().slice(0, max);
+
+    // "website" is a hidden field only bots fill in: they're told it worked and nothing is sent
+    if (field("website", 200)) return Response.json({ ok: true });
+
+    const message = field("message", 3000);
+    if (!message) return Response.json({ error: "The message is empty." }, { status: 400 });
+    const type = field("type", 40) || "Feedback";
+    const mod = field("mod", 60) || "cloudywd.dev";
+    const name = field("name", 80);
+    const contact = field("contact", 150);
+    //embed colour per mod (same as the header's MODS colours in public/mods/header.js)
+    const colors = {
+        "cloudywd.dev": 0xc8ccd6,
+        "Starcatcher": 0x8fd0ff,
+        "Timeless Echoes": 0xb48cff,
+        "Artisan Machines": 0xff9a8f,
+        "Fancy Tab Sections": 0xffd35c,
+        "wd's Selling Bin": 0x7fdcc6,
+        "Starcatcher's Delight": 0xff9a6b,
+        "Starcatcher Lite": 0x8fd6d6,
+        "LibTooltips": 0xb4a5e6,
+        "Laicaps": 0x7cc4ff
+    };
+
+    //name, message and contact, skipping empty ones
+    const parts = [];
+    if (name) parts.push(`**Name**\n${name}`);
+    parts.push(`**Message**\n${message}`);
+    if (contact) parts.push(`**Contact**\n${contact}`);
+    const res = await fetch(env.DISCORD_WEBHOOK, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+            username: "cloudywd feedback",
+            // Nothing in the message can ping anyone (@everyone, roles, users)
+            allowed_mentions: { parse: [] },
+            embeds: [{
+                title: `${type} - ${mod}`,
+                description: parts.join("\n\n"),
+                color: colors[mod] || 0xc8ccd6,
+                timestamp: new Date().toISOString()
+            }]
+        })
+    });
+    if (!res.ok) return Response.json({ error: "Couldn't send it right now. Try again in a bit." }, { status: 502 });
+    return Response.json({ ok: true });
 }
 
 function esc(s) {

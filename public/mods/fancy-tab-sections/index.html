@@ -58,10 +58,12 @@ body{
 /* No datapack generator, so the Wiki button takes the whole row */
 .btn.main.wide{grid-column:1/-1}
 </style>
+<!-- page switches wait until the header, background effects and page content are in -->
+<link rel="expect" href="#content" blocking="render">
 </head>
 <body>
 <script src="/mods/header.js"></script>
-<div class="content">
+<div class="content" id="content">
 <!-- Placeholder page: replace with a full landing page (see /mods/starcatcher/index.html) -->
 <main>
   <h1>Fancy Tab Sections</h1>
@@ -73,6 +75,7 @@ body{
     <a class="btn" href="https://github.com/MC-Expanded/Fancy-Tabs-Sections" target="_blank" rel="noopener"><span class="ico"><img src="/mods/icons/github.png" alt="" onload="this.parentNode.classList.add('ok')" onerror="this.remove()"></span>GitHub</a>
   </nav>
   <p class="discord"><a href="https://discord.gg/tCs89QTuzn" target="_blank" rel="noopener"><span class="u">Join the Discord &#9829;</span><sup aria-hidden="true">&#8599;</sup></a></p>
+  <p class="feedback-row"><a class="feedback-pill" href="/feedback/?mod=fancy-tab-sections">Feedback</a></p>
 </main>
 </div>
 </body>

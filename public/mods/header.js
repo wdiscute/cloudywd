@@ -31,7 +31,7 @@
     { name: "wd's Selling Bin",      href: "/mods/wds-selling-bin/", color: "#7fdcc6" },
     { name: "Starcatcher's Delight", href: "/mods/starcatchers-delight/", color: "#ff9a6b" },
     { name: "Starcatcher Lite",      href: "/mods/starcatcher-lite/", color: "#8fd6d6" },
-    { name: "LibTooltips",           href: "/mods/libtooltips/", color: "#7cc4ff" },
+    { name: "LibTooltips",           href: "/mods/libtooltips/", color: "#b4a5e6" },
     { name: "Laicaps",               href: "/mods/laicaps/", color: "#7cc4ff" }
   ];
 
@@ -327,6 +327,44 @@ body {
 
 .site .tool[aria-current="page"] {
     background: var(--hd-focus);
+}
+
+/* Glassy "Feedback" pill linking to /feedback/ (wiki and generator
+   sidebars, and under "Join the Discord" on landing pages). */
+.feedback-pill {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 8px 20px;
+    font-family: "Outfit", system-ui, sans-serif;
+    font-size: .95rem;
+    font-weight: 600;
+    letter-spacing: .01em;
+    line-height: 1.2;
+    color: #fff;
+    text-decoration: none;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, .28);
+    background: linear-gradient(180deg, rgba(255, 255, 255, .2), rgba(255, 255, 255, .06));
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .35), 0 6px 18px rgba(0, 0, 0, .18);
+    backdrop-filter: blur(12px) saturate(1.4);
+    -webkit-backdrop-filter: blur(12px) saturate(1.4);
+    transition: background .15s, border-color .15s, transform .15s;
+}
+
+.feedback-pill:hover {
+    background: linear-gradient(180deg, rgba(255, 255, 255, .3), rgba(255, 255, 255, .12));
+    border-color: rgba(255, 255, 255, .5);
+    transform: translateY(-1px);
+}
+
+.sidebar .feedback-pill {
+    align-self: center;
+}
+
+.discord + .feedback-row {
+    margin-top: 16px;
+    text-align: center;
 }
 `;
 

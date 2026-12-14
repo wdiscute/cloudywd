@@ -68,11 +68,13 @@ body{
 .egg:hover::after,.egg:active::after,.egg:focus::after{opacity:1;translate:-50% 0}
 .egg:focus{outline:none}
 </style>
+<!-- page switches wait until the header, background effects and page content are in -->
+<link rel="expect" href="#content" blocking="render">
 </head>
 <body>
 <script src="/mods/header.js"></script>
 <script src="/mods/artisan-machines/machines.js"></script>
-<div class="content">
+<div class="content" id="content">
 <!-- Placeholder page: replace with a full landing page (see /mods/starcatcher/index.html) -->
 <main>
   <h1>Artisan Machines</h1>
@@ -85,6 +87,7 @@ body{
     <a class="btn" href="https://github.com/wdiscute/Artisan-Machines" target="_blank" rel="noopener"><span class="ico"><img src="/mods/icons/github.png" alt="" onload="this.parentNode.classList.add('ok')" onerror="this.remove()"></span>GitHub</a>
   </nav>
   <p class="discord"><a href="https://discord.gg/tCs89QTuzn" target="_blank" rel="noopener"><span class="u">Join the Discord &#9829;</span><sup aria-hidden="true">&#8599;</sup></a></p>
+  <p class="feedback-row"><a class="feedback-pill" href="/feedback/?mod=artisan-machines">Feedback</a></p>
 </main>
 </div>
 </body>

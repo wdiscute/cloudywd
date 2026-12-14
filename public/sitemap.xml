@@ -3,6 +3,7 @@
   <url><loc>https://cloudywd.dev/mods/starcatcher/wiki/</loc><priority>1.0</priority></url>
   <url><loc>https://cloudywd.dev/</loc><priority>0.9</priority></url>
   <url><loc>https://cloudywd.dev/mods/</loc><priority>0.9</priority></url>
+  <url><loc>https://cloudywd.dev/feedback/</loc><priority>0.8</priority></url>
   <url><loc>https://cloudywd.dev/mods/artisan-machines/</loc><priority>0.8</priority></url>
   <url><loc>https://cloudywd.dev/mods/artisan-machines/wiki/</loc><priority>0.8</priority></url>
   <url><loc>https://cloudywd.dev/mods/fancy-tab-sections/</loc><priority>0.8</priority></url>

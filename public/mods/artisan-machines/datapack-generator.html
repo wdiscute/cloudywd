@@ -83,10 +83,12 @@
   /* The (?) keeps its round shape: without this, the one-line text squeezes it narrower. */
   .check > .tip { flex: none; }
 </style>
+<!-- page switches wait until the header, background effects and page content are in -->
+<link rel="expect" href="#content" blocking="render">
 </head>
 <body>
 <script src="/mods/header.js" data-current="/mods/artisan-machines/"></script>
-<div class="content">
+<div class="content" id="content">
 
 <main>
   <h1>Artisan Machines Datapack Generator</h1>
@@ -137,6 +139,7 @@
         </div>
         <div class="status" id="status" role="status" aria-live="polite"></div>
       </section>
+      <a class="feedback-pill" href="/feedback/?mod=artisan-machines">Feedback</a>
     </aside>
 
     <section class="panel" id="editor" aria-label="Entry editor"></section>

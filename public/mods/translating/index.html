@@ -118,10 +118,12 @@
   textarea:focus { outline: none; border-color: var(--focus); }
   @media (max-width: 700px) { .head, .row { grid-template-columns: 1fr; } .head span:last-child { display: none; } }
 </style>
+<!-- page switches wait until the header, background effects and page content are in -->
+<link rel="expect" href="#content" blocking="render">
 </head>
 <body>
 <script src="/mods/header.js"></script>
-<div class="content">
+<div class="content" id="content">
 <main>
   <h1>Translation Editor</h1>
   <p class="lead">Load a Minecraft language file and translate it line by line. The file you download keeps the original order and formatting.</p>

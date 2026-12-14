@@ -9,7 +9,8 @@
     "run_worker_first": [
       "/",
       "/mods",
-      "/mods/*"
+      "/mods/*",
+      "/api/*"
     ],
     "not_found_handling": "404-page"
   }
