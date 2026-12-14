@@ -456,9 +456,11 @@
   }
 
   /* ---------------- pages ---------------- */
-  function setPage(html, title) {
+  // icon: the tab icon for this page (item pages use the item's sprite, the rest the site's)
+  function setPage(html, title, icon) {
     page.innerHTML = html;
     document.title = title + " – " + NAME;
+    document.querySelector('link[rel="icon"]').href = icon || "/cloud.ico";
     page.classList.remove("loading");
     scroller.scrollTop = 0;
     hydrate(page);
@@ -690,7 +692,7 @@
     });
     // 1 in 100 page loads it says the wiki's seeAlsoEgg instead (if it has one)
     if (related.length) html += "<h2>" + (W.seeAlsoEgg && Math.random() < 0.01 ? esc(W.seeAlsoEgg) : "See also") + "</h2>" + grid(related, W.cardRarity);
-    setPage(html, it.name);
+    setPage(html, it.name, it.icon && BASE + "data/icons/" + it.icon);
   }
 
   // While an item icon is hovered (the big one on item pages, grid cards, recipe slots),

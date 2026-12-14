@@ -43,7 +43,7 @@ async function wikiPage(request, env, base, rest) {
 
     let path;
     try { path = decodeURIComponent(rest).replace(/\/+$/, ""); } catch { return null; }
-    let title, description, canonical, body = "";
+    let title, description, canonical, image, body = "";
 
     if (path.startsWith("item/")) {
         // Item pages: item/<id>, ids without a namespace are the mod's own
@@ -56,6 +56,8 @@ async function wikiPage(request, env, base, rest) {
         title = item.name;
         description = `${item.name} from the ${modName} Minecraft mod. See how to get it, its recipes and what it's used for on the official ${modName} wiki.`;
         canonical = SITE + base + "item/" + id;
+        // The item's own sprite is the page's icon and search image
+        if (item.icon) image = SITE + base + "data/icons/" + item.icon;
         // The item's own text goes into the page so each one reads differently before
         // wiki.js runs (wiki.js replaces it with the full page once it loads)
         body = `<h1>${esc(item.name)}</h1>`;
@@ -82,7 +84,20 @@ async function wikiPage(request, env, base, rest) {
     if (!index.ok) return null;
     const fullTitle = `${title} – ${wikiName}`;
     const set = (attr, value) => ({ element(el) { el.setAttribute(attr, value); } });
-    return new HTMLRewriter()
+    const rewriter = new HTMLRewriter();
+    if (image) {
+        // The JSON-LD can arrive in pieces: it's collected and swapped in whole at the end
+        let json = "";
+        rewriter
+            .on('link[rel="icon"]', set("href", image))
+            .on('meta[property="og:image"]', set("content", image))
+            .on('script[type="application/ld+json"]', { text(t) {
+                json += t.text;
+                if (!t.lastInTextNode) return t.remove();
+                t.replace(json.replace(/("image":\s*")[^"]*"/, `$1${image}"`), { html: true });
+            } });
+    }
+    return rewriter
         .on("title", { element(el) { el.setInnerContent(fullTitle); } })
         .on('link[rel="canonical"]', set("href", canonical))
         .on('meta[name="description"]', set("content", description))
