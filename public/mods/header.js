@@ -358,10 +358,6 @@ body {
     transform: translateY(-1px);
 }
 
-.sidebar .feedback-pill {
-    align-self: center;
-}
-
 .discord + .feedback-row {
     margin-top: 16px;
     text-align: center;

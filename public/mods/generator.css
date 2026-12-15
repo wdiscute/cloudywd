@@ -50,16 +50,22 @@ code {
   backdrop-filter: blur(8px);
   min-width: 0;
 }
-/* z-index: each .panel's blur makes its own layer, so without this the editor
+/* Left column: the sidebar with the Feedback pill under it.
+   z-index: each .panel's blur makes its own layer, so without this the editor
    (later in the page) would paint over (?) bubbles that stick out of the sidebar. */
-.sidebar { display: flex; flex-direction: column; gap: 20px; position: relative; z-index: 2; }
-/* Two-column layout: the sidebar sticks while the editor scrolls. It is capped to the visible
-   height (--view-h, set from the scroll area in the script) and scrolls on its own if it is
-   taller, so the Download panel is always reachable. */
+.side-col { display: flex; flex-direction: column; align-items: center; gap: 20px; min-width: 0; position: relative; z-index: 2; }
+.side-col > .feedback-pill { flex: none; }
+.sidebar { display: flex; flex-direction: column; gap: 20px; align-self: stretch; }
+/* Two-column layout: the left column sticks while the editor scrolls. It is capped to the visible
+   height (--view-h, set from the scroll area in the script), and the sidebar inside scrolls on its
+   own if it is taller, so the Download panel and the Feedback pill are always reachable. */
 @media (min-width: 861px) {
-  .sidebar {
+  .side-col {
     position: sticky; top: 20px;
     max-height: calc(var(--view-h, 100vh) - 40px);
+  }
+  .sidebar {
+    min-height: 0;
     overflow-y: auto;
     overflow-x: hidden; /* hidden (?) bubbles still take up width; no sideways scrollbar */
     scrollbar-width: thin;

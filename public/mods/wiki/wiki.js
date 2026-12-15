@@ -59,6 +59,12 @@
   var toggle = document.querySelector(".wiki-toggle");
   var page = document.querySelector(".wiki-page");
   var scroller = document.querySelector(".content");
+  // the sidebar's sticky height follows the scroll area, like the generators
+  function syncHeight() {
+    document.documentElement.style.setProperty("--view-h", scroller.clientHeight + "px");
+  }
+  window.addEventListener("resize", syncHeight);
+  syncHeight();
   var search = document.querySelector(".wiki-search input");
   var results = document.querySelector(".wiki-results");
 
