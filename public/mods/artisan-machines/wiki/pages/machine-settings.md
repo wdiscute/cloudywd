@@ -44,8 +44,7 @@ The mod only sets one machine, the {{item charging_rod}}. It uses a built-in [`s
       "processing_hours": 8,
       "result": [
         {
-          "chance": 1.0,
-          "stack": {
+          "stacks": {
             "identifier": "minecraft:diamond",
             "data_components_patch": { "minecraft:custom_name": "\"Battery\"" }
           }

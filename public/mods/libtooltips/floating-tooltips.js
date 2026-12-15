@@ -82,12 +82,6 @@
     ".lt-spin{position:relative;transform-style:preserve-3d}" +
     ".lt-spin canvas{position:absolute;left:0;top:0;image-rendering:pixelated}" +
     ".lt-spin .lt-text{backface-visibility:hidden;-webkit-backface-visibility:hidden}" +
-    // on/off button, bottom left
-    ".lt-toggle{position:fixed;left:16px;bottom:16px;z-index:10;padding:8px 16px;" +
-    "font:600 .95rem 'Outfit',system-ui,sans-serif;color:#f1ecff;cursor:pointer;" +
-    "background:rgba(255,255,255,.07);border:1px solid rgba(205,190,255,.28);border-radius:999px;" +
-    "-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);transition:background .15s,border-color .15s}" +
-    ".lt-toggle:hover{background:rgba(255,255,255,.14);border-color:rgba(205,190,255,.6)}" +
     // "Copied!" where a tooltip was clicked: floats up and fades
     ".lt-copied{position:fixed;left:0;top:0;z-index:21;pointer-events:none;user-select:none;" +
     "font:700 1.1rem 'Outfit',system-ui,sans-serif;color:#f1ecff;text-shadow:0 2px 6px rgba(0,0,0,.45);" +
@@ -609,26 +603,12 @@
       .catch(function () { showCopied(e.clientX, e.clientY, "Couldn't copy"); });
   });
 
-  // ---- On/off button (remembered in the browser) ------------------------------
+  // ---- Effects on/off (button from header.js) ---------------------------------
 
-  var OFF_KEY = "lt-floating-off";
-  var off = false;
-  try { off = localStorage.getItem(OFF_KEY) === "1"; } catch (e) {}
+  var off = document.documentElement.classList.contains("fx-off");
 
-  var toggle = document.createElement("button");
-  toggle.type = "button";
-  toggle.className = "lt-toggle";
-  function updateToggle() {
-    toggle.textContent = off ? "Show tooltips" : "Hide tooltips";
-    toggle.setAttribute("aria-pressed", off ? "true" : "false");
-  }
-  updateToggle();
-  document.body.appendChild(toggle);
-
-  toggle.addEventListener("click", function () {
-    off = !off;
-    try { localStorage.setItem(OFF_KEY, off ? "1" : "0"); } catch (e) {}
-    updateToggle();
+  document.addEventListener("fx-change", function () {
+    off = document.documentElement.classList.contains("fx-off");
     if (off)
     {
       floating.forEach(function (t) { t.el.remove(); });

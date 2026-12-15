@@ -14,14 +14,14 @@ Each entry is a block the Tapper can be placed on, and what it gives.
     "minecraft:oak_log": {
       "processing_hours": 48,
       "result": [
-        { "chance": 1.0, "stack": { "identifier": "minecraft:honey_bottle" } }
+        { "stacks": { "identifier": "minecraft:honey_bottle" } }
       ]
     },
     "minecraft:birch_log": {
       "processing_hours": 24,
       "result": [
-        { "chance": 1.0, "stack": { "identifier": "minecraft:sugar" } },
-        { "chance": 0.5, "stack": { "identifier": "minecraft:sugar" } }
+        { "stacks": { "identifier": "minecraft:sugar" } },
+        { "chance": 0.5, "stacks": { "identifier": "minecraft:sugar" } }
       ]
     }
   }
@@ -45,9 +45,22 @@ Each entry is a block that, when placed near the log, can make it grow something
 {
   "values": {
     "minecraft:oak_leaves": {
-      "result": { "identifier": "minecraft:brown_mushroom", "count": 2 },
-      "chance": 0.1,
+      "result": {
+        "stacks": { "identifier": "minecraft:brown_mushroom", "count": 2 },
+        "chance": 0.1,
+        "stop_on_success": true
+      },
       "priority": 1
+    },
+    "minecraft:azalea_leaves": {
+      "result": {
+        "stacks": [
+          { "identifier": "minecraft:glow_berries", "count": 3 },
+          { "identifier": "minecraft:moss_block" }
+        ],
+        "chance": 0.06
+      },
+      "priority": 4
     }
   }
 }
@@ -55,10 +68,13 @@ Each entry is a block that, when placed near the log, can make it grow something
 
 | Field | What it is |
 |---|---|
-| `result` | What grows (`identifier`, `count`, `data_components_patch`) |
-| `chance` | How much each of these blocks near the log adds to the chance of this harvest (0 to 1) |
-| `priority` | Harvests are tried from highest priority to lowest. The first one that succeeds grows |
+| `result` | What grows, in the same format as one entry of `chanced_results` in [machine recipes](machine-recipes/result-stacks) |
+| `result.chance` | How much each of these blocks near the log adds to the chance of this harvest (0 to 1) |
+| `result.stop_on_success` | When this harvest grows, harvests with a lower priority aren't rolled (optional, defaults to `false`) |
+| `priority` | Harvests are rolled from highest priority to lowest |
 
-Every `mushroom_log_hours` (24 by default), the log counts the blocks in its area. For each kind of block it found, highest priority first, it rolls `chance × number of blocks`. The first roll that succeeds is what grows. If none do, it tries again next time.
+Every `mushroom_log_hours` (24 by default), the log counts the blocks in its area. For each kind of block it found, highest priority first, it rolls `chance × number of blocks`. Every roll that succeeds grows, so one harvest can give the items of several blocks. A harvest with `stop_on_success` that grows ends the rolling there. If nothing grows, it tries again next time.
+
+<div class="wk-warn">Before 0.8, <code>chance</code> sat next to <code>result</code> and only the first harvest that succeeded grew. Datapacks made for 0.7 need the new format, and <code>"stop_on_success": true</code> on every entry to work the old way.</div>
 
 The area and the time between attempts are in the [config](config).

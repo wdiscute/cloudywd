@@ -83,16 +83,18 @@
     ".sc-game .end p{margin:8px 0 0;color:#a9c3de}" +
     ".sc-game .end .new{color:#ffd27c;font-weight:600}" +
     ".sc-game .end .hint{margin-top:18px;font-size:.9rem;opacity:.7}" +
-    // Best score button, bottom left (hidden while playing)
-    ".sc-best{position:fixed;left:16px;bottom:16px;z-index:10;" +
+    // Best score button, in header.js's bottom left corner (hidden while playing)
+    ".sc-best{" +
     "display:flex;align-items:center;gap:8px;padding:8px 16px 8px 12px;font:inherit;font-size:.95rem;font-weight:600;" +
     "color:#e6f0fa;background:rgba(255,255,255,.07);border:1px solid rgba(190,220,255,.28);border-radius:999px;" +
     "cursor:pointer;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);" +
     "transition:background .15s,border-color .15s,opacity .3s,visibility .3s}" +
     ".sc-best:hover{background:rgba(255,255,255,.16);border-color:rgba(210,232,255,.7)}" +
-    ".sc-best.center{left:50%;transform:translateX(-50%)}" +
+    ".sc-best.center{position:fixed;left:50%;bottom:16px;z-index:10;transform:translateX(-50%)}" +
     ".sc-best img{width:21px;height:21px;image-rendering:pixelated}" +
-    "body.sc-playing .sc-best{opacity:0;visibility:hidden}";
+    "body.sc-playing .sc-best,body.sc-playing .fx-corner{opacity:0;visibility:hidden}" +
+    // effects turned off (button from header.js)
+    "html.fx-off .sc-bubbles,html.fx-off .sc-best{display:none}";
   document.head.appendChild(style);
 
   var layer = document.createElement("div");
@@ -172,6 +174,7 @@
   }
 
   function spawn(x, y, offscreen, speedMul) {
+    if (document.documentElement.classList.contains("fx-off")) return;
     var img = document.createElement("img");
     img.src = SRC;
     img.alt = "";
@@ -341,7 +344,8 @@
       bestBtn.className = "sc-best" + (CENTER ? " center" : "");
       bestBtn.innerHTML = '<img src="' + SRC + '" alt=""><span></span>';
       bestBtn.addEventListener("click", function () { if (!game) startGame(); });
-      document.body.appendChild(bestBtn);
+      if (CENTER) document.body.appendChild(bestBtn);
+      else document.querySelector(".fx-corner").appendChild(bestBtn);
     }
     var best = loadBest();
     bestBtn.querySelector("span").textContent = "Best " + best;

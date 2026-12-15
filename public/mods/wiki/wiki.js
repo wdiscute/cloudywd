@@ -246,20 +246,38 @@
     });
     return out;
   }
+  // Artisan Machines chanced results, one entry per item: [{id, count, chance}].
+  // An entry is {stacks: stack or [stacks], chance (default 1), stop_on_success}; older packs use {stack, chance}.
+  // When an entry with stop_on_success rolls, the entries after it aren't rolled, so their chance
+  // is how likely they are to be reached times their own (same as the mod's JEI tooltip).
+  function chancedOutputs(list) {
+    var out = [], reach = 1;
+    (list || []).forEach(function (c) {
+      var chance = typeof c.chance === "number" ? c.chance : 1;
+      var stacks = c.stacks || c.stack || [];
+      if (!Array.isArray(stacks)) stacks = [stacks];
+      stacks.forEach(function (s) { if (s && s.identifier) out.push({ id: s.identifier, count: s.count || 1, chance: reach * chance }); });
+      if (c.stop_on_success) reach *= 1 - chance;
+    });
+    return out;
+  }
   // Machine recipes (Artisan Machines): ingredients -> machine + time -> results, each with a chance.
   // The machine is the recipe type (artisan_machines:loom is made in the Loom).
   // "required_upgrades": the machine needs one of these upgrades in it.
   function machineRecipeHtml(r) {
     var ins = grouped(r.ingredients || []).map(function (g) { return slot(g.v, g.n); });
-    var outs = grouped((r.chanced_results || []).map(function (c) {
-      return { id: c.stack.identifier, count: c.stack.count || 1, chance: c.chance };
-    })).map(function (g) {
+    var outs = grouped(chancedOutputs(r.chanced_results)).map(function (g) {
       var c = g.v;
       return '<span class="wk-out-slot">' + slot({ item: c.id }, c.count * g.n) +
         (c.chance < 1 ? '<span class="wk-chance">' + Math.round(c.chance * 1000) / 10 + "%</span>" : "") + "</span>";
     });
     var machine = ITEMS[r.type] ? '<a class="wk-machine"' + linkAttrs(r.type) + ' title="' + esc(itemName(r.type)) + '">' + icon(r.type) + "</a>" : "";
     var req = (r.required_upgrades || []).map(function (u) { return options(u).map(chip).join(" or "); });
+    // "upgrades": effects the machine has while this recipe runs, named from their type ("artisan_machines:preserve_quality" -> "Preserve quality")
+    var fx = (r.upgrades || []).map(function (u) {
+      var name = String(u.type || "").split(":").pop().replace(/_/g, " ");
+      return "<code>" + esc(name.charAt(0).toUpperCase() + name.slice(1)) + "</code>";
+    });
     return '<div class="wk-recipe machine">' +
       '<div class="wk-recipe-body">' +
         '<div class="wk-in">' + ins.join("") + "</div>" +
@@ -268,6 +286,7 @@
         '<div class="wk-out">' + outs.join("") + "</div>" +
       "</div>" +
       (req.length ? '<p class="wk-requires">Needs upgrade: ' + req.join(", ") + "</p>" : "") +
+      (fx.length ? '<p class="wk-requires">Upgrades while working: ' + fx.join(", ") + "</p>" : "") +
       "</div>";
   }
   function recipeHtml(r) {
@@ -681,7 +700,7 @@
       html += "<h2>Used to make</h2>";
       var outs = [];
       used.forEach(function (rc) {
-        var os = rc.chanced_results ? rc.chanced_results.map(function (c) { return c.stack.identifier; }) : resultList(rc).map(function (o) { return o.id; });
+        var os = rc.chanced_results ? chancedOutputs(rc.chanced_results).map(function (c) { return c.id; }) : resultList(rc).map(function (o) { return o.id; });
         os.forEach(function (o) { if (o && outs.indexOf(o) < 0 && o !== id) outs.push(o); });
       });
       html += used.length <= 4 ? '<div class="wk-recipes">' + used.map(recipeHtml).join("") + "</div>" : grid(outs);
@@ -996,14 +1015,14 @@
       var outs = resultList(r).map(function (o) { return o.id; }).filter(Boolean), out = outs[0];
       outs.forEach(function (o) { if ((MADE_BY[o] = MADE_BY[o] || []).indexOf(r) < 0) MADE_BY[o].push(r); });
       // machine recipes (Artisan Machines) can make several things
-      (r.chanced_results || []).forEach(function (c) {
-        var o = c.stack && c.stack.identifier;
-        if (o && (MADE_BY[o] = MADE_BY[o] || []).indexOf(r) < 0) MADE_BY[o].push(r);
+      chancedOutputs(r.chanced_results).forEach(function (c) {
+        var o = c.id;
+        if (o &&(MADE_BY[o] = MADE_BY[o] || []).indexOf(r) < 0) MADE_BY[o].push(r);
       });
       var used = [];
       (function walk(v, key) {
-        // required_upgrades aren't used up by the recipe, so they don't count as "Used to make"
-        if (!v || typeof v !== "object" || key === "result" || key === "chanced_results" || key === "required_upgrades") return;
+        // required_upgrades and upgrades aren't used up by the recipe, so they don't count as "Used to make"
+        if (!v || typeof v !== "object" || key === "result" || key === "chanced_results" || key === "required_upgrades" || key === "upgrades") return;
         if (Array.isArray(v)) return v.forEach(function (x) { walk(x); });
         if (v.item || v.tag) options(v).forEach(function (i) { if (used.indexOf(i) < 0) used.push(i); });
         for (var k in v) if (k !== "item" && k !== "tag") walk(v[k], k);

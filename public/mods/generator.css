@@ -260,6 +260,13 @@ button.danger.icon { color: #ff7a7a; }
 .fish-row.dragging { opacity: .4; }
 .fish-row.drop-before { box-shadow: 0 -2px 0 var(--focus); }
 .fish-row.drop-after { box-shadow: 0 2px 0 var(--focus); }
+/* result cards dragged by their head */
+.card .drag-head[title] { cursor: grab; }
+.card .drag-grip { display: flex; align-items: center; justify-content: center; flex: 0 0 auto; margin-right: 4px; color: var(--muted); }
+.card .drag-head[title]:hover .drag-grip { color: var(--text); }
+.card.dragging { opacity: .4; }
+.card.drop-before { box-shadow: 0 -3px 0 var(--focus); }
+.card.drop-after { box-shadow: 0 3px 0 var(--focus); }
 .fish-item {
   flex: 1 1 auto;
   min-width: 0;

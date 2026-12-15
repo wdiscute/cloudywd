@@ -16,7 +16,7 @@ The mod's own example recipes live in the `artisan_machines` namespace. To remov
     { "item": "minecraft:string" }
   ],
   "chanced_results": [
-    { "chance": 1.0, "stack": { "identifier": "minecraft:white_wool", "count": 4 } }
+    { "stacks": { "identifier": "minecraft:white_wool", "count": 4 } }
   ],
   "processing_hours": 8,
   "required_upgrades": [],
@@ -32,16 +32,25 @@ The mod's own example recipes live in the `artisan_machines` namespace. To remov
 |---|---|
 | `type` | Which machine makes it, written as `artisan_machines:` followed by the machine (see the list below) |
 | `ingredients` | Everything the recipe uses. One entry per item, so four string is four entries. Each is a normal ingredient, either `{ "item": "..." }` or `{ "tag": "..." }` |
-| `chanced_results` | What the machine gives. Each entry has a `chance` (0 to 1) and a `stack` |
+| `chanced_results` | What the machine gives. Each entry has `stacks`, and optionally a `chance` and `stop_on_success` (see below) |
 | `processing_hours` | How long it takes, in in-game hours (24 = one day, 1 hour = 50 seconds) |
 | `required_upgrades` | Ingredients for upgrades the machine must have inside. Leave empty (`[]`) for none |
 | `rank` | Which recipe wins when several could start. Higher goes first |
+| `upgrades` | Upgrade effects the machine has while this recipe runs (optional, see [Recipe upgrades](machine-recipes/recipe-upgrades)) |
 
-All six fields are required.
+All fields except `upgrades` are required.
 
 ### Result stacks
 
-Each `stack` in `chanced_results` has these fields.
+Each entry in `chanced_results` has these fields.
+
+| Field | What it is |
+|---|---|
+| `stacks` | The items it gives. One stack, or a list of stacks that are all given together |
+| `chance` | 0 to 1 (optional, defaults to 1) |
+| `stop_on_success` | When this entry rolls, the entries after it aren't rolled (optional, defaults to `false`) |
+
+Each stack in `stacks` has these fields.
 
 | Field | What it is |
 |---|---|
@@ -49,32 +58,55 @@ Each `stack` in `chanced_results` has these fields.
 | `count` | How many (optional, defaults to 1) |
 | `data_components_patch` | Data components to put on the item (optional), e.g. a custom name |
 
-Every entry is rolled on its own, so a recipe can give several things, each with its own chance.
+Every entry is rolled on its own, in order, so a recipe can give several things, each with its own chance.
 
 ```json
 "chanced_results": [
   {
-    "chance": 0.7,
-    "stack": {
-      "identifier": "minecraft:cobblestone"
-    }
+    "stacks": { "identifier": "minecraft:bone", "count": 3 }
   },
   {
-    "chance": 0.3,
-    "stack": {
-      "identifier": "minecraft:raw_copper"
-    }
-  },
-  {
-    "chance": 0.01,
-    "stack": {
-      "identifier": "minecraft:diamond"
-    }
+    "chance": 0.5,
+    "stacks": [
+      { "identifier": "minecraft:bone_meal", "count": 2 },
+      { "identifier": "minecraft:string" }
+    ]
   }
 ]
 ```
 
+{{recipe minecraft:bone}}
+
+### Stop on success
+
+An entry with `"stop_on_success": true` ends the rolling when it succeeds, so the entries after it are skipped. Put the rarest entry first and the most common last to give exactly one of them.
+
+```json
+"chanced_results": [
+  {
+    "chance": 0.01,
+    "stacks": { "identifier": "minecraft:diamond" },
+    "stop_on_success": true
+  },
+  {
+    "chance": 0.3,
+    "stacks": { "identifier": "minecraft:raw_copper" },
+    "stop_on_success": true
+  },
+  {
+    "stacks": [
+      { "identifier": "minecraft:cobblestone" },
+      { "identifier": "minecraft:deepslate" }
+    ]
+  }
+]
+```
+
+Here a diamond is a 1% roll. If it misses, raw copper is a 30% roll. If that misses too, the cobblestone and deepslate are always given. The chances shown on the wiki and in JEI already count the entries above that can stop the rolling.
+
 {{recipe minecraft:raw_copper}}
+
+<div class="wk-warn">Before 0.8, each entry had a single <code>stack</code> and a required <code>chance</code>. Datapacks made for 0.7 need <code>stack</code> renamed to <code>stacks</code>.</div>
 
 ## Machine types
 
@@ -121,3 +153,31 @@ When a player (or a [hopper](hoppers)) uses an item on an idle machine, this is 
 ```
 
 {{recipe minecraft:hay_block}}
+
+## Recipe upgrades
+
+`upgrades` gives the machine upgrade effects for as long as this recipe runs, with no upgrade item. They work together with the machine's own upgrades and go away when the recipe is harvested. Each entry is an effect in the same format as in [Upgrade Types](upgrade-types).
+
+```json
+{
+  "type": "artisan_machines:fish_smoker",
+  "ingredients": [
+    { "item": "minecraft:cod" }
+  ],
+  "chanced_results": [
+    { "stacks": { "identifier": "minecraft:cooked_cod" } }
+  ],
+  "processing_hours": 1,
+  "required_upgrades": [],
+  "rank": 0,
+  "upgrades": [
+    { "type": "artisan_machines:preserve_quality" }
+  ]
+}
+```
+
+{{recipe minecraft:cooked_cod}}
+
+The mod's own Fish Smoker recipes use this, so smoked fish keeps the quality of the fish put in (with the Quality Food mod).
+
+<div class="wk-warn">Effects that only do something while the machine is idle, like <code>start_recipe</code>, do nothing here, as the machine is already working.</div>

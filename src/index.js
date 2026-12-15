@@ -111,6 +111,14 @@ async function wikiPage(request, env, base, rest) {
         .transform(new Response(index.body, { status: 200, headers: index.headers }));
 }
 
+//common slurs, only when typed out in full as their own word (plurals too)
+const SLURS = /\b(nigg(?:er|a|ers|as|az)|faggots?|fags?|dykes?|trann(?:y|ies)|retard(?:s|ed)?|chinks?|spics?|kikes?|wetbacks?|gooks?)\b/gi;
+
+//each letter of a slur becomes a *, escaped so discord shows it instead of reading it as italics
+function censor(text) {
+    return text.replace(SLURS, o => "\\*".repeat(o.length));
+}
+
 // The webhook URL is the DISCORD_WEBHOOK secret (.dev.vars locally, wrangler secret on the live site)
 async function feedback(request, env) {
     if (request.method !== "POST") return new Response("Method not allowed", { status: 405 });
@@ -121,12 +129,12 @@ async function feedback(request, env) {
     // "website" is a hidden field only bots fill in: they're told it worked and nothing is sent
     if (field("website", 200)) return Response.json({ ok: true });
 
-    const message = field("message", 3000);
+    const message = censor(field("message", 3000));
     if (!message) return Response.json({ error: "The message is empty." }, { status: 400 });
     const type = field("type", 40) || "Feedback";
     const mod = field("mod", 60) || "cloudywd.dev";
-    const name = field("name", 80);
-    const contact = field("contact", 150);
+    const name = censor(field("name", 80));
+    const contact = censor(field("contact", 150));
     //embed colour per mod (same as the header's MODS colours in public/mods/header.js)
     const colors = {
         "cloudywd.dev": 0xc8ccd6,

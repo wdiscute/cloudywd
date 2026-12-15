@@ -18,6 +18,8 @@
     ".sc-light{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden;" +
     "-webkit-mask-image:linear-gradient(to bottom,#000 0,rgba(0,0,0,.6) 35%,transparent 80%);" +
     "mask-image:linear-gradient(to bottom,#000 0,rgba(0,0,0,.6) 35%,transparent 80%)}" +
+    // effects turned off (button from header.js)
+    "html.fx-off .sc-light{display:none}" +
     // faint band right at the surface
     ".sc-surface{position:absolute;left:0;right:0;top:0;height:90px;" +
     "background:linear-gradient(to bottom,rgba(190,225,255,.12),transparent);" +
@@ -25,7 +27,9 @@
     "@keyframes sc-surface{from{opacity:.6}to{opacity:1}}" +
     ".sc-ray{position:absolute;top:-10vh;height:130vh;transform-origin:top center;" +
     "background:linear-gradient(to bottom,rgba(200,232,255,.22),rgba(170,215,255,.06) 50%,transparent);" +
-    "filter:blur(10px);mix-blend-mode:screen;" +
+    // soft side edges (a blur filter here made Firefox lag)
+    "-webkit-mask-image:linear-gradient(to right,transparent,#000 20px,#000 calc(100% - 20px),transparent);" +
+    "mask-image:linear-gradient(to right,transparent,#000 20px,#000 calc(100% - 20px),transparent);" +
     "animation-name:sc-sway,sc-shimmer;animation-timing-function:ease-in-out;" +
     "animation-iteration-count:infinite;animation-direction:alternate}" +
     // the angle stays fixed; rays only drift side to side
@@ -50,7 +54,7 @@
     // spread across the width (a bit past the edges since they lean)
     var left = -10 + (i + Math.random() * 0.8) / RAYS * 115;
     ray.style.left = left + "%";
-    ray.style.width = (30 + Math.random() * 90) + "px";
+    ray.style.width = (50 + Math.random() * 90) + "px";
     ray.style.setProperty("--a", TILT + "deg");
     ray.style.setProperty("--o", (0.4 + Math.random() * 0.6).toFixed(2));
     ray.style.animationDuration = (25 + Math.random() * 20) + "s," + (15 + Math.random() * 15) + "s";

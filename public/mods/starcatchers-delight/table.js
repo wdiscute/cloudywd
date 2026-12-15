@@ -102,10 +102,13 @@
     ".sd-drag{position:fixed;left:0;top:0;z-index:30;width:" + SIZE + "px;height:" + SIZE + "px;pointer-events:none;filter:drop-shadow(0 6px 8px rgba(0,0,0,.45))}" +
     "html.sd-dragging,html.sd-dragging *{cursor:grabbing!important}" +
     ".sd-fly{position:fixed;left:0;top:0;z-index:20;width:" + SIZE + "px;height:" + SIZE + "px;pointer-events:none;transition:transform .6s cubic-bezier(.5,-.3,.7,1),opacity .6s}" +
-    ".sd-count{position:fixed;left:16px;bottom:16px;z-index:10;display:flex;align-items:center;gap:8px;padding:8px 16px 8px 12px;font-size:.95rem;font-weight:600;" +
+    // counter, in header.js's bottom left corner
+    ".sd-count{display:flex;align-items:center;gap:8px;padding:8px 16px 8px 12px;font-size:.95rem;font-weight:600;" +
     "color:#fff3e6;background:rgba(255,255,255,.07);border:1px solid rgba(255,215,185,.28);border-radius:999px;" +
     "-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);user-select:none;transition:transform .15s}" +
     ".sd-count.bump{transform:scale(1.12)}" +
+    // effects turned off (button from header.js)
+    "html.fx-off .sd-layer,html.fx-off .sd-count{display:none}" +
     ".sd-count img{width:24px;height:24px}" +
     ".sd-plus{position:fixed;left:0;top:0;z-index:21;pointer-events:none;user-select:none;font-size:1.3rem;font-weight:700;color:#ffd6b8;" +
     "text-shadow:0 2px 6px rgba(0,0,0,.45);animation:sd-plus .9s ease-out forwards}" +
@@ -296,6 +299,7 @@
   var nextLeft = Math.random() < 0.5;
   function spawn(x) {
     if (goods.length >= MAX_GOODS) return;
+    if (document.documentElement.classList.contains("fx-off")) return;
     var id = randomIngredient();
     var fish = id === "fish" ? FISH[Math.floor(Math.random() * FISH.length)] : null;
     var fromLeft = nextLeft;
@@ -439,7 +443,7 @@
       counter.className = "sd-count";
       counter.setAttribute("role", "status");
       counter.innerHTML = '<img src="' + (src || ICONS + RECIPES[0].out + ".png") + '" alt=""><span></span>';
-      document.body.appendChild(counter);
+      document.querySelector(".fx-corner").appendChild(counter);
     }
     if (src) counter.querySelector("img").src = src;
     counter.querySelector("span").textContent = total.toLocaleString();

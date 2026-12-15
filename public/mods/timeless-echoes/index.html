@@ -103,6 +103,8 @@ body::after{
 @keyframes te-height-a{from{-webkit-mask-size:100% 60%;mask-size:100% 60%}to{-webkit-mask-size:100% 150%;mask-size:100% 150%}}
 @keyframes te-height-b{from{-webkit-mask-size:100% 130%;mask-size:100% 130%}to{-webkit-mask-size:100% 50%;mask-size:100% 50%}}
 @media (prefers-reduced-motion:reduce){body::before,body::after{animation:none}}
+/* effects turned off (button from header.js) */
+html.fx-off body::before,html.fx-off body::after{display:none}
 /* floating gleemslate pillars on both sides (built by pillars.js). Each block is a cube of
    four (or five, at the ends) faces showing the first frame of the animated texture. */
 .te-pillars{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden;perspective:1400px}
@@ -125,6 +127,7 @@ body::after{
 @keyframes te-float{from{transform:translateY(-22px)}to{transform:translateY(22px)}}
 @media (max-width:1100px){.te-pillars{display:none}}
 @media (prefers-reduced-motion:reduce){.te-float{animation:none}}
+html.fx-off .te-pillars{display:none}
 h1{background:linear-gradient(180deg,#ffffff 0%,#e3d3ff 50%,#a57fe0 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 22px rgba(200,160,255,.35))}
 .tag{color:#bfaedb}
 .btn{background:rgba(40,30,60,.35);border-color:rgba(200,170,255,.28)}

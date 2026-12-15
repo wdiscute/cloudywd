@@ -90,7 +90,7 @@
     "diamond_from_crystalarium", "dragon_breath_from_ancient_cask", "dragon_breath_from_ancient_cask_upgraded",
     "emerald_from_crystalarium", "hay_block_from_dehydrator", "hay_block_from_dehydrator_upgraded",
     "honey_bottle_from_espresso_machine", "honey_bottle_from_oil_maker", "milk_bucket_from_mayonnaise_machine",
-    "potion_from_wine_keg", "raw_copper_from_recycling_machine", "sea_pickle_from_preserves_jar",
+    "potion_from_wine_keg", "diamond_from_recycling_machine", "sea_pickle_from_preserves_jar",
     "sea_pickle_from_preserves_jar_upgraded", "slime_ball_from_deluxe_worm_farm", "sweet_berries_from_aging_cask",
     "wheat_seeds_from_seed_maker", "white_wool_from_loom", "yellow_wool_from_cheese_press"];
 
@@ -236,7 +236,8 @@
   // the player types their own.
   function autoRecipePath(d) {
     var first = (d.chanced_results || [])[0];
-    var item = first && first.stack && first.stack.identifier;
+    var stack = first && chancedEntry(first).stacks[0];
+    var item = stack && stack.identifier;
     var result = String(item || "").split(":").pop().replace(/[^a-z0-9_.\-]+/g, "_");
     var machine = String(d.type || "").split(":").pop();
     var p = (result || "new") + "_from_" + (machine || "machine");
@@ -246,7 +247,7 @@
   function newEntry(kind) {
     switch (kind) {
       case "recipe": {
-        var d = { type: RECIPE_MACHINES[0][0], ingredients: [], chanced_results: [], processing_hours: 24, required_upgrades: [], rank: 0 };
+        var d = { type: RECIPE_MACHINES[0][0], ingredients: [], chanced_results: [], processing_hours: 24, required_upgrades: [], rank: 0, upgrades: [] };
         return { kind: kind, path: uniquePath(autoRecipePath(d)), pathAuto: true, data: d };
       }
       case "upgrade": return { kind: kind, key: "", data: { machines: [], upgrades: [] } };
@@ -256,7 +257,7 @@
         return { kind: kind, key: free || MACHINES[0][0], data: { upgrade_slots: 1, can_use_repeated_upgrades: false, base_upgrades: [] } };
       }
       case "tapper": return { kind: kind, key: "", data: { processing_hours: 24, result: [] } };
-      case "mushroom": return { kind: kind, key: "", data: { result: { identifier: "", count: 1 }, chance: 0.1, priority: 1 } };
+      case "mushroom": return { kind: kind, key: "", data: { result: newChanced(0.1), priority: 1 } };
       case "fuel": return { kind: kind, key: "", data: { charges: 8 } };
     }
   }
@@ -568,25 +569,84 @@
     return labelled({ label: nbt ? "NBT (JSON)" : "Components (JSON)", tip: true, hint: nbt ? NBT_HINT : PATCH_HINT }, box);
   }
 
-  // Results with a chance each: [{chance, stack: {identifier, count}}] (the mod's ChancedStack)
+  // The mod's ChancedStack: {chance, stacks, stop_on_success}. In the editor `stacks` is always a list.
+  // The mod also reads a single stack for `stacks`, and leaves out chance (1) and stop_on_success (false).
+  // Before 0.8 it was {chance, stack}; those (from saved state or imported packs) are turned into the new form.
+  function chancedEntry(c) {
+    if (c.stack !== undefined && c.stacks === undefined) { c.stacks = c.stack; delete c.stack; }
+    if (!c.stacks || typeof c.stacks !== "object") c.stacks = [];
+    if (!Array.isArray(c.stacks)) c.stacks = [c.stacks];
+    if (c.chance === undefined) c.chance = 1;
+    return c;
+  }
+  // Mushroom Log data: {result: ChancedStack, priority}. Before 0.8 it was {result: stack, chance, priority},
+  // and only the first harvest that grew counted, the same as stop on success.
+  function mushroomData(d) {
+    if (!d.result || typeof d.result !== "object") d.result = newChanced(0.1);
+    if (d.result.stacks === undefined && d.result.stack === undefined) {
+      d.result = { chance: d.chance === undefined ? 0.1 : d.chance, stacks: [d.result], stop_on_success: true };
+      delete d.chance;
+    }
+    chancedEntry(d.result);
+    return d;
+  }
+  function newChanced(chance) { return { chance: chance, stacks: [{ identifier: "", count: 1 }], stop_on_success: false }; }
+
+  // One chanced result: its chance, stop on success, and the items it gives.
+  // f.chanceLabel / f.chanceHint replace the chance field's label and tip (the Mushroom Log's chance is per block).
+  function chancedFields(item, f, head) {
+    chancedEntry(item);
+    var card = el("div", { class: "card" }, head ? [head] : []);
+    card.appendChild(el("div", { class: "grid" }, [
+      labelled({ label: f.chanceLabel || "Chance", tip: true, hint: f.chanceHint || CHANCE_HINT + "\n\nEvery result is rolled on its own, in order." },
+        numberInput(item, "chance", true)),
+      boolInput(item, "stop_on_success", { label: "Stop on success", tip: true, hint: f.stopHint ||
+        "When this result rolls, the results after it aren't rolled.\n\nPut the rarest result first to give only one of them." })
+    ]));
+    var items = item.stacks;
+    card.appendChild(listEditor({ label: "Items", tip: true, hint: "Everything here is given together when the result rolls." }, items, function (stack, j, remove) {
+      if (stack.count === undefined) stack.count = 1;
+      var count = numberInput(stack, "count", false);
+      count.setAttribute("aria-label", "Count");
+      count.style.flex = "0 0 84px";
+      return el("div", null, [
+        el("div", { class: "row" }, [textInput(stack, "identifier", { type: "id", placeholder: "minecraft:white_wool", onSet: j === 0 ? f.onItem : null }),
+          count, removeButton(remove, "item")]),
+        componentsField(stack)
+      ]);
+    }, addButton("Add item", function () { items.push({ identifier: "", count: 1 }); rerender(); })));
+    return card;
+  }
+
+  // Results with a chance each: [ChancedStack]. Cards are dragged by their head to change the order
+  // (the order matters for stop on success).
   function chancedListEditor(obj, f) {
     if (!Array.isArray(obj[f.k])) obj[f.k] = [];
     var arr = obj[f.k];
-    return listEditor(f, arr, function (item, i, remove) {
-      if (!item.stack || typeof item.stack !== "object") item.stack = { identifier: "" };
-      if (item.stack.count === undefined) item.stack.count = 1;
-      var card = el("div", { class: "card" }, [
-        el("div", { class: "card-head" }, [el("span", { class: "title", text: "#" + (i + 1) }), removeButton(remove, "result")])
-      ]);
-      card.appendChild(el("div", { class: "grid" }, [
-        labelled({ label: "Item", tip: true, hint: "The item id, e.g. `minecraft:white_wool`." },
-          textInput(item.stack, "identifier", { type: "id", onSet: f.onItem })),
-        labelled({ label: "Count" }, numberInput(item.stack, "count", false)),
-        labelled({ label: "Chance", tip: true, hint: CHANCE_HINT + "\n\nEvery result is rolled on its own." }, numberInput(item, "chance", true))
-      ]));
-      card.appendChild(componentsField(item.stack));
-      return card;
-    }, addButton(f.addLabel || "Add result", function () { arr.push({ chance: 1, stack: { identifier: "", count: 1 } }); rerender(); }));
+    var wrap = listEditor(f, arr, function (item, i, remove) {
+      var grip = null;
+      if (arr.length > 1) {
+        grip = el("span", { class: "drag-grip" });
+        grip.innerHTML = ICONS.grip;
+      }
+      var head = el("div", { class: "card-head drag-head", title: arr.length > 1 ? "Drag to change the order" : null },
+        [grip, el("span", { class: "title", text: "#" + (i + 1) }), removeButton(remove, "result")]);
+      return chancedFields(item, f, head);
+    }, addButton(f.addLabel || "Add result", function () { arr.push(newChanced(1)); rerender(); }));
+    var itemsEl = wrap.querySelector(":scope > .items");
+    if (itemsEl && arr.length > 1) Array.prototype.forEach.call(itemsEl.children, function (card, i) {
+      makeRowDraggable(itemsEl, card, i, function (from, to) {
+        arr.splice(to, 0, arr.splice(from, 1)[0]);
+        rerender();
+      });
+      // only drag from the head, so text in the card's boxes can still be selected
+      card.setAttribute("draggable", "false");
+      var head = card.querySelector(".drag-head");
+      head.addEventListener("mousedown", function (ev) { if (!ev.target.closest("button")) card.setAttribute("draggable", "true"); });
+      card.addEventListener("mouseup", function () { card.setAttribute("draggable", "false"); });
+      card.addEventListener("dragend", function () { card.setAttribute("draggable", "false"); });
+    });
+    return wrap;
   }
 
   // Item stacks: [{id, count}] (vanilla item stack format, used by the add-to-result effects)
@@ -707,10 +767,19 @@
     if (currentVersion().nbt && out && out.count !== undefined) { out.Count = out.count; delete out.count; }
     return out;
   }
+  // A ChancedStack the way the mod writes it: a single stack on its own, stop_on_success only when on.
+  function exportChanced(c) {
+    chancedEntry(c);
+    var out = { chance: c.chance, stacks: c.stacks.length === 1 ? clone(c.stacks[0]) : clone(c.stacks) };
+    if (c.stop_on_success) out.stop_on_success = true;
+    return out;
+  }
+  function exportChancedList(list) { return (list || []).map(exportChanced); }
   function exportEffects(list) {
     return (list || []).map(function (fx) {
       var out = clone(fx);
       if (Array.isArray(out.stacks)) out.stacks = fx.stacks.map(exportStack);
+      if (Array.isArray(out.result)) out.result = exportChancedList(fx.result);
       if (Array.isArray(out.transmutations)) out.transmutations = fx.transmutations.map(function (t) {
         return { chance: t.chance, original: exportIngredient(t.original), transmuted: exportStack(t.transmuted) };
       });
@@ -724,13 +793,17 @@
     var out = clone(e.data);
     if (e.kind === "upgrade") out.upgrades = exportEffects(e.data.upgrades);
     if (e.kind === "settings") out.base_upgrades = exportEffects(e.data.base_upgrades);
+    if (e.kind === "tapper") out.result = exportChancedList(e.data.result);
+    if (e.kind === "mushroom") out = { result: exportChanced(mushroomData(e.data).result), priority: e.data.priority };
     return out;
   }
 
-  // The recipe file, in the field order the mod's own recipes use.
+  // The recipe file, in the field order the mod's own recipes use. `upgrades` is optional, so it's left out when empty.
   function recipeJson(d) {
-    return { type: d.type, chanced_results: d.chanced_results, ingredients: (d.ingredients || []).map(exportIngredient),
+    var out = { type: d.type, chanced_results: exportChancedList(d.chanced_results), ingredients: (d.ingredients || []).map(exportIngredient),
       processing_hours: d.processing_hours, rank: d.rank, required_upgrades: (d.required_upgrades || []).map(exportIngredient) };
+    if ((d.upgrades || []).length) out.upgrades = exportEffects(d.upgrades);
+    return out;
   }
   function recipeFile(ns, name) { return "data/" + ns + "/" + currentVersion().recipeDir + "/" + name + ".json"; }
   // A recipe file that turns a recipe off: Forge and NeoForge skip a recipe whose condition never passes.
@@ -856,15 +929,19 @@
     var ingredients = [ingredientsEditor(d, { label: "Ingredients", alert: "ingredients", tip: true,
       hint: "Everything the recipe uses. The machine takes all of it from the player's inventory at once.\n\nType an item id, or a #tag for any item in that tag." })];
     var results = [chancedListEditor(d, { k: "chanced_results", label: "Results", alert: "results", addLabel: "Add result", onItem: syncPath, tip: true,
-      hint: "What the machine gives when harvested. Every result is rolled on its own." })];
+      hint: "What the machine gives when harvested. Every result is rolled on its own, in order, until one with stop on success rolls." })];
     var upgrades = [ingredientListEditor(d, { k: "required_upgrades", label: "Upgrades needed", addLabel: "Add upgrade", tip: true,
       hint: "The machine must have an upgrade matching each of these inside, or the recipe won't start.\n\nLeave empty for none." })];
+    var effects = [effectListEditor(d, { k: "upgrades", label: "Effects", tip: true,
+      hint: "Upgrade effects the machine has while this recipe runs, on top of its own upgrades. They go away when the recipe is harvested.\n\n" +
+        "Effects that only work on an idle machine, like Start recipe, do nothing here.\n\nLeave empty for none." })];
 
     return [fileRow,
       section("main", "Recipe", main),
       section("ingredients", "Ingredients", ingredients),
       section("results", "Results", results),
-      section("upgrades", "Upgrades needed", upgrades)];
+      section("upgrades", "Upgrade Items Needed", upgrades),
+      section("recipe_effects", "Recipe upgrades", effects)];
   }
 
   function mapEntryEditor(e) {
@@ -896,19 +973,17 @@
       out.push(section("main", "Tapper", [fieldsGrid(d, [
         { k: "processing_hours", label: "Processing hours", type: "int", tip: true, hint: HOURS_HINT + "\n\nHow long each harvest takes." }
       ]), chancedListEditor(d, { k: "result", label: "Results", alert: "results", addLabel: "Add result", tip: true,
-        hint: "What the Tapper gives each harvest. Every result is rolled on its own." })]));
+        hint: "What the Tapper gives each harvest. Every result is rolled on its own, in order, until one with stop on success rolls." })]));
     } else if (e.kind === "mushroom") {
-      if (!d.result || typeof d.result !== "object") d.result = { identifier: "", count: 1 };
-      if (d.result.count === undefined) d.result.count = 1;
+      mushroomData(d);
       out.push(section("main", "Mushroom Log", [el("div", { class: "grid" }, [
-        labelled({ label: "Grows", tip: true, alert: "result", hint: "The item that grows, e.g. `minecraft:brown_mushroom`." },
-          textInput(d.result, "identifier", { type: "id" })),
-        labelled({ label: "Count" }, numberInput(d.result, "count", false)),
-        labelled({ label: "Chance per block", tip: true, hint: "How much each of these blocks near the log adds to the chance of this harvest.\n\n0.1 with 5 blocks nearby is a 50% chance." },
-          numberInput(d, "chance", true)),
-        labelled({ label: "Priority", tip: true, hint: "Harvests are tried from the highest priority to the lowest. The first one that succeeds grows." },
+        labelled({ label: "Priority", tip: true, hint: "Harvests are rolled from the highest priority to the lowest. Every one that succeeds grows." },
           numberInput(d, "priority", false))
-      ]), componentsField(d.result)]));
+      ]), el("span", { class: "field-label" }, ["Grows", alertSlot("result")]), chancedFields(d.result, {
+        chanceLabel: "Chance per block",
+        chanceHint: "How much each of these blocks near the log adds to the chance of this harvest.\n\n0.1 with 5 blocks nearby is a 50% chance.",
+        stopHint: "When this harvest grows, harvests with a lower priority aren't rolled.\n\nTurn it on for every block to grow only one harvest at a time."
+      })]));
     } else if (e.kind === "fuel") {
       out.push(section("main", "Hopper fuel", [fieldsGrid(d, [
         { k: "charges", label: "Charges", type: "int", tip: true, hint: "How many times a hopper can fill or empty a machine with one of this item." }
@@ -1049,12 +1124,16 @@
     if (!ing || typeof ing !== "object") return true;
     return ing.tag !== undefined ? !ID_RE.test(ing.tag) : !ID_RE.test(ing.item || "");
   }
+  // A result with no items, or an item id that isn't valid
   function badChanced(list) {
-    return (list || []).some(function (c) { return !c.stack || !ID_RE.test(c.stack.identifier || ""); });
+    return (list || []).some(function (c) {
+      var stacks = chancedEntry(c).stacks;
+      return !stacks.length || stacks.some(function (s) { return !s || !ID_RE.test(s.identifier || ""); });
+    });
   }
   // A result whose Components box holds invalid JSON
   function badPatches(list) {
-    return (list || []).some(function (c) { return c.stack && badRaw.has(c.stack); });
+    return (list || []).some(function (c) { return chancedEntry(c).stacks.some(function (s) { return badRaw.has(s); }); });
   }
   var PATCH_ERROR = "A result's components are not valid JSON.";
   function chanceOutOfRange(list) {
@@ -1107,6 +1186,7 @@
       if (badPatches(d.chanced_results)) add("results", PATCH_ERROR);
       if (chanceOutOfRange(d.chanced_results)) add("results", "Chances should be between 0 and 1.", true);
       if ((d.required_upgrades || []).some(badIngredient)) add("general", "An upgrade needed is empty or not a valid id or #tag.");
+      (d.upgrades || []).forEach(function (fx) { effectIssues(fx, add); });
       if (typeof d.processing_hours === "number" && d.processing_hours < 1) add("general", "Processing hours under 1 finish straight away.", true);
       return out;
     }
@@ -1126,9 +1206,10 @@
       if (badPatches(d.result)) add("results", PATCH_ERROR);
       if (chanceOutOfRange(d.result)) add("results", "Chances should be between 0 and 1.", true);
     } else if (e.kind === "mushroom") {
-      if (!d.result || !ID_RE.test(d.result.identifier || "")) add("result", "The item that grows is missing or not valid.");
-      if (d.result && badRaw.has(d.result)) add("result", "The components are not valid JSON.");
-      if (typeof d.chance === "number" && (d.chance < 0 || d.chance > 1)) add("general", "The chance should be between 0 and 1.", true);
+      mushroomData(d);
+      if (badChanced([d.result])) add("result", "An item that grows is missing or not valid.");
+      if (badPatches([d.result])) add("result", "The components are not valid JSON.");
+      if (chanceOutOfRange([d.result])) add("general", "The chance should be between 0 and 1.", true);
     } else if (e.kind === "fuel") {
       if (typeof d.charges === "number" && d.charges < 1) add("general", "Fuel needs at least 1 charge.");
     }
@@ -1307,6 +1388,7 @@
   function importRecipe(d) {
     d.ingredients = (d.ingredients || []).map(importIngredient);
     d.required_upgrades = (d.required_upgrades || []).map(importIngredient);
+    d.upgrades = importEffects(d.upgrades || []);
     return d;
   }
 

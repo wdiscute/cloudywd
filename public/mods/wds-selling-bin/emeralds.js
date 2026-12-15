@@ -44,15 +44,17 @@
     // Collected emeralds fly to the counter above everything else
     ".sb-fly{position:fixed;left:0;top:0;z-index:20;width:" + SIZE + "px;height:" + SIZE + "px;" +
     "image-rendering:pixelated;pointer-events:none;transition:transform .55s cubic-bezier(.5,-.3,.7,1),opacity .55s}" +
-    // Counter, bottom left (or bottom center)
-    ".sb-count{position:fixed;left:16px;bottom:16px;z-index:10;" +
+    // Counter, in header.js's bottom left corner (or bottom center)
+    ".sb-count{" +
     "display:flex;align-items:center;gap:8px;padding:8px 16px 8px 12px;font-size:.95rem;font-weight:600;" +
     "color:#e6fffa;background:rgba(255,255,255,.07);border:1px solid rgba(170,235,220,.28);border-radius:999px;" +
     "-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);user-select:none;transition:transform .15s}" +
     ".sb-count.bump{transform:scale(1.12)}" +
-    ".sb-count.center{left:50%;transform:translateX(-50%)}" +
+    ".sb-count.center{position:fixed;left:50%;bottom:16px;z-index:10;transform:translateX(-50%)}" +
     ".sb-count.center.bump{transform:translateX(-50%) scale(1.12)}" +
     ".sb-count img{width:24px;height:24px;image-rendering:pixelated}" +
+    // effects turned off (button from header.js)
+    "html.fx-off .sb-emeralds,html.fx-off .sb-count{display:none}" +
     // "+1" / "+9" where the emerald was collected: floats up and fades
     ".sb-plus{position:fixed;left:0;top:0;z-index:21;pointer-events:none;user-select:none;" +
     "font-size:1.3rem;font-weight:700;color:#9ff7bd;text-shadow:0 2px 6px rgba(0,0,0,.45);" +
@@ -166,6 +168,7 @@
 
   // y: where it starts (defaults to just above the top edge)
   function spawn(y) {
+    if (document.documentElement.classList.contains("fx-off")) return;
     if (y === undefined) y = -SIZE * 2;
     var spot = clearSpot(y);
     var block = Math.random() < BLOCK_CHANCE;
@@ -267,7 +270,8 @@
       counter.className = "sb-count" + (CENTER ? " center" : "");
       counter.setAttribute("role", "status");
       counter.innerHTML = '<img src="' + SRC + '" alt=""><span></span>';
-      document.body.appendChild(counter);
+      if (CENTER) document.body.appendChild(counter);
+      else document.querySelector(".fx-corner").appendChild(counter);
     }
     counter.querySelector("span").textContent = total.toLocaleString();
     counter.setAttribute("aria-label", total + (total === 1 ? " emerald" : " emeralds") + " collected");

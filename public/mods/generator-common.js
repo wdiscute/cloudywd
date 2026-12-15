@@ -40,7 +40,11 @@
     clone: '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round">' +
       '<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h8"/></svg>',
     trash: '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' +
-      '<path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/></svg>'
+      '<path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/></svg>',
+    // six dots, the usual "drag me" handle
+    grip: '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="currentColor">' +
+      '<circle cx="9" cy="6" r="1.6"/><circle cx="15" cy="6" r="1.6"/><circle cx="9" cy="12" r="1.6"/>' +
+      '<circle cx="15" cy="12" r="1.6"/><circle cx="9" cy="18" r="1.6"/><circle cx="15" cy="18" r="1.6"/></svg>'
   };
 
   function iconButton(icon, cls, label, onclick) {
@@ -77,6 +81,7 @@
   // onMove(from, to) gets the old index and the index it should end up at.
   // Rows need the .dragging / .drop-before / .drop-after styles from the page.
   var dragFrom = -1;
+  var dragList = null; // the list the row being dragged is in: rows only drop into their own list
   function clearDropMarks(listEl) {
     Array.prototype.forEach.call(listEl.querySelectorAll(".drop-before, .drop-after"), function (r) {
       r.classList.remove("drop-before", "drop-after");
@@ -90,24 +95,26 @@
     row.setAttribute("draggable", "true");
     row.addEventListener("dragstart", function (ev) {
       dragFrom = i;
+      dragList = listEl;
       ev.dataTransfer.effectAllowed = "move";
       ev.dataTransfer.setData("text/plain", String(i));
       row.classList.add("dragging");
     });
     row.addEventListener("dragend", function () {
       dragFrom = -1;
+      dragList = null;
       row.classList.remove("dragging");
       clearDropMarks(listEl);
     });
     row.addEventListener("dragover", function (ev) {
-      if (dragFrom < 0) return;
+      if (dragFrom < 0 || dragList !== listEl) return;
       ev.preventDefault();
       ev.dataTransfer.dropEffect = "move";
       clearDropMarks(listEl);
       row.classList.add(isAfter(row, ev) ? "drop-after" : "drop-before");
     });
     row.addEventListener("drop", function (ev) {
-      if (dragFrom < 0) return;
+      if (dragFrom < 0 || dragList !== listEl) return;
       ev.preventDefault();
       var to = i + (isAfter(row, ev) ? 1 : 0);
       if (dragFrom < to) to--;

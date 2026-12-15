@@ -62,9 +62,20 @@ function stackText(s) {
   const named = patch["minecraft:custom_name"];
   return `{{item ${id}}}` + count + (named ? ` named “${String(named).replace(/^"|"$/g, "")}”` : "");
 }
-// A list of chanced stacks: "{{item a}}, 50%: {{item b}}"
-function chancedText(list) {
-  return list.map(c => (c.chance < 1 ? pct(c.chance) + " chance of " : "") + stackText(c.stack)).join(", ");
+// One chanced stack's items: {stacks: stack or [stacks]} (older packs: {stack})
+function chancedStacks(c) {
+  const stacks = c.stacks || c.stack || [];
+  return Array.isArray(stacks) ? stacks : [stacks];
+}
+const chanceOf = c => typeof c.chance === "number" ? c.chance : 1;
+// A list of chanced stacks: "{{item a}}, 50% chance of {{item b}} and {{item c}}"
+// stop_on_success: when it rolls, the entries after it aren't rolled
+function chancedText(chanced) {
+  return chanced.map((c, i) => {
+    const chance = chanceOf(c);
+    const stop = c.stop_on_success && i < chanced.length - 1 ? " (if it rolls, nothing after it is rolled)" : "";
+    return (chance < 1 ? pct(chance) + " chance of " : "") + list(chancedStacks(c).map(stackText)) + stop;
+  }).join(", ");
 }
 function ingredientText(ing) {
   if (Array.isArray(ing)) return ing.map(ingredientText).join(" or ");
@@ -135,8 +146,9 @@ export function addArtisanSections(items, maps, recipes) {
   if (mush.length) add(NS + ":mushroom_log", {
     title: "What it grows",
     warn: EXAMPLE_WARN("the Mushroom Log"),
-    p: ["Each of these blocks near the log adds its chance to that harvest. Harvests with a higher priority are tried first, and the first one that succeeds is what grows."],
-    table: { head: ["Nearby block", "Grows", "Chance per block", "Priority"], rows: mush.map(([b, m]) => [`{{item ${b}}}`, stackText(m.result), pct(m.chance), String(m.priority)]) }
+    p: ["Each of these blocks near the log adds its chance to that harvest. Harvests with a higher priority are rolled first, and every one that succeeds grows. A harvest that stops on success keeps the ones below it from being rolled when it grows."],
+    table: { head: ["Nearby block", "Grows", "Chance per block", "Priority", "Stops on success"], rows: mush.map(([b, m]) => [`{{item ${b}}}`,
+      list(chancedStacks(m.result).map(stackText)), pct(chanceOf(m.result)), String(m.priority), m.result.stop_on_success ? "Yes" : "No"]) }
   });
 
   // Charging Rod: a warning with no heading (its storm start is a built-in upgrade modpacks can change)

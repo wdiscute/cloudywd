@@ -111,7 +111,7 @@ Makes the machine work on its own forever, with no input. It starts as soon as t
 {
   "type": "artisan_machines:infinite_craft",
   "processing_hours": 4,
-  "result": [ { "chance": 1.0, "stack": { "identifier": "minecraft:slime_ball" } } ]
+  "result": [ { "stacks": { "identifier": "minecraft:slime_ball" } } ]
 }
 ```
 
@@ -127,7 +127,7 @@ While the machine is idle, gives it a chance to start working on its own. When i
   "chance_to_start": 0.1,
   "during_storm_only": true,
   "processing_hours": 8,
-  "result": [ { "chance": 1.0, "stack": { "identifier": "minecraft:diamond" } } ]
+  "result": [ { "stacks": { "identifier": "minecraft:diamond" } } ]
 }
 ```
 
@@ -156,6 +156,10 @@ Does nothing. Use it for upgrades that only unlock recipes (see `required_upgrad
 ## Built-in upgrades
 
 Effects can also be built into a machine, without an item. See `base_upgrades` in [Machine Settings](machine-settings).
+
+## Recipe upgrades
+
+Effects can also come with a recipe, and the machine has them only while that recipe runs. See `upgrades` in [machine recipes](machine-recipes/recipe-upgrades).
 
 ## Player upgrades
 

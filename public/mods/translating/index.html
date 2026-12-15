@@ -55,7 +55,8 @@
   [data-theme=teal] { --bg-top:#1f4a4a; --bg-mid:#14302f; --bg-bottom:#0a1716; --focus:#7fdcc6; --text:#eafbf6; --muted:#9fc9bf; --tint:170, 240, 225; --panel-rgb:8, 24, 22; --glow:127, 220, 198; }
   [data-theme=twilight] { --bg-top:#3d2d5c; --bg-mid:#271d3d; --bg-bottom:#120d1e; --focus:#c2a3ff; --text:#f3eeff; --muted:#b9a9d6; --tint:215, 195, 255; --panel-rgb:22, 14, 36; --glow:194, 163, 255; }
   [data-theme=forest] { --bg-top:#2c4a2a; --bg-mid:#1c301b; --bg-bottom:#0d170c; --focus:#9be27a; --text:#eefbe8; --muted:#a9c99c; --tint:190, 240, 170; --panel-rgb:14, 26, 12; --glow:155, 226, 122; }
-  .themes { position: fixed; left: 16px; bottom: 16px; display: flex; gap: 8px; z-index: 10; }
+  /* sits in header.js's bottom left corner, next to the effects button */
+  .themes { display: flex; gap: 8px; }
   .themes button { width: 22px; height: 22px; padding: 0; border-radius: 6px; border: 0; opacity: .7; transition: opacity .15s, transform .15s; }
   .themes button:hover { opacity: 1; transform: translateY(-2px); }
   .themes button.on { opacity: 1; box-shadow: 0 0 0 2px var(--bg-bottom), 0 0 0 3px var(--focus); }
@@ -356,6 +357,7 @@
 <script>
 (function () {
   var KEY = "cloudywd-translate-theme", root = document.documentElement, box = document.getElementById("themes");
+  document.querySelector(".fx-corner").appendChild(box);
   function apply(t) {
     if (t) root.setAttribute("data-theme", t); else root.removeAttribute("data-theme");
     [].forEach.call(box.children, function (b) { b.classList.toggle("on", b.dataset.t === t); });

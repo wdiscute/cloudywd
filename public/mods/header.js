@@ -366,6 +366,45 @@ body {
     margin-top: 16px;
     text-align: center;
 }
+
+/* Bottom left corner: the effects button, then any corner buttons a mod's
+   own script adds (score counters and such), lined up next to each other. */
+.fx-corner {
+    position: fixed;
+    left: 16px;
+    bottom: 16px;
+    z-index: 10;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.fx-toggle {
+    padding: 8px 16px;
+    font: 600 .95rem "Outfit", system-ui, sans-serif;
+    color: #fff;
+    cursor: pointer;
+    background: rgba(255, 255, 255, .07);
+    border: 1px solid rgba(255, 255, 255, .28);
+    border-radius: 999px;
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+    transition: background .15s, border-color .15s;
+}
+
+.fx-toggle:hover {
+    background: rgba(255, 255, 255, .14);
+    border-color: rgba(255, 255, 255, .6);
+}
+
+/* Effects off: no blur anywhere on the page. Each mod's own script
+   hides and stops its background effects. */
+html.fx-off *,
+html.fx-off *::before,
+html.fx-off *::after {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+}
 `;
 
   var script = document.currentScript;
@@ -419,6 +458,35 @@ body {
         (path === "/mods/translating" ? ' aria-current="page"' : '') + '></a>';
 
   document.body.insertBefore(header, document.body.firstChild);
+
+  // Effects on/off button, bottom left, remembered in the browser.
+  // Off adds "fx-off" to <html> and fires "fx-change" on document, so each
+  // mod's background script can hide and stop its effects.
+  var FX_KEY = "cloudywd-fx-off";
+  try {
+    if (localStorage.getItem(FX_KEY) === "1") document.documentElement.classList.add("fx-off");
+  } catch (e) {}
+
+  var corner = document.createElement("div");
+  corner.className = "fx-corner";
+  var fxButton = document.createElement("button");
+  fxButton.type = "button";
+  fxButton.className = "fx-toggle";
+
+  function updateFxButton() {
+    var off = document.documentElement.classList.contains("fx-off");
+    fxButton.textContent = off ? "Enable effects" : "Disable effects";
+  }
+
+  updateFxButton();
+  fxButton.addEventListener("click", function () {
+    var off = document.documentElement.classList.toggle("fx-off");
+    try { localStorage.setItem(FX_KEY, off ? "1" : "0"); } catch (e) {}
+    updateFxButton();
+    document.dispatchEvent(new Event("fx-change"));
+  });
+  corner.appendChild(fxButton);
+  document.body.appendChild(corner);
 
   // Fit as many links as possible, put the rest in "More"
   var nav = header.querySelector("#modnav");

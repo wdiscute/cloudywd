@@ -58,6 +58,11 @@
   transition:opacity .15s;
 }
 .wiki-page.loading{opacity:.4}
+/* Firefox only: no blur behind the sidebar and article. Firefox redoes these big blurs
+   on every frame the background moves (Starcatcher's light rays and kelp), which lags. */
+@supports (-moz-appearance:none){
+  .wiki-nav,.wiki-page{backdrop-filter:none;-webkit-backdrop-filter:none}
+}
 .wiki-page h1{font-size:clamp(2rem,5vw,2.8rem);margin-bottom:12px}
 .wiki-page h2{font-size:1.5rem;color:#fff;margin:32px 0 10px;padding-bottom:6px;border-bottom:1px solid rgba(var(--wk-tint),.18)}
 .wiki-page h3{font-size:1.2rem;color:#fff;margin:24px 0 8px}
@@ -332,7 +337,8 @@ a.wk-card:hover{background:rgba(255,255,255,.12);border-color:rgba(var(--wk-tint
 .wk-item-head{display:flex;align-items:center;gap:20px}
 .wk-item-head .wk-big{display:inline-flex;flex:none;padding:16px;border-radius:16px;box-shadow:inset 0 0 0 1px rgba(var(--wk-tint),.2)}
 /* Big icon wobble: --wk-a spins round forever at a steady speed and the icon tilts
-   round in a circle with it, so it never stops. --wk-tilt eases the wobble in and out
+   round in a circle with it. The spin is paused until hovered, like the grid icons, so an
+   item page isn't redrawing every frame at rest. --wk-tilt eases the wobble in and out
    on hover, so it doesn't snap. Far perspective so a 128px icon doesn't warp. */
 @property --wk-a{syntax:"<angle>";inherits:false;initial-value:0deg}
 @property --wk-tilt{syntax:"<number>";inherits:false;initial-value:0}
@@ -341,7 +347,7 @@ a.wk-card:hover{background:rgba(255,255,255,.12);border-color:rgba(var(--wk-tint
 .wk-item-head .wk-big-3d{
   position:relative;display:block;width:128px;height:128px;transform-style:preserve-3d;
   transition:scale .3s ease,translate .3s ease,--wk-tilt .4s ease;
-  animation:wk-spin 4s linear infinite;
+  animation:wk-spin 4s linear infinite paused;
   transform:perspective(800px) rotateY(var(--wk-flip))
     rotateX(calc(var(--wk-tilt) * 10deg * cos(var(--wk-a))))
     rotateY(calc(var(--wk-tilt) * 18deg * sin(var(--wk-a))))
@@ -352,7 +358,7 @@ a.wk-card:hover{background:rgba(255,255,255,.12);border-color:rgba(var(--wk-tint
 .wk-item-head .wk-layer{transform:translateZ(calc(var(--z) * -1px));filter:brightness(.55)}
 .wk-item-head .wk-layer.wk-back{filter:none}
 /* --wk-flip: the quick 360 spins startSpins() (wiki.js) plays while it's hovered */
-.wk-item-head .wk-big:hover .wk-big-3d{scale:1.15;translate:0 -4px;--wk-tilt:1}
+.wk-item-head .wk-big:hover .wk-big-3d{scale:1.15;translate:0 -4px;--wk-tilt:1;animation-play-state:running}
 @media (prefers-reduced-motion:reduce){.wk-item-head .wk-big:hover .wk-big-3d{--wk-tilt:0}}
 .wk-item-head h1{font-size:clamp(1.8rem,5vw,2.5rem)}
 .wiki-page .wk-id{margin-top:2px;color:var(--wk-muted);font-size:.85rem}

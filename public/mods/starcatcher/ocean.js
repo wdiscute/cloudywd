@@ -62,6 +62,8 @@
   style.textContent =
     "body{position:relative;z-index:0}" +
     ".sc-ocean{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden}" +
+    // effects turned off (button from header.js)
+    "html.fx-off .sc-ocean{display:none}" +
     ".sc-plant{position:absolute;bottom:0;width:" + S + "px;display:flex;flex-direction:column}" +
     ".sc-block{width:" + S + "px;height:" + S + "px;flex:none;image-rendering:pixelated;background-repeat:no-repeat}" +
     // See-through link buttons blur the kelp and bubbles behind them.
