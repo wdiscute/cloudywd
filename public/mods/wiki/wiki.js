@@ -693,6 +693,8 @@
     // it.obtain: other ways to get it (the mod's JEI info pages); it.bonemeal: drop chances
     (it.obtain || []).forEach(function (t) { html += "<p>" + esc(t) + "</p>"; });
     if (OBTAIN[id]) html += "<p>" + itemTags(esc(OBTAIN[id])) + "</p>";
+    // W.obtain "#tag" keys: a line for every item in that tag
+    (it.tags || []).forEach(function (t) { if (OBTAIN["#" + t]) html += "<p>" + itemTags(esc(OBTAIN["#" + t])) + "</p>"; });
     if (it.bonemeal) html += '<table class="wk-chances"><thead><tr><th>Bonemealing</th><th>Chance</th><th>Golden</th></tr></thead><tbody>' +
       it.bonemeal.map(function (r) {
         return "<tr><td>" + esc(r.block) + "</td><td>" + r.chance + '%</td><td class="wk-golden">' + (r.golden ? r.golden + "%" : "–") + "</td></tr>";

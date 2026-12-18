@@ -90,7 +90,8 @@ window.WIKI = {
     "starcatcher:starcaught_bucket":"Using a bucket as a bait will give you this item, containing the fish caught.",
     "starcatcher:message_in_a_bottle": "Fished up when another player throws a {{item bottled_letter}} into the sea, or from one of the secret messages in a bottle built into Starcatcher.",
     "starcatcher:message": "Obtained by breaking open a {{item message_in_a_bottle}}.",
-    "starcatcher:broken_bottle": "Obtained when you break open a {{item message_in_a_bottle}} by throwing it. It can be thrown at entities to damage them."
+    "starcatcher:broken_bottle": "Obtained when you break open a {{item message_in_a_bottle}} by throwing it. It can be thrown at entities to damage them.",
+    "#starcatcher:has_targeted_bait": "Using a {{item targeted_bait}} made with this fish greatly boosts the chance of it biting."
   },
 
   // Items from other mods bundled with Starcatcher: they get their own page and show on All Items
@@ -148,6 +149,7 @@ window.WIKI = {
     ["starcatcher:starcaught_fish", "starcatcher:cooked_starcaught_fish"],
     ["starcatcher:boot", "starcatcher:mossy_boot"],
     ["starcatcher:clam", "starcatcher:pearl"],
+    ["starcatcher:lilac_minnow", "starcatcher:targeted_bait"],
     ["starcatcher:starcatcher_guide", "starcatcher:display"]
   ].concat(
     // each rod with its skin smithing template
