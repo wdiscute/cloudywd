@@ -6,7 +6,7 @@
  * {{item id}} inside the text becomes a clickable item on the wiki.
  *
  *   artisan_upgrades  (item)              -> upgrade items: which machines, what they do
- *   machine_settings  (block_entity_type) -> machines: upgrade slots, built-in upgrades
+ *   machine_settings  (block_entity_type) -> machines: upgrade slots, built-in modifiers
  *   tapper            (block)             -> Tapper: which logs give what
  *   mushroom_log      (block)             -> Mushroom Log: which blocks grow what
  *   hopper_fuel       (item)              -> both hoppers: what fuels them
@@ -86,38 +86,55 @@ function list(items) {
   return items.length < 2 ? items.join("") : items.slice(0, -1).join(", ") + " and " + items[items.length - 1];
 }
 
-// One upgrade effect in words
-export function upgradeText(u) {
+// The quality upgrade in words, e.g. "the output gets the lowest quality of the inputs, with a 25% chance of +1 level"
+function qualityText(u) {
+  const from = {
+    lowest: "the output gets the lowest quality of the inputs",
+    highest: "the output gets the highest quality of the inputs",
+    average: "the output gets the average quality of the inputs",
+    first: "the output gets the quality of the first input",
+    fixed: "the output gets quality level " + (u.level || 0),
+    result: "the output keeps its own quality"
+  }[u.source || "lowest"] || "the output's quality changes";
+  if (!u.modifier) return from;
+  const chance = u.modifier_chance === undefined || u.modifier_chance >= 1 ? "" : pct(u.modifier_chance) + " chance of ";
+  const levels = Math.abs(u.modifier) === 1 ? " level" : " levels";
+  return from + ", with " + (chance ? "a " + chance : "") + (u.modifier > 0 ? "+" : "") + u.modifier + levels;
+}
+
+// One modifier in words
+export function modifierText(u) {
   const type = (u.type || "").replace(NS + ":", "");
   switch (type) {
-    case "double_result":
-      return "Doubles everything the machine gives when harvested.";
+    case "multiply_output":
+      return `Multiplies everything the machine gives by ${u.multiplier === undefined ? 2 : u.multiplier} when harvested.`;
     case "processing_time_multiplier":
       return u.multiplier < 1
         ? `Recipes finish faster: they take ${pct(u.multiplier)} of their usual time.`
         : `Recipes take ${pct(u.multiplier)} of their usual time.`;
-    case "add_all_to_result": {
-      const what = [...(u.stacks || []).map(stackText), ...(u.tags || []).map(t => "everything in <code>#" + t + "</code>")];
+    case "add_all_to_output": {
+      const what = [...(u.stacks || []).map(stackText), ...(u.tags || []).map(t => t.startsWith("#") ? "everything in <code>" + t + "</code>" : `{{item ${t}}}`)];
       return `${u.chance >= 1 ? "Always" : pct(u.chance) + " chance to"} also give${u.chance >= 1 ? "s" : ""} ${list(what)} when harvested.`;
     }
-    case "add_random_to_result": {
-      const what = [...(u.stacks || []).map(stackText), ...(u.tags || []).map(t => "anything in <code>#" + t + "</code>")];
+    case "add_random_to_output": {
+      const what = [...(u.stacks || []).map(stackText), ...(u.tags || []).map(t => t.startsWith("#") ? "anything in <code>" + t + "</code>" : `{{item ${t}}}`)];
       return `${pct(u.chance)} chance to also give one random item from ${list(what)} when harvested.`;
     }
-    case "transmute_result":
+    case "transmute_output":
       return (u.transmutations || []).map(t =>
         `${t.chance >= 1 ? "Turns" : pct(t.chance) + " chance to turn"} ${ingredientText(t.original)} in the harvest into ${stackText(t.transmuted)}.`).join(" ");
     case "infinite_craft":
-      return `Makes the machine produce ${chancedText(u.result)} every ${hoursText(u.processing_hours)} on its own, with no input needed.`;
+      return `Makes the machine produce ${chancedText(u.output)} every ${hoursText(u.processing_hours)} on its own, with no input needed.`;
     case "start_recipe":
       return `While idle, it has a ${pct(u.chance_to_start)} chance each check${u.during_storm_only ? " during thunderstorms" : ""} to be struck by lightning, ` +
-        `which starts it making ${chancedText(u.result)} over ${hoursText(u.processing_hours)}.`;
+        `which starts it making ${chancedText(u.output)} over ${hoursText(u.processing_hours)}.`;
     case "preserve_quality":
-      return "With the Quality Food mod installed, the result keeps the lowest quality of the items put in.";
+    case "quality":
+      return "With the Quality Food mod installed, " + qualityText(u) + ".";
     case "empty":
       return "Does nothing on its own. It's used to unlock recipes that require it.";
     default:
-      return "Effect: <code>" + u.type + "</code>.";
+      return "Modifier: <code>" + u.type + "</code>.";
   }
 }
 
@@ -130,7 +147,7 @@ export function addArtisanSections(items, maps, recipes) {
   const add = (id, s) => { if (items[id]) (items[id].sections = items[id].sections || []).push(s); };
 
   // Upgrade items and machines get no upgrade info: which machines upgrades fit, what they
-  // do, upgrade slots and built-in upgrades are placeholders in the mod that modpacks replace.
+  // do, upgrade slots and built-in modifiers are placeholders in the mod that modpacks replace.
 
   // Tapper
   const tap = Object.entries(maps.tapper);
@@ -151,7 +168,7 @@ export function addArtisanSections(items, maps, recipes) {
       list(chancedStacks(m.result).map(stackText)), pct(chanceOf(m.result)), String(m.priority), m.result.stop_on_success ? "Yes" : "No"]) }
   });
 
-  // Charging Rod: a warning with no heading (its storm start is a built-in upgrade modpacks can change)
+  // Charging Rod: a warning with no heading (its storm start is a built-in modifier modpacks can change)
   add(NS + ":charging_rod", { warn: CHARGING_ROD_WARN });
 
   // Hopper fuel

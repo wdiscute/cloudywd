@@ -36,9 +36,9 @@ The mod's own example recipes live in the `artisan_machines` namespace. To remov
 | `processing_hours` | How long it takes, in in-game hours (24 = one day, 1 hour = 50 seconds) |
 | `required_upgrades` | Ingredients for upgrades the machine must have inside. Leave empty (`[]`) for none |
 | `rank` | Which recipe wins when several could start. Higher goes first |
-| `upgrades` | Upgrade effects the machine has while this recipe runs (optional, see [Recipe upgrades](machine-recipes/recipe-upgrades)) |
+| `modifiers` | [Modifiers](modifiers) the machine has while this recipe runs (optional, see [Recipe modifiers](machine-recipes/recipe-modifiers)) |
 
-All fields except `upgrades` are required.
+All fields except `modifiers` are required.
 
 ### Result stacks
 
@@ -144,7 +144,7 @@ When a player (or a [hopper](hoppers)) uses an item on an idle machine, this is 
 
 ## Upgrades that unlock recipes
 
-`required_upgrades` lists ingredients, so it accepts items or tags. The machine needs one upgrade matching each entry. An upgrade item doesn't need to do anything else, and the [`empty` upgrade type](upgrade-types/empty) exists for upgrades that only unlock recipes.
+`required_upgrades` lists ingredients, so it accepts items or tags. The machine needs one upgrade matching each entry. An upgrade item doesn't need to do anything else, and the [`empty` modifier](modifiers/empty) exists for upgrades that only unlock recipes.
 
 ```json
 "required_upgrades": [
@@ -154,9 +154,9 @@ When a player (or a [hopper](hoppers)) uses an item on an idle machine, this is 
 
 {{recipe minecraft:hay_block}}
 
-## Recipe upgrades
+## Recipe modifiers
 
-`upgrades` gives the machine upgrade effects for as long as this recipe runs, with no upgrade item. They work together with the machine's own upgrades and go away when the recipe is harvested. Each entry is an effect in the same format as in [Upgrade Types](upgrade-types).
+`modifiers` gives the machine [modifiers](modifiers) for as long as this recipe runs, with no upgrade item. They work together with the machine's own modifiers and go away when the recipe is harvested.
 
 ```json
 {
@@ -170,8 +170,8 @@ When a player (or a [hopper](hoppers)) uses an item on an idle machine, this is 
   "processing_hours": 1,
   "required_upgrades": [],
   "rank": 0,
-  "upgrades": [
-    { "type": "artisan_machines:preserve_quality" }
+  "modifiers": [
+    { "type": "artisan_machines:quality" }
   ]
 }
 ```
@@ -180,4 +180,6 @@ When a player (or a [hopper](hoppers)) uses an item on an idle machine, this is 
 
 The mod's own Fish Smoker recipes use this, so smoked fish keeps the quality of the fish put in (with the Quality Food mod).
 
-<div class="wk-warn">Effects that only do something while the machine is idle, like <code>start_recipe</code>, do nothing here, as the machine is already working.</div>
+Most of the mod's example recipes use modifiers, often inside a [`conditional`](modifiers/conditional), like the Deluxe Worm Farm giving double in the rain.
+
+<div class="wk-warn">Modifiers that only do something while the machine is idle, like <code>start_recipe</code> and <code>infinite_craft</code>, do nothing here, as the machine is already working.</div>

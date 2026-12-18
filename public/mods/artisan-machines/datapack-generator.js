@@ -14,7 +14,7 @@
  *   mushroom  data/artisan_machines/data_maps/block/mushroom_log.json
  *   fuel      data/artisan_machines/data_maps/item/hopper_fuel.json
  * The formats come from the mod's codecs (ArtisanSerializer, ChancedStack, MachineUpgrade,
- * MachineSettings, the upgrade types and ArtisanDataMaps).
+ * MachineSettings, MachineCondition, the modifier types and ArtisanDataMaps).
  */
 (function () {
   "use strict";
@@ -96,6 +96,8 @@
 
   // Suggestions shown under text fields (players can still type anything).
   var SUGGEST = {
+    dimensions: ["minecraft:overworld", "minecraft:the_nether", "minecraft:the_end"],
+    components: ["minecraft:custom_name", "minecraft:item_name", "minecraft:lore", "minecraft:enchantments", "minecraft:potion_contents", "minecraft:food", "minecraft:rarity"],
     upgradeItems: ["stone_hand", "tiny_gnome", "pink_matter", "ancient_cog", "broken_clock", "black_opal", "ancient_roe",
       "infinity_worm", "inserter", "cordycep", "enkephalin", "gray_anatomy", "recycled_core"].map(function (s) { return MOD + ":" + s; }),
     logs: ["minecraft:oak_log", "minecraft:birch_log", "minecraft:spruce_log", "minecraft:jungle_log", "minecraft:acacia_log",
@@ -124,39 +126,112 @@
   function mapPath(kind) { return "data/" + MOD + "/data_maps/" + KINDS[kind].file + ".json"; }
 
   // ---------------------------------------------------------------------
-  // Upgrade effects. Each field: { k, label, type, ...options } (see fieldsGrid).
+  // Modifiers. Each field: { k, label, type, ...options } (see fieldsGrid).
+  // `set: true` marks an item list (ids and #tags in the mod): left out when empty, and a single
+  // id or tag is written on its own.
   // ---------------------------------------------------------------------
 
   var CHANCE_HINT = "0 to 1. 1 means always, 0.5 means half the time.";
+  var ONCE_HINT = CHANCE_HINT + "\n\nRolled once per harvest.";
   var HOURS_HINT = "In in-game hours. 24 hours is one in-game day (20 minutes).";
+  var QUALITY_HINT = "0 is none, 1 iron, 2 gold and 3 diamond with Quality Food's default qualities.";
+  var QUALITY_LIST_HINT = "Item ids and #tags.";
+  var OUTPUT_HINT = "What the machine makes. Every output is rolled on its own, in order.";
+  function setField(k, label, hint) {
+    return { k: k, label: label, type: "idlist", set: true, half: true, tags: true, addLabel: "Add id or tag", tip: true, hint: hint };
+  }
+
+  // The conditions of a Conditional (MachineCondition). Empty ones are left out of the file.
+  var CONDITION_FIELDS = [
+    { k: "weather", label: "Weather", type: "select", def: "", row: 3, options: [["", "Any"], ["clear", "Clear"], ["rain", "Rain or thunder"], ["thunder", "Thunder"]] },
+    { k: "time", label: "Time", type: "select", def: "", options: [["", "Any"], ["day", "Day"], ["night", "Night"]] },
+    { k: "sees_sky", label: "Sky", type: "select", def: "", options: [["", "Any"], ["true", "Open sky above"], ["false", "Covered"]] },
+    { k: "min_y", label: "Min height", type: "optint", row: 4, tip: true, hint: "The machine has to be at this height or above.\n\nLeave empty for no limit." },
+    { k: "max_y", label: "Max height", type: "optint", tip: true, hint: "The machine has to be at this height or below.\n\nLeave empty for no limit." },
+    { k: "nearby_radius", label: "Nearby radius", type: "int", def: 2, tip: true, hint: "How far Nearby blocks looks, in blocks." },
+    { k: "chance", label: "Chance", type: "float", def: 1, tip: true, hint: CHANCE_HINT + "\n\nRolled every time the conditions are checked." },
+    { k: "dimensions", label: "Dimensions", type: "idlist", half: true, suggest: "dimensions", addLabel: "Add dimension", tip: true,
+      hint: "The machine has to be in one of these, e.g. `minecraft:the_nether`.\n\nLeave empty for any." },
+    setField("biomes", "Biomes", "Biome ids and #tags.\n\nLeave empty for any."),
+    setField("nearby_blocks", "Nearby blocks", "Block ids and #tags. One of them has to be near the machine.\n\nLeave empty to skip."),
+    setField("inputs", "Inputs", "Item ids and #tags. One of the items in the machine has to be in it.\n\nLeave empty to skip."),
+    setField("outputs", "Outputs", "Item ids and #tags. One of the recipe's possible outputs has to be in it.\n\nLeave empty to skip.")
+  ];
+
   var EFFECTS = [
-    { id: "double_result", label: "Double result", fields: [] },
-    { id: "processing_time_multiplier", label: "Processing time multiplier", fields: [
-      { k: "multiplier", label: "Multiplier", type: "float", def: 0.5, tip: true, hint: "Multiplies how long recipes take.\n\n0.5 is twice as fast, 2 is twice as slow." }] },
-    { id: "add_all_to_result", label: "Add all to result", fields: [
+    { id: "multiply_output", label: "Multiply output", fields: [
+      { k: "multiplier", label: "Multiplier", type: "float", def: 2, tip: true, hint: "How much each output is multiplied by.\n\nA leftover fraction is a chance for one more, so 1.5 on one item gives 1 or 2." },
+      { k: "chance", label: "Chance", type: "float", def: 1, tip: true, hint: ONCE_HINT },
+      setField("outputs", "Only these outputs", "Item ids and #tags.\n\nLeave empty to multiply every output.")] },
+    { id: "add_all_to_output", label: "Add all to output", fields: [
       { k: "chance", label: "Chance", type: "float", def: 1, tip: true, hint: CHANCE_HINT + "\n\nWhen it rolls, every item below is added to the harvest." },
       { k: "stacks", label: "Items", type: "stacks", addLabel: "Add item" },
-      { k: "tags", label: "Tags", type: "idlist", tags: true, addLabel: "Add tag", tip: true, hint: "Every item in each tag is added. Write tags with a #, e.g. `#minecraft:beds`." }] },
-    { id: "add_random_to_result", label: "Add random to result", fields: [
+      { k: "tags", label: "Tags", type: "idlist", tags: true, addLabel: "Add id or tag", tip: true, hint: "Every item in each tag is added, and every item id. Write tags with a #, e.g. `#minecraft:beds`." }] },
+    { id: "add_random_to_output", label: "Add random to output", fields: [
       { k: "chance", label: "Chance", type: "float", def: 0.25, tip: true, hint: CHANCE_HINT + "\n\nWhen it rolls, one random item from below is added to the harvest." },
       { k: "stacks", label: "Items", type: "stacks", addLabel: "Add item" },
-      { k: "tags", label: "Tags", type: "idlist", addLabel: "Add tag", tip: true, hint: "Every item in each tag can be picked. Write tags without a #, e.g. `minecraft:beds`." }] },
-    { id: "transmute_result", label: "Transmute result", fields: [
+      { k: "tags", label: "Tags", type: "idlist", tags: true, addLabel: "Add id or tag", tip: true, hint: "Every item in each tag can be picked, and every item id. Write tags with a #, e.g. `#minecraft:beds`." }] },
+    { id: "transmute_output", label: "Transmute output", fields: [
       { k: "transmutations", label: "Transmutations", type: "transmutations" }] },
+    { id: "loot_table", label: "Loot table", fields: [
+      { k: "loot_table", label: "Loot table", type: "id", def: "minecraft:chests/simple_dungeon", tip: true, hint: "The loot table to roll, the same way a chest would at the machine." },
+      { k: "chance", label: "Chance", type: "float", def: 1, tip: true, hint: ONCE_HINT }] },
+    { id: "refund_inputs", label: "Refund inputs", fields: [
+      { k: "chance", label: "Chance", type: "float", def: 1, tip: true, hint: CHANCE_HINT + "\n\nRolled for each input. When it rolls, the input comes back with the outputs." },
+      setField("inputs", "Only these inputs", "Item ids and #tags.\n\nLeave empty for every input.")] },
+    { id: "experience", label: "Experience", fields: [
+      { k: "experience", label: "Experience points", type: "int", def: 5 },
+      { k: "chance", label: "Chance", type: "float", def: 1, tip: true, hint: ONCE_HINT }] },
+    { id: "set_components", label: "Set components", fields: [
+      { k: "chance", label: "Chance", type: "float", def: 1, tip: true, hint: ONCE_HINT },
+      { k: "components", label: "Components (JSON)", type: "json", placeholder: '{"minecraft:rarity": "rare"}', tip: true,
+        hint: "Data components to put on the outputs, as a JSON object.\n\nExample `{\"minecraft:rarity\": \"rare\"}`\n\nWrite `\"!minecraft:...\": {}` to remove one." },
+      setField("outputs", "Only these outputs", "Item ids and #tags.\n\nLeave empty for every output.")] },
+    { id: "copy_components", label: "Copy components", fields: [
+      { k: "components", label: "Components", type: "idlist", suggest: "components", addLabel: "Add component", tip: true,
+        hint: "Component ids to copy, e.g. `minecraft:custom_name`. Each is taken from the first input that has it." },
+      setField("inputs", "Only from these inputs", "Item ids and #tags.\n\nLeave empty for every input."),
+      setField("outputs", "Only onto these outputs", "Item ids and #tags.\n\nLeave empty for every output.")] },
+    { id: "quality", label: "Quality", fields: [
+      { k: "source", label: "Starting quality", type: "select", def: "lowest", row: 3, options: [["lowest", "Lowest input"], ["highest", "Highest input"],
+        ["average", "Average of inputs"], ["first", "First input"], ["fixed", "Fixed level"], ["result", "Output's own quality"]], tip: true,
+        onChange: function () { rerender(); },
+        hint: "Where the quality starts from.\n\nLowest, highest and average skip inputs with no quality. If none have one, it starts at 0." },
+      { k: "mode", label: "Mode", type: "select", def: "raise", options: [["raise", "Raise (only gets better)"], ["set", "Set (always replaces)"],
+        ["lower", "Lower (only gets worse)"]], tip: true, hint: "How the new quality is applied to each output." },
+      { k: "level", label: "Fixed level", type: "int", def: 0, tip: true, hint: QUALITY_HINT,
+        showIf: function (fx) { return fx.source === "fixed"; } },
+      { k: "modifier", label: "Modifier", type: "int", def: 0, row: 4, tip: true, hint: "Levels added to the starting quality. Negative numbers take levels away." },
+      { k: "modifier_chance", label: "Modifier chance", type: "float", def: 1, tip: true, hint: CHANCE_HINT + "\n\nRolled once per harvest." },
+      { k: "min", label: "Min level", type: "int", def: 0, tip: true, hint: "The lowest quality it can end up as." },
+      { k: "max", label: "Max level", type: "int", def: 3, tip: true, hint: "The highest quality it can end up as.\n\n3 is diamond, the best of Quality Food's default qualities." },
+      { k: "inputs", set: true, label: "Only these inputs", type: "idlist", half: true, tags: true, addLabel: "Add item or tag", tip: true, hint: QUALITY_LIST_HINT + "\n\nLeave empty to count every input." },
+      { k: "outputs", set: true, label: "Only these outputs", type: "idlist", half: true, tags: true, addLabel: "Add item or tag", tip: true, hint: QUALITY_LIST_HINT + "\n\nLeave empty to change every output." },
+      { k: "excluded_inputs", set: true, label: "Excluded inputs", type: "idlist", half: true, tags: true, addLabel: "Add item or tag", tip: true, hint: QUALITY_LIST_HINT },
+      { k: "excluded_outputs", set: true, label: "Excluded outputs", type: "idlist", half: true, tags: true, addLabel: "Add item or tag", tip: true, hint: QUALITY_LIST_HINT }],
+      hint: "For the Quality Food mod. Decides the quality of the outputs from the quality of the inputs.\n\nThe default settings give the outputs the lowest quality of the inputs." },
+    { id: "processing_time_multiplier", label: "Processing time multiplier", fields: [
+      { k: "multiplier", label: "Multiplier", type: "float", def: 0.5, tip: true, hint: "Multiplies how long recipes take.\n\n0.5 is twice as fast, 2 is twice as slow." }] },
+    { id: "pause", label: "Pause", fields: [], hint: "Stops the machine counting down while it works. Use it inside a Conditional." },
+    { id: "prevent_start", label: "Prevent start", fields: [], hint: "Stops recipes from starting. Use it inside a Conditional." },
     { id: "infinite_craft", label: "Infinite craft", fields: [
-      { k: "processing_hours", label: "Processing hours", type: "int", def: 24, tip: true, hint: HOURS_HINT + "\n\nThe machine makes the result this often, forever, with no input." },
-      { k: "result", label: "Result", type: "chanced", addLabel: "Add result" }] },
+      { k: "processing_hours", label: "Processing hours", type: "int", def: 24, tip: true, hint: HOURS_HINT + "\n\nThe machine makes the output this often, forever, with no input." },
+      { k: "output", label: "Output", type: "chanced", addLabel: "Add output", tip: true, hint: OUTPUT_HINT }] },
     { id: "start_recipe", label: "Start recipe", fields: [
       { k: "chance_to_start", label: "Chance to start", type: "float", def: 0.1, tip: true, hint: CHANCE_HINT + "\n\nRolled every time the idle machine ticks (once a second by default). When it starts, lightning strikes the machine." },
       { k: "processing_hours", label: "Processing hours", type: "int", def: 8, tip: true, hint: HOURS_HINT },
       { k: "during_storm_only", label: "Thunderstorms only", type: "bool", def: true },
-      { k: "result", label: "Result", type: "chanced", addLabel: "Add result" }] },
-    { id: "preserve_quality", label: "Preserve quality", fields: [
-      { k: "excluded_inputs", label: "Excluded inputs", type: "idlist", tags: true, addLabel: "Add item or tag" },
-      { k: "excluded_outputs", label: "Excluded outputs", type: "idlist", tags: true, addLabel: "Add item or tag" }],
-      hint: "For the Quality Food mod. The results keep the lowest quality of the items that went in." },
+      { k: "output", label: "Output", type: "chanced", addLabel: "Add output", tip: true, hint: OUTPUT_HINT }] },
+    { id: "conditional", label: "Conditional", fields: [
+      { k: "conditions", label: "Conditions", type: "conditions", tip: true, hint: "Every condition that's set has to pass. Leave a condition empty or on Any to skip it." },
+      { k: "invert", label: "Invert", type: "bool", def: false, tip: true, hint: "Run the modifiers only while the conditions don't pass." },
+      { k: "modifiers", label: "Modifiers", type: "effects", tip: true, hint: "The modifiers to run while the conditions pass." }],
+      hint: "Runs other modifiers only while its conditions pass, like doubling the output in the rain." },
     { id: "empty", label: "Empty", fields: [], hint: "Does nothing. Use it for upgrades that only unlock recipes." }
   ];
+  // Types renamed since 0.8, read from imported packs and saved work
+  var RENAMED = { double_result: "multiply_output", double_output: "multiply_output", add_all_to_result: "add_all_to_output",
+    add_random_to_result: "add_random_to_output", transmute_result: "transmute_output", preserve_quality: "quality" };
   var EFFECT_BY_TYPE = {};
   EFFECTS.forEach(function (t) { EFFECT_BY_TYPE[MOD + ":" + t.id] = t; });
 
@@ -206,6 +281,12 @@
       if (!raw) return null;
       var s = JSON.parse(raw);
       if (!s || !s.pack || !Array.isArray(s.entries)) return null;
+      // work saved before modifiers were renamed
+      s.entries.forEach(function (e) {
+        if (e.kind === "recipe") importRecipe(e.data);
+        if (e.kind === "upgrade") importMapEntry(e.data, "upgrades", "modifiers");
+        if (e.kind === "settings") importMapEntry(e.data, "base_upgrades", "base_modifiers");
+      });
       return s;
     } catch (e) {
       return null;
@@ -247,14 +328,14 @@
   function newEntry(kind) {
     switch (kind) {
       case "recipe": {
-        var d = { type: RECIPE_MACHINES[0][0], ingredients: [], chanced_results: [], processing_hours: 24, required_upgrades: [], rank: 0, upgrades: [] };
+        var d = { type: RECIPE_MACHINES[0][0], ingredients: [], chanced_results: [], processing_hours: 24, required_upgrades: [], rank: 0, modifiers: [] };
         return { kind: kind, path: uniquePath(autoRecipePath(d)), pathAuto: true, data: d };
       }
-      case "upgrade": return { kind: kind, key: "", data: { machines: [], upgrades: [] } };
+      case "upgrade": return { kind: kind, key: "", data: { machines: [], modifiers: [] } };
       case "settings": {
         var used = state.entries.filter(function (e) { return e.kind === "settings"; }).map(function (e) { return e.key; });
         var free = MACHINES.map(function (m) { return m[0]; }).filter(function (m) { return used.indexOf(m) === -1; })[0];
-        return { kind: kind, key: free || MACHINES[0][0], data: { upgrade_slots: 1, can_use_repeated_upgrades: false, base_upgrades: [] } };
+        return { kind: kind, key: free || MACHINES[0][0], data: { upgrade_slots: 1, can_use_repeated_upgrades: false, base_modifiers: [] } };
       }
       case "tapper": return { kind: kind, key: "", data: { processing_hours: 24, result: [] } };
       case "mushroom": return { kind: kind, key: "", data: { result: newChanced(0.1), priority: 1 } };
@@ -437,7 +518,7 @@
     }, addButton(f.addLabel || "Add", function () { arr.push(""); rerender(); }));
   }
 
-  // Custom effects whose raw JSON box currently holds invalid JSON (blocks generating).
+  // Custom modifiers and JSON fields whose box currently holds invalid JSON (blocks generating).
   var badRaw = new WeakMap();
 
   // Editor for a type the generator has no form for: type id + the rest of the object as raw JSON.
@@ -466,12 +547,12 @@
     ]);
   }
 
-  // Upgrade effects: a list whose items carry a "type". "Custom" makes unknown types editable as raw JSON.
+  // Modifiers: a list whose items carry a "type". "Custom" makes unknown types editable as raw JSON.
   function effectListEditor(obj, f) {
     if (!Array.isArray(obj[f.k])) obj[f.k] = [];
     var arr = obj[f.k];
-    var picker = el("select", { "aria-label": "Type of effect to add" });
-    picker.appendChild(el("option", { value: "", text: "Choose an effect…" }));
+    var picker = el("select", { "aria-label": "Type of modifier to add" });
+    picker.appendChild(el("option", { value: "", text: "Choose a modifier…" }));
     EFFECTS.forEach(function (t) { picker.appendChild(el("option", { value: MOD + ":" + t.id, text: t.label })); });
     picker.appendChild(el("option", { value: "custom", text: "Custom (raw JSON)" }));
     var addBtn = el("button", { type: "button", class: "ghost small", text: "+ Add", onclick: function () {
@@ -489,11 +570,11 @@
       var title = el("span", { class: "title" }, schema
         ? [schema.label, " ", el("small", { class: "type-id", text: item.type }), schema.hint ? makeTip(schema.hint) : null]
         : ["Custom"]);
-      var card = el("div", { class: "card" }, [el("div", { class: "card-head divided" }, [title, removeButton(remove, "effect")])]);
+      var card = el("div", { class: "card" }, [el("div", { class: "card-head divided" }, [title, removeButton(remove, "modifier")])]);
       if (schema) {
         if (schema.fields.length) card.appendChild(fieldsGrid(item, schema.fields));
-        else card.appendChild(el("p", { class: "hint", text: "This effect has no settings." }));
-      } else card.appendChild(customEditor(item, "upgrade"));
+        else card.appendChild(el("p", { class: "hint", text: "This modifier has no settings." }));
+      } else card.appendChild(customEditor(item, "modifier"));
       return card;
     }, el("div", { class: "add-row" }, [picker, addBtn]));
   }
@@ -529,8 +610,8 @@
       count.setAttribute("aria-label", "How many");
       count.style.flex = "0 0 84px";
       return el("div", { class: "row" }, [ingredientInput(row.ing, sync), count,
-        removeButton(function () { rows.splice(i, 1); sync(); rerender(); }, "ingredient")]);
-    }, addButton("Add ingredient", function () { rows.push({ ing: { item: "" }, count: 1 }); sync(); rerender(); }));
+        removeButton(function () { rows.splice(i, 1); sync(); rerender(); }, "input")]);
+    }, addButton("Add input", function () { rows.push({ ing: { item: "" }, count: 1 }); sync(); rerender(); }));
   }
 
   // A list of ingredients without counts (required upgrades).
@@ -598,13 +679,13 @@
     chancedEntry(item);
     var card = el("div", { class: "card" }, head ? [head] : []);
     card.appendChild(el("div", { class: "grid" }, [
-      labelled({ label: f.chanceLabel || "Chance", tip: true, hint: f.chanceHint || CHANCE_HINT + "\n\nEvery result is rolled on its own, in order." },
+      labelled({ label: f.chanceLabel || "Chance", tip: true, hint: f.chanceHint || CHANCE_HINT + "\n\nEvery output is rolled on its own, in order." },
         numberInput(item, "chance", true)),
       boolInput(item, "stop_on_success", { label: "Stop on success", tip: true, hint: f.stopHint ||
-        "When this result rolls, the results after it aren't rolled.\n\nPut the rarest result first to give only one of them." })
+        "When this output rolls, the outputs after it aren't rolled.\n\nPut the rarest output first to give only one of them." })
     ]));
     var items = item.stacks;
-    card.appendChild(listEditor({ label: "Items", tip: true, hint: "Everything here is given together when the result rolls." }, items, function (stack, j, remove) {
+    card.appendChild(listEditor({ label: "Items", tip: true, hint: "Everything here is given together when the output rolls." }, items, function (stack, j, remove) {
       if (stack.count === undefined) stack.count = 1;
       var count = numberInput(stack, "count", false);
       count.setAttribute("aria-label", "Count");
@@ -630,9 +711,9 @@
         grip.innerHTML = ICONS.grip;
       }
       var head = el("div", { class: "card-head drag-head", title: arr.length > 1 ? "Drag to change the order" : null },
-        [grip, el("span", { class: "title", text: "#" + (i + 1) }), removeButton(remove, "result")]);
+        [grip, el("span", { class: "title", text: "#" + (i + 1) }), removeButton(remove, "output")]);
       return chancedFields(item, f, head);
-    }, addButton(f.addLabel || "Add result", function () { arr.push(newChanced(1)); rerender(); }));
+    }, addButton(f.addLabel || "Add output", function () { arr.push(newChanced(1)); rerender(); }));
     var itemsEl = wrap.querySelector(":scope > .items");
     if (itemsEl && arr.length > 1) Array.prototype.forEach.call(itemsEl.children, function (card, i) {
       makeRowDraggable(itemsEl, card, i, function (from, to) {
@@ -649,7 +730,7 @@
     return wrap;
   }
 
-  // Item stacks: [{id, count}] (vanilla item stack format, used by the add-to-result effects)
+  // Item stacks: [{id, count}] (vanilla item stack format, used by the add-to-output modifiers)
   function stackListEditor(obj, f) {
     if (!Array.isArray(obj[f.k])) obj[f.k] = [];
     var arr = obj[f.k];
@@ -674,7 +755,7 @@
       ]);
       card.appendChild(el("div", { class: "grid" }, [
         labelled({ label: "Chance", tip: true, hint: CHANCE_HINT + "\n\nRolled once per harvest." }, numberInput(t, "chance", true)),
-        labelled({ label: "Turns", tip: true, hint: "Which results get replaced. An item id or a #tag." }, ingredientInput(t.original)),
+        labelled({ label: "Turns", tip: true, hint: "Which outputs get replaced. An item id or a #tag." }, ingredientInput(t.original)),
         labelled({ label: "Into" }, textInput(t.transmuted, "id", { type: "id", placeholder: "minecraft:diamond_block" })),
         labelled({ label: "Count" }, numberInput(t.transmuted, "count", false))
       ]));
@@ -706,11 +787,59 @@
     return wrap;
   }
 
+  // A whole number that can be left empty, which leaves it out of the file.
+  function optNumberInput(obj, key) {
+    var input = el("input", { type: "text", inputmode: "numeric", spellcheck: "false", placeholder: "Any",
+      value: obj[key] === null || obj[key] === undefined ? "" : obj[key] });
+    if (obj[key] === null) input.classList.add("invalid");
+    input.addEventListener("input", function () {
+      var raw = input.value.trim();
+      var n = Number(raw);
+      var ok = raw === "" || (isFinite(n) && Math.floor(n) === n);
+      input.classList.toggle("invalid", !ok);
+      if (raw === "") delete obj[key];
+      else obj[key] = ok ? n : null;
+      changed();
+    });
+    return input;
+  }
+
+  // A JSON object typed in a box (Set components). Invalid JSON is flagged (badRaw) and blocks the download.
+  function jsonField(obj, f) {
+    var box = el("textarea", { class: "raw-json", spellcheck: "false", rows: "3", placeholder: f.placeholder || "{}" });
+    box.value = obj[f.k] && Object.keys(obj[f.k]).length ? JSON.stringify(obj[f.k], null, 2) : "";
+    if (badRaw.has(obj)) box.classList.add("invalid");
+    box.addEventListener("input", function () {
+      var text = box.value.trim(), v = null, ok = true;
+      if (text) { try { v = JSON.parse(text); } catch (e) { ok = false; } ok = ok && !!v && typeof v === "object" && !Array.isArray(v); }
+      box.classList.toggle("invalid", !ok);
+      if (!ok) badRaw.set(obj, true);
+      else {
+        badRaw.delete(obj);
+        obj[f.k] = text ? v : {};
+      }
+      changed();
+    });
+    return labelled(f, box);
+  }
+
+  // The conditions of a Conditional, in a box of their own.
+  function conditionsEditor(obj, f) {
+    if (!obj[f.k] || typeof obj[f.k] !== "object") obj[f.k] = defaults(CONDITION_FIELDS);
+    return el("div", { class: "list-editor" }, [
+      el("span", { class: "field-label" }, [f.label, f.tip && f.hint ? makeTip(f.hint) : null]),
+      el("div", { class: "card" }, [fieldsGrid(obj[f.k], CONDITION_FIELDS)])
+    ]);
+  }
+
   function defaults(fields) {
     var o = {};
     fields.forEach(function (f) {
       switch (f.type) {
         case "idlist": case "stacks": case "chanced": case "transmutations": case "effects": case "ingredients": o[f.k] = []; break;
+        case "json": o[f.k] = {}; break;
+        case "conditions": o[f.k] = defaults(CONDITION_FIELDS); break;
+        case "optint": break;
         case "bool": o[f.k] = f.def === undefined ? false : f.def; break;
         default: o[f.k] = f.def !== undefined ? f.def : (f.type === "int" || f.type === "float" ? 0 : "");
       }
@@ -722,6 +851,7 @@
     switch (f.type) {
       case "int": return labelled(f, numberInput(obj, f.k, false));
       case "float": return labelled(f, numberInput(obj, f.k, true));
+      case "optint": return labelled(f, optNumberInput(obj, f.k));
       case "text": case "id": return labelled(f, textInput(obj, f.k, f));
       case "select": return labelled(f, selectInput(obj, f.k, f.options, f));
       case "bool": return boolInput(obj, f.k, f);
@@ -730,23 +860,35 @@
   }
 
   // Simple fields go in a responsive grid; list editors take the full width.
+  // `row: n` starts a new grid of n columns, `half` puts list editors two to a row,
+  // and `showIf(obj)` hides a field while it returns false.
   function fieldsGrid(obj, fields) {
     var frag = el("div");
     var grid = null;
+    var pairs = null;
     fields.forEach(function (f) {
-      var simple = ["int", "float", "text", "id", "select", "bool"].indexOf(f.type) !== -1;
+      if (f.showIf && !f.showIf(obj)) return;
+      var simple = ["int", "float", "optint", "text", "id", "select", "bool"].indexOf(f.type) !== -1;
       if (simple) {
-        if (!grid) { grid = el("div", { class: "grid" }); frag.appendChild(grid); }
+        pairs = null;
+        if (!grid || f.row) { grid = el("div", { class: "grid" + (f.row ? " cols-" + f.row : "") }); frag.appendChild(grid); }
         grid.appendChild(fieldControl(obj, f));
         return;
       }
       grid = null;
-      if (f.type === "idlist") frag.appendChild(idListEditor(obj, f));
-      else if (f.type === "stacks") frag.appendChild(stackListEditor(obj, f));
-      else if (f.type === "chanced") frag.appendChild(chancedListEditor(obj, f));
-      else if (f.type === "transmutations") frag.appendChild(transmutationListEditor(obj, f));
-      else if (f.type === "effects") frag.appendChild(effectListEditor(obj, f));
-      else if (f.type === "ingredients") frag.appendChild(ingredientListEditor(obj, f));
+      var parent = frag;
+      if (f.half) {
+        if (!pairs) { pairs = el("div", { class: "pairs" }); frag.appendChild(pairs); }
+        parent = pairs;
+      } else pairs = null;
+      if (f.type === "idlist") parent.appendChild(idListEditor(obj, f));
+      else if (f.type === "stacks") parent.appendChild(stackListEditor(obj, f));
+      else if (f.type === "chanced") parent.appendChild(chancedListEditor(obj, f));
+      else if (f.type === "transmutations") parent.appendChild(transmutationListEditor(obj, f));
+      else if (f.type === "effects") parent.appendChild(effectListEditor(obj, f));
+      else if (f.type === "ingredients") parent.appendChild(ingredientListEditor(obj, f));
+      else if (f.type === "json") parent.appendChild(jsonField(obj, f));
+      else if (f.type === "conditions") parent.appendChild(conditionsEditor(obj, f));
     });
     return frag;
   }
@@ -775,14 +917,40 @@
     return out;
   }
   function exportChancedList(list) { return (list || []).map(exportChanced); }
+  // Item lists are left out when empty, and a single id or tag is written on its own.
+  function exportSets(out, fields) {
+    fields.forEach(function (f) {
+      if (!f.set) return;
+      if (!(out[f.k] || []).length) delete out[f.k];
+      else if (out[f.k].length === 1) out[f.k] = out[f.k][0];
+    });
+  }
+  // Conditions only write what's set, the rest are the mod's defaults.
+  function exportConditions(c) {
+    var out = clone(c || {});
+    exportSets(out, CONDITION_FIELDS);
+    if (!(out.dimensions || []).length) delete out.dimensions;
+    ["weather", "time", "sees_sky"].forEach(function (k) { if (!out[k]) delete out[k]; });
+    if (out.sees_sky !== undefined) out.sees_sky = out.sees_sky === "true";
+    if (out.nearby_blocks === undefined || out.nearby_radius === 2) delete out.nearby_radius;
+    if (out.chance === 1) delete out.chance;
+    return out;
+  }
   function exportEffects(list) {
     return (list || []).map(function (fx) {
+      var schema = EFFECT_BY_TYPE[fx.type];
       var out = clone(fx);
       if (Array.isArray(out.stacks)) out.stacks = fx.stacks.map(exportStack);
-      if (Array.isArray(out.result)) out.result = exportChancedList(fx.result);
+      if (Array.isArray(out.output)) out.output = exportChancedList(fx.output);
       if (Array.isArray(out.transmutations)) out.transmutations = fx.transmutations.map(function (t) {
         return { chance: t.chance, original: exportIngredient(t.original), transmuted: exportStack(t.transmuted) };
       });
+      if (schema) exportSets(out, schema.fields);
+      if (fx.type === MOD + ":conditional") {
+        out.conditions = exportConditions(fx.conditions);
+        out.modifiers = exportEffects(fx.modifiers);
+        if (!out.invert) delete out.invert;
+      }
       return out;
     });
   }
@@ -791,18 +959,18 @@
   function mapValue(e) {
     if (e.kind === "fuel") return e.data.charges;
     var out = clone(e.data);
-    if (e.kind === "upgrade") out.upgrades = exportEffects(e.data.upgrades);
-    if (e.kind === "settings") out.base_upgrades = exportEffects(e.data.base_upgrades);
+    if (e.kind === "upgrade") out.modifiers = exportEffects(e.data.modifiers);
+    if (e.kind === "settings") out.base_modifiers = exportEffects(e.data.base_modifiers);
     if (e.kind === "tapper") out.result = exportChancedList(e.data.result);
     if (e.kind === "mushroom") out = { result: exportChanced(mushroomData(e.data).result), priority: e.data.priority };
     return out;
   }
 
-  // The recipe file, in the field order the mod's own recipes use. `upgrades` is optional, so it's left out when empty.
+  // The recipe file, in the field order the mod's own recipes use. `modifiers` is optional, so it's left out when empty.
   function recipeJson(d) {
     var out = { type: d.type, chanced_results: exportChancedList(d.chanced_results), ingredients: (d.ingredients || []).map(exportIngredient),
       processing_hours: d.processing_hours, rank: d.rank, required_upgrades: (d.required_upgrades || []).map(exportIngredient) };
-    if ((d.upgrades || []).length) out.upgrades = exportEffects(d.upgrades);
+    if ((d.modifiers || []).length) out.modifiers = exportEffects(d.modifiers);
     return out;
   }
   function recipeFile(ns, name) { return "data/" + ns + "/" + currentVersion().recipeDir + "/" + name + ".json"; }
@@ -922,26 +1090,26 @@
         selectOrCustom(d, "type", RECIPE_MACHINES, { label: "Machine", onChange: syncPath })),
       labelled({ label: "Processing hours", tip: true, hint: HOURS_HINT }, numberInput(d, "processing_hours", false)),
       labelled({ label: "Rank", tip: true, hint: "When several recipes could start, the highest rank goes first.\n\n" +
-        "Give a recipe that needs an upgrade a higher rank than one with the same ingredients and no upgrade, or it never starts." },
+        "Give a recipe that needs an upgrade a higher rank than one with the same inputs and no upgrade, or it never starts." },
         numberInput(d, "rank", false))
     ])];
 
-    var ingredients = [ingredientsEditor(d, { label: "Ingredients", alert: "ingredients", tip: true,
+    var ingredients = [ingredientsEditor(d, { label: "Inputs", alert: "ingredients", tip: true,
       hint: "Everything the recipe uses. The machine takes all of it from the player's inventory at once.\n\nType an item id, or a #tag for any item in that tag." })];
-    var results = [chancedListEditor(d, { k: "chanced_results", label: "Results", alert: "results", addLabel: "Add result", onItem: syncPath, tip: true,
-      hint: "What the machine gives when harvested. Every result is rolled on its own, in order, until one with stop on success rolls." })];
+    var results = [chancedListEditor(d, { k: "chanced_results", label: "Outputs", alert: "results", addLabel: "Add output", onItem: syncPath, tip: true,
+      hint: "What the machine gives when harvested. Every output is rolled on its own, in order, until one with stop on success rolls." })];
     var upgrades = [ingredientListEditor(d, { k: "required_upgrades", label: "Upgrades needed", addLabel: "Add upgrade", tip: true,
       hint: "The machine must have an upgrade matching each of these inside, or the recipe won't start.\n\nLeave empty for none." })];
-    var effects = [effectListEditor(d, { k: "upgrades", label: "Effects", tip: true,
-      hint: "Upgrade effects the machine has while this recipe runs, on top of its own upgrades. They go away when the recipe is harvested.\n\n" +
-        "Effects that only work on an idle machine, like Start recipe, do nothing here.\n\nLeave empty for none." })];
+    var effects = [effectListEditor(d, { k: "modifiers", label: "Modifiers", tip: true,
+      hint: "Modifiers the machine has while this recipe runs, on top of its own. They go away when the recipe is harvested.\n\n" +
+        "Modifiers that only work on an idle machine, like Start recipe, do nothing here.\n\nLeave empty for none." })];
 
     return [fileRow,
       section("main", "Recipe", main),
-      section("ingredients", "Ingredients", ingredients),
-      section("results", "Results", results),
+      section("ingredients", "Inputs", ingredients),
+      section("results", "Outputs", results),
       section("upgrades", "Upgrade Items Needed", upgrades),
-      section("recipe_effects", "Recipe upgrades", effects)];
+      section("recipe_effects", "Recipe modifiers", effects)];
   }
 
   function mapEntryEditor(e) {
@@ -957,23 +1125,23 @@
 
     if (e.kind === "upgrade") {
       out.push(section("main", "Upgrade", [machineChecks(d, { k: "machines", label: "Fits in", hint: "The machines this upgrade can go in." })]));
-      out.push(section("effects", "Effects", [effectListEditor(d, { k: "upgrades", label: "Effects", tip: true,
+      out.push(section("effects", "Modifiers", [effectListEditor(d, { k: "modifiers", label: "Modifiers", tip: true,
         hint: "What the upgrade does. All of them apply together.\n\nLeave empty for an upgrade that only unlocks recipes." })]));
     } else if (e.kind === "settings") {
       out.push(section("main", "Machine settings", [
-        el("p", { class: "section-note", text: "A machine that isn't listed has 1 upgrade slot, no repeated upgrades and no built-in upgrades." }),
+        el("p", { class: "section-note", text: "A machine that isn't listed has 1 upgrade slot, no repeated upgrades and no built-in modifiers." }),
         fieldsGrid(d, [
           { k: "upgrade_slots", label: "Upgrade slots", type: "int", tip: true, hint: "How many upgrades fit in the machine." },
           { k: "can_use_repeated_upgrades", label: "Allow repeated upgrades", type: "bool", tip: true, hint: "Whether the same upgrade item can go in more than once." }
         ])
       ]));
-      out.push(section("effects", "Built-in upgrades", [effectListEditor(d, { k: "base_upgrades", label: "Effects", tip: true,
-        hint: "Upgrade effects the machine always has, with no upgrade item. The Charging Rod uses Start recipe to work during storms." })]));
+      out.push(section("effects", "Built-in modifiers", [effectListEditor(d, { k: "base_modifiers", label: "Modifiers", tip: true,
+        hint: "Modifiers the machine always has, with no upgrade item. The Charging Rod uses Start recipe to work during storms." })]));
     } else if (e.kind === "tapper") {
       out.push(section("main", "Tapper", [fieldsGrid(d, [
         { k: "processing_hours", label: "Processing hours", type: "int", tip: true, hint: HOURS_HINT + "\n\nHow long each harvest takes." }
-      ]), chancedListEditor(d, { k: "result", label: "Results", alert: "results", addLabel: "Add result", tip: true,
-        hint: "What the Tapper gives each harvest. Every result is rolled on its own, in order, until one with stop on success rolls." })]));
+      ]), chancedListEditor(d, { k: "result", label: "Outputs", alert: "results", addLabel: "Add output", tip: true,
+        hint: "What the Tapper gives each harvest. Every output is rolled on its own, in order, until one with stop on success rolls." })]));
     } else if (e.kind === "mushroom") {
       mushroomData(d);
       out.push(section("main", "Mushroom Log", [el("div", { class: "grid" }, [
@@ -1135,32 +1303,48 @@
   function badPatches(list) {
     return (list || []).some(function (c) { return chancedEntry(c).stacks.some(function (s) { return badRaw.has(s); }); });
   }
-  var PATCH_ERROR = "A result's components are not valid JSON.";
+  var PATCH_ERROR = "An output's components are not valid JSON.";
   function chanceOutOfRange(list) {
     return (list || []).some(function (c) { return typeof c.chance === "number" && (c.chance < 0 || c.chance > 1); });
   }
 
-  // Problems with one effect, for the "general" alert.
+  // Problems with an item list, like bad ids or tags.
+  function setIssues(list, label, add) {
+    list = list || [];
+    if (list.some(function (t) { return !TAG_OR_ID_RE.test(t); })) add("general", "An id in " + label + " is empty or not valid.");
+  }
+
+  // Problems with one modifier, for the "general" alert.
   function effectIssues(fx, add) {
     var schema = EFFECT_BY_TYPE[fx.type];
     if (!schema) {
-      if (!ID_RE.test(fx.type || "")) add("general", "A custom effect needs a type id like mymod:my_upgrade.");
-      if (badRaw.has(fx)) add("general", "A custom effect's fields are not valid JSON.");
+      if (!ID_RE.test(fx.type || "")) add("general", "A custom modifier needs a type id like mymod:my_modifier.");
+      if (badRaw.has(fx)) add("general", "A custom modifier's fields are not valid JSON.");
       return;
     }
+    if (badRaw.has(fx)) add("general", "The components in " + schema.label + " are not valid JSON.");
     if ((fx.stacks || []).some(function (s) { return !ID_RE.test(s.id || ""); })) add("general", "An item id in " + schema.label + " is empty or not valid.");
-    if ((fx.tags || []).some(function (t) { return !(schema.id === "add_all_to_result" ? TAG_OR_ID_RE : ID_RE).test(t); }))
-      add("general", "A tag in " + schema.label + " is empty or not valid.");
-    ["excluded_inputs", "excluded_outputs"].forEach(function (k) {
-      if ((fx[k] || []).some(function (t) { return !TAG_OR_ID_RE.test(t); })) add("general", "An excluded item in " + schema.label + " is empty or not valid.");
-    });
+    if ((fx.tags || []).some(function (t) { return !TAG_OR_ID_RE.test(t); })) add("general", "A tag in " + schema.label + " is empty or not valid.");
+    schema.fields.forEach(function (f) { if (f.set) setIssues(fx[f.k], schema.label, add); });
+    if (schema.id === "loot_table" && !ID_RE.test(fx.loot_table || "")) add("general", "The loot table id is empty or not valid.");
+    if (schema.id === "copy_components") {
+      if (!(fx.components || []).length) add("general", "Copy components needs at least one component.");
+      else if (fx.components.some(function (c) { return !ID_RE.test(c); })) add("general", "A component id in Copy components is empty or not valid.");
+    }
+    if (schema.id === "conditional") {
+      var c = fx.conditions || {};
+      CONDITION_FIELDS.forEach(function (f) { if (f.set) setIssues(c[f.k], "Conditional", add); });
+      if ((c.dimensions || []).some(function (dim) { return !ID_RE.test(dim); })) add("general", "A dimension in Conditional is empty or not valid.");
+      if (typeof c.chance === "number" && (c.chance < 0 || c.chance > 1)) add("general", "The chance in Conditional should be between 0 and 1.", true);
+      (fx.modifiers || []).forEach(function (m) { effectIssues(m, add); });
+    }
     (fx.transmutations || []).forEach(function (t) {
-      if (badIngredient(t.original) || !t.transmuted || !ID_RE.test(t.transmuted.id || "")) add("general", "An item id in Transmute result is empty or not valid.");
+      if (badIngredient(t.original) || !t.transmuted || !ID_RE.test(t.transmuted.id || "")) add("general", "An item id in Transmute output is empty or not valid.");
     });
-    if (fx.result !== undefined) {
-      if (!fx.result.length) add("general", schema.label + " needs at least one result.");
-      if (badChanced(fx.result)) add("general", "A result's item id in " + schema.label + " is empty or not valid.");
-      if (badPatches(fx.result)) add("general", PATCH_ERROR);
+    if (fx.output !== undefined) {
+      if (!fx.output.length) add("general", schema.label + " needs at least one output.");
+      if (badChanced(fx.output)) add("general", "An output's item id in " + schema.label + " is empty or not valid.");
+      if (badPatches(fx.output)) add("general", PATCH_ERROR);
     }
     if (typeof fx.chance === "number" && (fx.chance < 0 || fx.chance > 1)) add("general", "The chance in " + schema.label + " should be between 0 and 1.", true);
   }
@@ -1179,14 +1363,14 @@
       var dup = state.entries.some(function (o, j) { return j !== index && o.kind === "recipe" && o.path === e.path && entryNs(o) === entryNs(e); });
       if (dup) add("path", "Another recipe already uses the file name “" + e.path + "”.");
       if (!ID_RE.test(d.type || "")) add("general", "The machine id is not valid.");
-      if (!(d.ingredients || []).length) add("ingredients", "Add at least one ingredient.");
-      else if (d.ingredients.some(badIngredient)) add("ingredients", "An ingredient is empty or not a valid id or #tag.");
-      if (!(d.chanced_results || []).length) add("results", "Add at least one result.");
-      else if (badChanced(d.chanced_results)) add("results", "A result's item id is empty or not valid.");
+      if (!(d.ingredients || []).length) add("ingredients", "Add at least one input.");
+      else if (d.ingredients.some(badIngredient)) add("ingredients", "An input is empty or not a valid id or #tag.");
+      if (!(d.chanced_results || []).length) add("results", "Add at least one output.");
+      else if (badChanced(d.chanced_results)) add("results", "An output's item id is empty or not valid.");
       if (badPatches(d.chanced_results)) add("results", PATCH_ERROR);
       if (chanceOutOfRange(d.chanced_results)) add("results", "Chances should be between 0 and 1.", true);
       if ((d.required_upgrades || []).some(badIngredient)) add("general", "An upgrade needed is empty or not a valid id or #tag.");
-      (d.upgrades || []).forEach(function (fx) { effectIssues(fx, add); });
+      (d.modifiers || []).forEach(function (fx) { effectIssues(fx, add); });
       if (typeof d.processing_hours === "number" && d.processing_hours < 1) add("general", "Processing hours under 1 finish straight away.", true);
       return out;
     }
@@ -1196,13 +1380,13 @@
     if (same) add("key", "Another " + KINDS[e.kind].label.toLowerCase() + " entry already uses “" + e.key + "”. Each id can only be in a data map once.");
     if (e.kind === "upgrade") {
       if (!(d.machines || []).length) add("machines", "Pick at least one machine, or the upgrade can't go anywhere.", true);
-      (d.upgrades || []).forEach(function (fx) { effectIssues(fx, add); });
+      (d.modifiers || []).forEach(function (fx) { effectIssues(fx, add); });
     } else if (e.kind === "settings") {
       if (typeof d.upgrade_slots === "number" && d.upgrade_slots < 0) add("general", "Upgrade slots can't be negative.");
-      (d.base_upgrades || []).forEach(function (fx) { effectIssues(fx, add); });
+      (d.base_modifiers || []).forEach(function (fx) { effectIssues(fx, add); });
     } else if (e.kind === "tapper") {
-      if (!(d.result || []).length) add("results", "Add at least one result.");
-      else if (badChanced(d.result)) add("results", "A result's item id is empty or not valid.");
+      if (!(d.result || []).length) add("results", "Add at least one output.");
+      else if (badChanced(d.result)) add("results", "An output's item id is empty or not valid.");
       if (badPatches(d.result)) add("results", PATCH_ERROR);
       if (chanceOutOfRange(d.result)) add("results", "Chances should be between 0 and 1.", true);
     } else if (e.kind === "mushroom") {
@@ -1378,17 +1562,48 @@
     if (s && s.Count !== undefined && s.count === undefined) { s.count = s.Count; delete s.Count; }
     return s;
   }
+  // Fills in missing fields, and turns a single id or tag in an item list back into a list.
+  function importFields(o, fields) {
+    var defs = defaults(fields);
+    Object.keys(defs).forEach(function (k) { if (o[k] === undefined) o[k] = defs[k]; });
+    fields.forEach(function (f) { if (f.set && typeof o[f.k] === "string") o[f.k] = [o[f.k]]; });
+  }
   function importEffects(list) {
     (list || []).forEach(function (fx) {
+      var id = String(fx.type || "").slice(MOD.length + 1);
+      if (fx.type === MOD + ":" + id && RENAMED[id]) {
+        // add_random_to_result wrote its tags without a #
+        if (id === "add_random_to_result" && Array.isArray(fx.tags)) fx.tags = fx.tags.map(function (t) { return t.charAt(0) === "#" ? t : "#" + t; });
+        fx.type = MOD + ":" + RENAMED[id];
+      }
+      // infinite_craft and start_recipe called their output "result" before
+      if (fx.result !== undefined && fx.output === undefined && (fx.type === MOD + ":infinite_craft" || fx.type === MOD + ":start_recipe")) {
+        fx.output = fx.result;
+        delete fx.result;
+      }
+      var schema = EFFECT_BY_TYPE[fx.type];
+      if (schema) importFields(fx, schema.fields);
+      if (fx.type === MOD + ":conditional") {
+        importFields(fx.conditions, CONDITION_FIELDS);
+        if (typeof fx.conditions.sees_sky === "boolean") fx.conditions.sees_sky = String(fx.conditions.sees_sky);
+        importEffects(fx.modifiers);
+      }
       if (Array.isArray(fx.stacks)) fx.stacks.forEach(importStack);
       (fx.transmutations || []).forEach(function (t) { t.original = importIngredient(t.original); importStack(t.transmuted); });
     });
     return list;
   }
+  // A data map entry's modifiers, under their 0.8 key or the current one.
+  function importMapEntry(data, oldKey, key) {
+    if (data[key] === undefined && data[oldKey] !== undefined) data[key] = data[oldKey];
+    delete data[oldKey];
+    data[key] = importEffects(data[key] || []);
+  }
   function importRecipe(d) {
     d.ingredients = (d.ingredients || []).map(importIngredient);
     d.required_upgrades = (d.required_upgrades || []).map(importIngredient);
-    d.upgrades = importEffects(d.upgrades || []);
+    d.modifiers = importEffects(d.modifiers || d.upgrades || []);
+    delete d.upgrades;
     return d;
   }
 
@@ -1399,8 +1614,8 @@
       var v = values[key];
       if (v && typeof v === "object" && v.value !== undefined && Object.keys(v).length <= 2) v = v.value; // {"value": ..., "replace": ...} form
       var data = kind === "fuel" ? { charges: typeof v === "number" ? v : 0 } : clone(v);
-      if (kind === "upgrade") importEffects(data.upgrades);
-      if (kind === "settings") importEffects(data.base_upgrades);
+      if (kind === "upgrade") importMapEntry(data, "upgrades", "modifiers");
+      if (kind === "settings") importMapEntry(data, "base_upgrades", "base_modifiers");
       return { kind: kind, key: key, data: data };
     });
   }

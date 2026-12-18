@@ -279,11 +279,15 @@
     });
     var machine = ITEMS[r.type] ? '<a class="wk-machine"' + linkAttrs(r.type) + ' title="' + esc(itemName(r.type)) + '">' + icon(r.type) + "</a>" : "";
     var req = (r.required_upgrades || []).map(function (u) { return options(u).map(chip).join(" or "); });
-    // "upgrades": effects the machine has while this recipe runs, named from their type ("artisan_machines:preserve_quality" -> "Preserve quality")
-    var fx = (r.upgrades || []).map(function (u) {
+    // "modifiers": what the machine has while this recipe runs, named from their type ("artisan_machines:multiply_output" -> "Multiply output"),
+    // with a conditional's own modifiers after it ("Conditional (Pause)")
+    function modifierName(u) {
       var name = String(u.type || "").split(":").pop().replace(/_/g, " ");
-      return "<code>" + esc(name.charAt(0).toUpperCase() + name.slice(1)) + "</code>";
-    });
+      name = name.charAt(0).toUpperCase() + name.slice(1);
+      if (Array.isArray(u.modifiers) && u.modifiers.length) name += " (" + u.modifiers.map(modifierName).join(", ") + ")";
+      return name;
+    }
+    var fx = (r.modifiers || []).map(function (u) { return "<code>" + esc(modifierName(u)) + "</code>"; });
     return '<div class="wk-recipe machine">' +
       '<div class="wk-recipe-body">' +
         '<div class="wk-in">' + ins.join("") + "</div>" +
@@ -292,7 +296,7 @@
         '<div class="wk-out">' + outs.join("") + "</div>" +
       "</div>" +
       (req.length ? '<p class="wk-requires">Needs upgrade: ' + req.join(", ") + "</p>" : "") +
-      (fx.length ? '<p class="wk-requires">Upgrades while working: ' + fx.join(", ") + "</p>" : "") +
+      (fx.length ? '<p class="wk-requires">Modifiers while working: ' + fx.join(", ") + "</p>" : "") +
       "</div>";
   }
   function recipeHtml(r) {
@@ -1027,8 +1031,8 @@
       });
       var used = [];
       (function walk(v, key) {
-        // required_upgrades and upgrades aren't used up by the recipe, so they don't count as "Used to make"
-        if (!v || typeof v !== "object" || key === "result" || key === "chanced_results" || key === "required_upgrades" || key === "upgrades") return;
+        // required_upgrades and modifiers aren't used up by the recipe, so they don't count as "Used to make"
+        if (!v || typeof v !== "object" || key === "result" || key === "chanced_results" || key === "required_upgrades" || key === "modifiers") return;
         if (Array.isArray(v)) return v.forEach(function (x) { walk(x); });
         if (v.item || v.tag) options(v).forEach(function (i) { if (used.indexOf(i) < 0) used.push(i); });
         for (var k in v) if (k !== "item" && k !== "tag") walk(v[k], k);

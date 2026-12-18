@@ -13,6 +13,7 @@ These can also be changed in game by opening **Mods**, selecting Artisan Machine
 | `bob` | 0.4 | How much machines bob while they work (0 to 99) |
 | `bob_upgrade` | 0.4 | How much upgraded machines bob while they work (0 to 99) |
 | `render_harvestable_indicator` | true | Shows an exclamation mark above machines that are ready to collect |
+| `show_modifier_tooltips` | true | Shows what an upgrade does in its item tooltip |
 
 ## Server
 
@@ -22,7 +23,7 @@ In singleplayer worlds, these can also be changed in game by opening **Mods**, s
 
 | Option | Default | What it does |
 |---|---|---|
-| `tick_delay` | 20 | How many ticks machines wait between updates (1 to 9999). Higher is better for performance. Also how often a [`start_recipe`](upgrade-types/start-recipe) chance is rolled |
+| `tick_delay` | 20 | How many ticks machines wait between updates (1 to 9999). Higher is better for performance. Also how often a [`start_recipe`](modifiers/start-recipe) chance is rolled |
 | `hopper_range_x` | 4 | How far the [Artisan Hopper](hoppers) reaches east and west |
 | `hopper_range_y` | 1 | How far the Artisan Hopper reaches up and down |
 | `hopper_range_z` | 4 | How far the Artisan Hopper reaches north and south |

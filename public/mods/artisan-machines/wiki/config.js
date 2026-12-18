@@ -29,11 +29,12 @@ window.WIKI = {
     { section: "For Developers", pages: [
       { slug: "making-a-datapack", title: "Making a Datapack" },
       { slug: "machine-recipes",  title: "Machine Recipes" },
-      { slug: "upgrade-types",    title: "Upgrade Types" },
+      { slug: "modifiers",        title: "Modifiers" },
       { slug: "machine-settings", title: "Machine Settings" },
       { slug: "tapper-and-mushroom-log-data", title: "Tapper & Mushroom Log Data" },
       { slug: "hopper-fuel",      title: "Hopper Fuel" },
-      { slug: "config",           title: "Config" }
+      { slug: "config",           title: "Config" },
+      { slug: "api",              title: "API" }
     ]}
   ],
 

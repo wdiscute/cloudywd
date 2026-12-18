@@ -19,6 +19,7 @@
   <url><loc>https://cloudywd.dev/mods/timeless-echoes/</loc><priority>0.8</priority></url>
   <url><loc>https://cloudywd.dev/mods/wds-selling-bin/</loc><priority>0.8</priority></url>
   <url><loc>https://cloudywd.dev/mods/wds-selling-bin/wiki/</loc><priority>0.8</priority></url>
+  <url><loc>https://cloudywd.dev/mods/artisan-machines/wiki/api</loc><priority>0.7</priority></url>
   <url><loc>https://cloudywd.dev/mods/artisan-machines/wiki/config</loc><priority>0.7</priority></url>
   <url><loc>https://cloudywd.dev/mods/artisan-machines/wiki/getting-started</loc><priority>0.7</priority></url>
   <url><loc>https://cloudywd.dev/mods/artisan-machines/wiki/hopper-fuel</loc><priority>0.7</priority></url>
@@ -27,8 +28,8 @@
   <url><loc>https://cloudywd.dev/mods/artisan-machines/wiki/machine-settings</loc><priority>0.7</priority></url>
   <url><loc>https://cloudywd.dev/mods/artisan-machines/wiki/machines</loc><priority>0.7</priority></url>
   <url><loc>https://cloudywd.dev/mods/artisan-machines/wiki/making-a-datapack</loc><priority>0.7</priority></url>
+  <url><loc>https://cloudywd.dev/mods/artisan-machines/wiki/modifiers</loc><priority>0.7</priority></url>
   <url><loc>https://cloudywd.dev/mods/artisan-machines/wiki/tapper-and-mushroom-log-data</loc><priority>0.7</priority></url>
-  <url><loc>https://cloudywd.dev/mods/artisan-machines/wiki/upgrade-types</loc><priority>0.7</priority></url>
   <url><loc>https://cloudywd.dev/mods/artisan-machines/wiki/upgrades</loc><priority>0.7</priority></url>
   <url><loc>https://cloudywd.dev/mods/fancy-tab-sections/wiki/custom-sections</loc><priority>0.7</priority></url>
   <url><loc>https://cloudywd.dev/mods/fancy-tab-sections/wiki/registering-sections</loc><priority>0.7</priority></url>

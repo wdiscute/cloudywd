@@ -45,7 +45,7 @@ Only add the files you need. Each one is explained on its own page.
 | File | Page |
 |---|---|
 | `recipe/*.json` | [Machine Recipes](machine-recipes) |
-| `artisan_upgrades.json` | [Upgrade Types](upgrade-types) |
+| `artisan_upgrades.json` | [Modifiers](modifiers/upgrade-items) |
 | `machine_settings.json` | [Machine Settings](machine-settings) |
 | `tapper.json`, `mushroom_log.json` | [Tapper & Mushroom Log Data](tapper-and-mushroom-log-data) |
 | `hopper_fuel.json` | [Hopper Fuel](hopper-fuel) |

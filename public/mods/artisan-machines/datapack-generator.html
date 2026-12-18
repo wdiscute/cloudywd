@@ -82,6 +82,14 @@
   .grid > .check > span:not(.tip) { white-space: nowrap; line-height: 1; }
   /* The (?) keeps its round shape: without this, the one-line text squeezes it narrower. */
   .check > .tip { flex: none; }
+  /* Fixed-width rows of fields (e.g. the Quality effect), and list editors two to a row */
+  .grid.cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .grid.cols-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .pairs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 14px; align-items: start; }
+  @media (max-width: 700px) {
+    .grid.cols-3, .grid.cols-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .pairs { grid-template-columns: minmax(0, 1fr); }
+  }
 </style>
 <!-- page switches wait until the header, background effects and page content are in -->
 <link rel="expect" href="#content" blocking="render">
