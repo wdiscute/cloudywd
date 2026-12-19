@@ -1188,6 +1188,7 @@
 
   function entryName(e) {
     if (e.kind === "recipe") return e.path || "(no file name)";
+    if (e.kind === "settings" && e.key) return machineName(e.key);
     return e.key || "(no id yet)";
   }
   function entrySub(e) {
@@ -1203,9 +1204,10 @@
     emptyEl.hidden = state.entries.length > 0;
     state.entries.forEach(function (e, i) {
       var hasError = entryErrors(e, i).length > 0;
+      var nameEl = el("span", { class: "name", text: entryName(e) });
       var btn = el("button", { type: "button", class: "fish-item" + (hasError ? " has-error" : ""), "aria-current": i === state.selected ? "true" : "false",
         onclick: function () { state.selected = i; rerender(); } }, [
-        el("span", { class: "name", text: entryName(e) }),
+        nameEl,
         el("span", { class: "sub", text: entrySub(e) })
       ]);
       var label = entryName(e);
@@ -1216,7 +1218,15 @@
       ]);
       makeRowDraggable(listEl, row, i, moveEntry);
       listEl.appendChild(row);
+      fitName(nameEl);
     });
+  }
+
+  // Shrinks a long entry name to fit its row, down to 0.3x size (past that it gets cut off with "…").
+  function fitName(nameEl) {
+    if (!nameEl.clientWidth || nameEl.scrollWidth <= nameEl.clientWidth) return;
+    var size = parseFloat(getComputedStyle(nameEl).fontSize);
+    nameEl.style.fontSize = Math.max(size * 0.1, size * nameEl.clientWidth / nameEl.scrollWidth) + "px";
   }
 
   function moveEntry(from, to) {
