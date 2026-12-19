@@ -32,6 +32,7 @@
     { name: "Starcatcher's Delight", href: "/mods/starcatchers-delight/", color: "#ff9a6b" },
     { name: "Starcatcher Lite",      href: "/mods/starcatcher-lite/", color: "#8fd6d6" },
     { name: "LibTooltips",           href: "/mods/libtooltips/", color: "#b4a5e6" },
+    { name: "wd's Utils",            href: "/mods/wds-utils/", color: "#5fd98a" },
     { name: "Laicaps",               href: "/mods/laicaps/", color: "#7cc4ff" }
   ];
 

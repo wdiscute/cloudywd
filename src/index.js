@@ -146,6 +146,7 @@ async function feedback(request, env) {
         "Starcatcher's Delight": 0xff9a6b,
         "Starcatcher Lite": 0x8fd6d6,
         "LibTooltips": 0xb4a5e6,
+        "wd's Utils": 0x5fd98a,
         "Laicaps": 0x7cc4ff
     };
 

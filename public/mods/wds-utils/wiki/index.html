@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="/cloud.ico">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>wd's Utils Wiki</title>
+<link rel="canonical" href="https://cloudywd.dev/mods/wds-utils/wiki/">
+<meta name="description" content="Official wiki for wd's Utils, the Minecraft modding library. Set it up with Gradle and learn its config screen, data entries, synced entities, codecs and screen helpers.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="cloudywd">
+<meta property="og:title" content="wd's Utils Wiki">
+<meta property="og:description" content="Official wiki for wd's Utils, the Minecraft modding library. Set it up with Gradle and learn its config screen, data entries, synced entities, codecs and screen helpers.">
+<meta property="og:url" content="https://cloudywd.dev/mods/wds-utils/wiki/">
+<meta property="og:image" content="https://cloudywd.dev/mods/wds-utils/icon.png">
+<meta name="twitter:card" content="summary">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebSite",
+  "name": "wd's Utils Wiki (Official)",
+  "alternateName": [
+    "Official wd's Utils Wiki",
+    "wd's Utils Wiki",
+    "wdUtils Wiki"
+  ],
+  "url": "https://cloudywd.dev/mods/wds-utils/wiki/",
+  "description": "Official wiki for wd's Utils, the Minecraft modding library. Set it up with Gradle and learn its config screen, data entries, synced entities, codecs and screen helpers.",
+  "inLanguage": "en",
+  "author": {
+    "@type": "Person",
+    "name": "wdiscute",
+    "url": "https://github.com/wdiscute"
+  },
+  "publisher": {
+    "@type": "Person",
+    "name": "wdiscute",
+    "url": "https://github.com/wdiscute"
+  },
+  "about": {
+    "@type": "SoftwareApplication",
+    "name": "wd's Utils",
+    "alternateName": "wdUtils",
+    "applicationCategory": "GameApplication",
+    "operatingSystem": "Minecraft",
+    "url": "https://cloudywd.dev/mods/wds-utils/",
+    "author": {
+      "@type": "Person",
+      "name": "wdiscute"
+    },
+    "sameAs": [
+      "https://github.com/wdiscute/wdUtils"
+    ]
+  },
+  "image": "https://cloudywd.dev/mods/wds-utils/icon.png"
+}
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/mods/landing.css">
+<link rel="stylesheet" href="/mods/wiki/wiki.css">
+<style>
+/* wd's Utils (green) theme, matching its colour in the header. See /mods/wiki/wiki.css for what each colour is. */
+:root{
+  --accent:#e9fff0;--focus:#5fd98a;
+  --wk-tint:150,235,180;
+  --wk-text:#dcf2e3;--wk-text-hi:#ecfff2;--wk-soft:#c4e8d0;--wk-dim:#9fd4b1;--wk-muted:#82b896;
+  --wk-on-accent:#0d2a18;--wk-panel:rgba(6,24,14,.4);--wk-popup:#1d4a31;
+}
+body{
+  background:
+    radial-gradient(60% 40% at 25% 0%,rgba(95,217,138,.18),transparent 70%),
+    radial-gradient(45% 35% at 80% 5%,rgba(95,217,138,.10),transparent 70%),
+    linear-gradient(180deg,#24543a 0,#1b422d 35%,#132f20 70%,#08170f 100%);
+}
+</style>
+<!-- page switches wait until the header, background effects and page content are in -->
+<link rel="expect" href="#content" blocking="render">
+</head>
+<body>
+<script src="/mods/header.js" data-current="/mods/wds-utils/"></script>
+<div class="content" id="content">
+<div class="wiki">
+  <!-- Sidebar: filled in by wiki.js from "pages" in config.js -->
+  <div class="wiki-side">
+  <nav class="wiki-nav" aria-label="Wiki pages">
+    <a class="wiki-title" href="/mods/wds-utils/wiki/">wd's Utils Wiki</a>
+    <button class="wiki-toggle" type="button" aria-expanded="false">Pages</button>
+    <div class="wiki-search">
+      <input type="search" placeholder="Search pages…" aria-label="Search the wiki" autocomplete="off">
+      <div class="wiki-results" hidden></div>
+    </div>
+    <div class="wiki-links"></div>
+  </nav>
+  <a class="feedback-pill" href="/feedback/?mod=wds-utils">Feedback</a>
+  </div>
+  <!-- Article: the current markdown page is rendered here -->
+  <article class="wiki-page"></article>
+</div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/marked@12.0.2/marked.min.js"></script>
+<script src="/mods/wds-utils/wiki/config.js"></script>
+<script src="/mods/wiki/models.js"></script>
+<script src="/mods/wiki/wiki.js"></script>
+</body>
+</html>

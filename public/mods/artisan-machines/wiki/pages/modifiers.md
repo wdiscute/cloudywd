@@ -11,7 +11,7 @@ Modifiers change how a machine works. They all use the same format, and can come
 
 Every modifier has a `type`, like `{ "type": "artisan_machines:multiply_output" }`. Fields marked optional can be left out.
 
-<div class="wk-warn">Datapacks made for 0.8 need a few renames. <code>upgrades</code> is now <code>modifiers</code> and <code>base_upgrades</code> is now <code>base_modifiers</code>. <code>double_result</code> is now <code>multiply_output</code>, the other <code>_result</code> types end in <code>_output</code>, and the <code>result</code> field of <code>infinite_craft</code> and <code>start_recipe</code> is now <code>output</code>, and tags in <code>add_random_to_output</code> now start with <code>#</code>.</div>
+<div class="wk-warn">Datapacks made for 0.8 need a few renames. <code>upgrades</code> is now <code>modifiers</code> and <code>base_upgrades</code> is now <code>base_modifiers</code>. <code>double_result</code> is now <code>multiply_output</code>, the other <code>_result</code> types end in <code>_output</code>, and the <code>result</code> field of <code>infinite_craft</code> and <code>start_recipe</code> is now <code>output</code>, and tags in <code>add_random_to_output</code> now start with <code>#</code>. Item stacks in <code>add_all_to_output</code>, <code>add_random_to_output</code> and <code>transmute_output</code> now use <code>identifier</code> and <code>data_components_patch</code> instead of <code>id</code> and <code>components</code>.</div>
 
 ## Upgrade items
 
@@ -81,7 +81,7 @@ A chance to also give every listed item, and every item in every listed tag.
 {
   "type": "artisan_machines:add_all_to_output",
   "chance": 1.0,
-  "stacks": [ { "id": "minecraft:white_carpet", "count": 1 } ],
+  "stacks": [ { "identifier": "minecraft:white_carpet", "count": 1 } ],
   "tags": []
 }
 ```
@@ -89,7 +89,7 @@ A chance to also give every listed item, and every item in every listed tag.
 | Field | What it is |
 |---|---|
 | `chance` | 0 to 1 |
-| `stacks` | Item stacks (`id`, `count`, `components`) |
+| `stacks` | Item stacks, in the same format as [machine recipe outputs](machine-recipes/result-stacks) |
 | `tags` | Tags or items (e.g. `"#minecraft:beds"`) |
 
 ### add_random_to_output
@@ -118,7 +118,7 @@ A chance to replace part of the harvest with something else.
     {
       "chance": 0.1,
       "original": { "item": "minecraft:diamond" },
-      "transmuted": { "id": "minecraft:diamond_block", "count": 1 }
+      "transmuted": { "identifier": "minecraft:diamond_block" }
     }
   ]
 }
@@ -128,7 +128,7 @@ A chance to replace part of the harvest with something else.
 |---|---|
 | `chance` | 0 to 1, rolled once per harvest |
 | `original` | An ingredient (`item` or `tag`) for which outputs get replaced |
-| `transmuted` | The item stack they turn into |
+| `transmuted` | The item stack they turn into, in the same format as [machine recipe outputs](machine-recipes/result-stacks) |
 
 ### loot_table
 

@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="/cloud.ico">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>wd's Utils</title>
+<link rel="canonical" href="https://cloudywd.dev/mods/wds-utils/">
+<meta name="description" content="wd's Utils, a library of helpers and data-driven systems for Minecraft modders.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="cloudywd">
+<meta property="og:title" content="wd's Utils">
+<meta property="og:description" content="wd's Utils, a library of helpers and data-driven systems for Minecraft modders.">
+<meta property="og:url" content="https://cloudywd.dev/mods/wds-utils/">
+<meta property="og:image" content="https://cloudywd.dev/mods/wds-utils/icon.png">
+<meta name="twitter:card" content="summary">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "wd's Utils",
+  "alternateName": "wdUtils",
+  "url": "https://cloudywd.dev/mods/wds-utils/",
+  "description": "wd's Utils, a library of helpers and data-driven systems for Minecraft modders.",
+  "applicationCategory": "GameApplication",
+  "operatingSystem": "Minecraft",
+  "image": "https://cloudywd.dev/mods/wds-utils/icon.png",
+  "author": {
+    "@type": "Person",
+    "name": "wdiscute",
+    "url": "https://github.com/wdiscute"
+  },
+  "sameAs": [
+    "https://github.com/wdiscute/wdUtils"
+  ]
+}
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/mods/landing.css">
+<style>
+/* wd's Utils (green) theme */
+:root{--accent:#e9fff0;--focus:#5fd98a}
+body{
+  background:
+    radial-gradient(60% 40% at 25% 0%,rgba(95,217,138,.18),transparent 70%),
+    radial-gradient(45% 35% at 80% 5%,rgba(95,217,138,.10),transparent 70%),
+    linear-gradient(180deg,#24543a 0,#1b422d 35%,#132f20 70%,#08170f 100%);
+}
+.tag,.back{color:#a9ecc0}
+.btn{border-color:rgba(150,235,180,.28)}
+.btn:hover{border-color:rgba(150,235,180,.7)}
+.btn.main,.soon{color:#0d2a18}
+.ico{border-color:rgba(150,235,180,.7)}
+.btn.main .ico{border-color:#0d2a18b3}
+.discord a{color:#a9ecc0}
+/* Only two buttons: each fills its own row */
+@media (min-width:701px){.btn.main,.btn:not(.main){grid-column:span 6}}
+</style>
+<!-- page switches wait until the header, background effects and page content are in -->
+<link rel="expect" href="#content" blocking="render">
+</head>
+<body>
+<script src="/mods/header.js"></script>
+<div class="content" id="content">
+<main>
+  <h1>wd's Utils</h1>
+  <p class="tag">A library of helpers and data-driven systems for modders.</p>
+  <nav class="buttons" aria-label="wd's Utils links">
+    <a class="btn main" href="/mods/wds-utils/wiki/"><span class="ico"><img src="/mods/icons/wiki.png" alt="" onload="this.parentNode.classList.add('ok')" onerror="this.remove()"></span>Wiki</a>
+    <a class="btn" href="https://github.com/wdiscute/wdUtils" target="_blank" rel="noopener"><span class="ico"><img src="/mods/icons/github.png" alt="" onload="this.parentNode.classList.add('ok')" onerror="this.remove()"></span>GitHub</a>
+  </nav>
+  <p class="discord"><a href="https://discord.gg/tCs89QTuzn" target="_blank" rel="noopener"><span class="u">Join the Discord &#9829;</span><sup aria-hidden="true">&#8599;</sup></a></p>
+  <p class="feedback-row"><a class="feedback-pill" href="/feedback/?mod=wds-utils">Feedback</a></p>
+</main>
+</div>
+</body>
+</html>

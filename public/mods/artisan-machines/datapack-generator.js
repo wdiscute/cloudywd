@@ -34,8 +34,7 @@
   //   disable        the condition that turns a recipe off (checked in the Forge / NeoForge jars):
   //                  Forge 1.20.1 "forge:false" under "conditions", NeoForge 1.21.1 "neoforge:false",
   //                  NeoForge 26.x "neoforge:never" (both under "neoforge:conditions")
-  //   nbt            1.20.1 has no data components: item extras are NBT, and vanilla item
-  //                  stacks are written {"id", "Count"} instead of {"id", "count"}
+  //   nbt            1.20.1 has no data components: item extras are NBT
   // Data map paths (data/<ns>/data_maps/...) are the same on every version.
   var VERSIONS = [
     { id: "1.20.1", format: 15, recipeDir: "recipes", ingredients: "object", disable: "forge:false", nbt: true },
@@ -730,7 +729,7 @@
     return wrap;
   }
 
-  // Item stacks: [{id, count}] (vanilla item stack format, used by the add-to-output modifiers)
+  // Item stacks: [{identifier, count}] (the same format as recipe outputs, used by the add-to-output modifiers)
   function stackListEditor(obj, f) {
     if (!Array.isArray(obj[f.k])) obj[f.k] = [];
     var arr = obj[f.k];
@@ -739,28 +738,28 @@
       var count = numberInput(item, "count", false);
       count.setAttribute("aria-label", "Count");
       count.style.flex = "0 0 84px";
-      return el("div", { class: "row" }, [textInput(item, "id", { type: "id", placeholder: "minecraft:diamond" }), count, removeButton(remove, "item")]);
-    }, addButton(f.addLabel || "Add item", function () { arr.push({ id: "", count: 1 }); rerender(); }));
+      return el("div", { class: "row" }, [textInput(item, "identifier", { type: "id", placeholder: "minecraft:diamond" }), count, removeButton(remove, "item")]);
+    }, addButton(f.addLabel || "Add item", function () { arr.push({ identifier: "", count: 1 }); rerender(); }));
   }
 
-  // Transmutations: [{chance, original: ingredient, transmuted: {id, count}}]
+  // Transmutations: [{chance, original: ingredient, transmuted: {identifier, count}}]
   function transmutationListEditor(obj, f) {
     if (!Array.isArray(obj[f.k])) obj[f.k] = [];
     var arr = obj[f.k];
     return listEditor(f, arr, function (t, i, remove) {
       if (!t.original || typeof t.original !== "object") t.original = { item: "" };
-      if (!t.transmuted || typeof t.transmuted !== "object") t.transmuted = { id: "", count: 1 };
+      if (!t.transmuted || typeof t.transmuted !== "object") t.transmuted = { identifier: "", count: 1 };
       var card = el("div", { class: "card" }, [
         el("div", { class: "card-head" }, [el("span", { class: "title", text: "#" + (i + 1) }), removeButton(remove, "transmutation")])
       ]);
       card.appendChild(el("div", { class: "grid" }, [
         labelled({ label: "Chance", tip: true, hint: CHANCE_HINT + "\n\nRolled once per harvest." }, numberInput(t, "chance", true)),
         labelled({ label: "Turns", tip: true, hint: "Which outputs get replaced. An item id or a #tag." }, ingredientInput(t.original)),
-        labelled({ label: "Into" }, textInput(t.transmuted, "id", { type: "id", placeholder: "minecraft:diamond_block" })),
+        labelled({ label: "Into" }, textInput(t.transmuted, "identifier", { type: "id", placeholder: "minecraft:diamond_block" })),
         labelled({ label: "Count" }, numberInput(t.transmuted, "count", false))
       ]));
       return card;
-    }, addButton("Add transmutation", function () { arr.push({ chance: 1, original: { item: "" }, transmuted: { id: "", count: 1 } }); rerender(); }));
+    }, addButton("Add transmutation", function () { arr.push({ chance: 1, original: { item: "" }, transmuted: { identifier: "", count: 1 } }); rerender(); }));
   }
 
   // Which machines an upgrade fits: one checkbox per machine. Ids that aren't Artisan
@@ -903,12 +902,6 @@
     if (currentVersion().ingredients !== "string" || !ing || typeof ing !== "object" || Array.isArray(ing)) return clone(ing);
     return ing.tag !== undefined ? "#" + ing.tag : ing.item;
   }
-  // A vanilla item stack {id, count}: 1.20.1 spells the count "Count".
-  function exportStack(s) {
-    var out = clone(s);
-    if (currentVersion().nbt && out && out.count !== undefined) { out.Count = out.count; delete out.count; }
-    return out;
-  }
   // A ChancedStack the way the mod writes it: a single stack on its own, stop_on_success only when on.
   function exportChanced(c) {
     chancedEntry(c);
@@ -940,10 +933,10 @@
     return (list || []).map(function (fx) {
       var schema = EFFECT_BY_TYPE[fx.type];
       var out = clone(fx);
-      if (Array.isArray(out.stacks)) out.stacks = fx.stacks.map(exportStack);
+      if (Array.isArray(out.stacks)) out.stacks = clone(fx.stacks);
       if (Array.isArray(out.output)) out.output = exportChancedList(fx.output);
       if (Array.isArray(out.transmutations)) out.transmutations = fx.transmutations.map(function (t) {
-        return { chance: t.chance, original: exportIngredient(t.original), transmuted: exportStack(t.transmuted) };
+        return { chance: t.chance, original: exportIngredient(t.original), transmuted: clone(t.transmuted) };
       });
       if (schema) exportSets(out, schema.fields);
       if (fx.type === MOD + ":conditional") {
@@ -1349,7 +1342,7 @@
       (fx.modifiers || []).forEach(function (m) { effectIssues(m, add); });
     }
     (fx.transmutations || []).forEach(function (t) {
-      if (badIngredient(t.original) || !t.transmuted || !ID_RE.test(t.transmuted.id || "")) add("general", "An item id in Transmute output is empty or not valid.");
+      if (badIngredient(t.original) || !t.transmuted || !ID_RE.test(t.transmuted.identifier || "")) add("general", "An item id in Transmute output is empty or not valid.");
     });
     if (fx.output !== undefined) {
       if (!fx.output.length) add("general", schema.label + " needs at least one output.");
@@ -1562,14 +1555,24 @@
   }
 
   // Imported files can be from any version; the editor works in the 1.21.1 format, so these
-  // turn "id" / "#tag" ingredient strings back into objects and "Count" back into "count".
+  // turn "id" / "#tag" ingredient strings back into objects and old item stacks into the current format.
   function importIngredient(ing) {
     if (Array.isArray(ing)) ing = ing[0]; // a list of alternatives: the editor keeps the first
     if (typeof ing === "string") return ing.charAt(0) === "#" ? { tag: ing.slice(1) } : { item: ing };
     return ing && typeof ing === "object" ? ing : { item: "" };
   }
+  // Stacks used to be vanilla item stacks: {id, count, components}, or {id, Count, tag} on 1.20.1.
+  // On 1.20.1 the mod keeps a stack's NBT as the whole saved stack.
   function importStack(s) {
-    if (s && s.Count !== undefined && s.count === undefined) { s.count = s.Count; delete s.Count; }
+    if (!s) return s;
+    if (s.Count !== undefined && s.count === undefined) s.count = s.Count;
+    if (s.id !== undefined && s.identifier === undefined) s.identifier = s.id;
+    if (s.components !== undefined && s.data_components_patch === undefined) s.data_components_patch = s.components;
+    if (s.tag !== undefined && s.data_components_patch === undefined) s.data_components_patch = { id: s.identifier, Count: s.count || 1, tag: s.tag };
+    delete s.Count;
+    delete s.id;
+    delete s.components;
+    delete s.tag;
     return s;
   }
   // Fills in missing fields, and turns a single id or tag in an item list back into a list.

@@ -19,6 +19,8 @@
   <url><loc>https://cloudywd.dev/mods/timeless-echoes/</loc><priority>0.8</priority></url>
   <url><loc>https://cloudywd.dev/mods/wds-selling-bin/</loc><priority>0.8</priority></url>
   <url><loc>https://cloudywd.dev/mods/wds-selling-bin/wiki/</loc><priority>0.8</priority></url>
+  <url><loc>https://cloudywd.dev/mods/wds-utils/</loc><priority>0.8</priority></url>
+  <url><loc>https://cloudywd.dev/mods/wds-utils/wiki/</loc><priority>0.8</priority></url>
   <url><loc>https://cloudywd.dev/mods/artisan-machines/wiki/api</loc><priority>0.7</priority></url>
   <url><loc>https://cloudywd.dev/mods/artisan-machines/wiki/config</loc><priority>0.7</priority></url>
   <url><loc>https://cloudywd.dev/mods/artisan-machines/wiki/getting-started</loc><priority>0.7</priority></url>
@@ -71,6 +73,18 @@
   <url><loc>https://cloudywd.dev/mods/wds-selling-bin/wiki/making-a-datapack</loc><priority>0.7</priority></url>
   <url><loc>https://cloudywd.dev/mods/wds-selling-bin/wiki/processors</loc><priority>0.7</priority></url>
   <url><loc>https://cloudywd.dev/mods/wds-selling-bin/wiki/sellable-items</loc><priority>0.7</priority></url>
+  <url><loc>https://cloudywd.dev/mods/wds-utils/wiki/basic-items</loc><priority>0.7</priority></url>
+  <url><loc>https://cloudywd.dev/mods/wds-utils/wiki/block-entities</loc><priority>0.7</priority></url>
+  <url><loc>https://cloudywd.dev/mods/wds-utils/wiki/codec-helpers</loc><priority>0.7</priority></url>
+  <url><loc>https://cloudywd.dev/mods/wds-utils/wiki/config-screen</loc><priority>0.7</priority></url>
+  <url><loc>https://cloudywd.dev/mods/wds-utils/wiki/data-entries</loc><priority>0.7</priority></url>
+  <url><loc>https://cloudywd.dev/mods/wds-utils/wiki/entry-or-tag</loc><priority>0.7</priority></url>
+  <url><loc>https://cloudywd.dev/mods/wds-utils/wiki/inventory</loc><priority>0.7</priority></url>
+  <url><loc>https://cloudywd.dev/mods/wds-utils/wiki/maybestack</loc><priority>0.7</priority></url>
+  <url><loc>https://cloudywd.dev/mods/wds-utils/wiki/saving-data</loc><priority>0.7</priority></url>
+  <url><loc>https://cloudywd.dev/mods/wds-utils/wiki/screen-utils</loc><priority>0.7</priority></url>
+  <url><loc>https://cloudywd.dev/mods/wds-utils/wiki/synced-entities</loc><priority>0.7</priority></url>
+  <url><loc>https://cloudywd.dev/mods/wds-utils/wiki/utils</loc><priority>0.7</priority></url>
   <url><loc>https://cloudywd.dev/mods/artisan-machines/wiki/item/aging_cask</loc><priority>0.6</priority></url>
   <url><loc>https://cloudywd.dev/mods/artisan-machines/wiki/item/ancient_cask</loc><priority>0.6</priority></url>
   <url><loc>https://cloudywd.dev/mods/artisan-machines/wiki/item/ancient_cog</loc><priority>0.6</priority></url>
