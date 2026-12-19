@@ -22,6 +22,8 @@ The simplest way. Add numbered keys to your lang file, starting at `0`.
 }
 ```
 
+![A Stick's tooltip with a purple always line and the Shift hint below it](/mods/libtooltips/wiki/images/translation-keys.webp)
+
 Lines are read in order until a number is missing, so `0`, `1`, `2` works but `0`, `2` only shows the first line. Up to 100 lines are read.
 
 When an item has Shift lines, a **[Shift]** hint is added under its name so players know there's more to read. The hint shows whichever key the player has bound to **Expand Tooltip**, Left Shift by default.
