@@ -13,6 +13,10 @@ They can be customized with ground blocks and decorations to fit any setting and
 
 Use a bucket while fishing to catch a bucket of fish, then use it on an aquarium to release the fish inside. Dead fish don't go in an aquarium!
 
+To take a fish back out, use an empty bucket or a water bucket on the aquarium.
+
+If you break one block of a bigger tank, any fish swimming in that block drops as an item. A fish that belongs to the block but is swimming elsewhere moves to another block of the tank, as long as there's one without a fish.
+
 ## Ground & Decorations
 
 Use a ground block on an aquarium to give it a floor, then use a decoration on it to place it on top. Each aquarium block holds one ground and one decoration. Placing them uses up the item, and you get it back when you remove it or break the aquarium. Crouch and right click with an empty hand to remove the decoration, then the ground.
@@ -38,6 +42,10 @@ Almost any natural or building block works as ground. That covers stone, cobbles
 | Other | Amethyst buds and clusters, Torch |
 
 Shells and heads face you when placed, and lily pads face wherever you're looking.
+
+### Pearls
+
+A clam in an aquarium with sand as its ground slowly grows a pearl. Right click the aquarium with an empty hand to take it. Learn more in [Clams & Pearls](clams-and-pearls).
 
 ### Boats
 

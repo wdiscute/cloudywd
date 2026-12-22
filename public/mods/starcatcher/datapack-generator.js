@@ -24,6 +24,7 @@
  *   dimension           data/<namespace>/starcatcher/dimension_entries.json
  *   constellation_line  data/<namespace>/starcatcher/constellation_lines.json
  *   bonemeal            data/<namespace>/starcatcher/bonemeal_interaction_drops.json
+ *   fish_restrictions   data/<namespace>/starcatcher/fish_restriction_modifiers.json
  * The formats come from the mod's codecs (FishProperties, CatchInfo, Difficulty,
  * SizeAndWeight, Textures, the fish restrictions, the modifiers, Treasure, Decoration,
  * StarData, BonemealInteractionEntry, SCDataMaps and SCDataEntries). The "add" lists are wdUtils
@@ -177,7 +178,8 @@
     { id: "elevation_restriction", label: "Height range", fields: [
       // One "yrange" control edits both min_y and max_y: Above / Below use the Java int limits,
       // like the mod's own ABOVE_FIFTY (50, Integer.MAX_VALUE) and BELOW_ZERO (Integer.MIN_VALUE, 0).
-      { k: "range", label: "Range", type: "yrange", min: 50, max: 320 }],
+      { k: "range", label: "Range", type: "yrange", min: 50, max: 320,
+        hint: "Above: the fish bites from this Y upward.\n\nBelow: the fish bites from this Y downward.\n\nBetween: the fish bites from Min Y to Max Y." }],
       // check(item): a problem with the values as a whole, or null. Shown on the card and blocks Generate.
       check: function (r) {
         return typeof r.min_y === "number" && typeof r.max_y === "number" && r.min_y >= r.max_y ? "Min Y must be lower than Max Y." : null;
@@ -207,6 +209,15 @@
       { k: "force_add_to_fish_in_area", label: "Show in 'fish in area' even without the bait", type: "bool", def: false }] },
     { id: "luck_restriction", label: "Luck", fields: [
       { k: "requirement", label: "Luck required", type: "int", def: 1 }] },
+    { id: "score_restriction", label: "Angler score", fields: [
+      // same control as the height range, on min_score and max_score (both inclusive)
+      { k: "range", label: "Range", type: "yrange", keys: ["min_score", "max_score"], unit: "score", min: 100, max: 500, above: true,
+        hint: "The player's Angler Score, shown on the guide's stats page. Every catch adds points by rarity, perfect catches count twice and golden ones count 10 times more.\n\n" +
+          "Above: this score or more.\n\nBelow: this score or less.\n\nBetween: from Min to Max score." }],
+      check: function (r) {
+        return typeof r.min_score === "number" && typeof r.max_score === "number" && r.min_score > r.max_score ? "Min score can't be higher than Max score." : null;
+      },
+      checkFields: ["min_score", "max_score"] },
     { id: "season", label: "Seasons", fields: [
       { k: "season_extra_chance", label: "Seasons", type: "map", options: SEASONS, def0: 5, addLabel: "Add season",
         hint: "Extra chance during each season.\n\nIf the current season doesn't match any of the selected seasons, the fish won't be catchable." }] },
@@ -216,6 +227,9 @@
       { k: "chance", label: "Chance (0 to 1)", type: "float", def: 0.1 }] },
     { id: "caught_limit", label: "Catch limit", fields: [
       { k: "limit", label: "Max times a player can catch it", type: "int", def: 1 }] },
+    { id: "caught_fish", label: "Specific fish caught", fields: [
+      { k: "fishes", label: "Fish entries", type: "idlist", suggest: "fishIds", addLabel: "Add fish",
+        hint: "Fish entry ids, e.g. `starcatcher:aurora`. The player needs to have caught every one of them at least once." }] },
     { id: "rarity_count", label: "Fish caught requirement", fields: [
       { k: "rarities", label: "Requirements", type: "objlist", addLabel: "Add requirement", fields: [
         { k: "rarity", label: "Rarity", type: "select", opt: true, options: [["", "Any rarity"]].concat(readable(RARITIES.concat(["golden"]))) },
@@ -420,9 +434,10 @@
     minigame_default: { label: "Default minigame modifier", cls: "k-default", list: "default_minigame_modifiers" },
     dimension: { label: "Dimension group", cls: "k-dimension", list: "dimension_entries" },
     constellation_line: { label: "Constellation line", cls: "k-star", list: "constellation_lines" },
-    bonemeal: { label: "Bone meal drop", cls: "k-bonemeal", list: "bonemeal_interaction_drops" }
+    bonemeal: { label: "Bone meal drop", cls: "k-bonemeal", list: "bonemeal_interaction_drops" },
+    fish_restrictions: { label: "Fish restriction change", cls: "k-fish", list: "fish_restriction_modifiers" }
   };
-  var KIND_ORDER = ["fish", "tag", "item_tag", "block_tag", "biome_tag", "item_modifiers", "enchantment_modifiers", "effect_modifiers", "treasure", "star", "constellation_line",
+  var KIND_ORDER = ["fish", "fish_restrictions", "tag", "item_tag", "block_tag", "biome_tag", "item_modifiers", "enchantment_modifiers", "effect_modifiers", "treasure", "star", "constellation_line",
     "tackle_skin", "decoration", "ground", "message_background", "catch_default", "minigame_default", "dimension", "bonemeal"];
   var MAP_KINDS = KIND_ORDER.filter(function (k) { return KINDS[k].file; });
   var LIST_KINDS = KIND_ORDER.filter(function (k) { return KINDS[k].list; });
@@ -540,7 +555,8 @@
     // The mod's constellations, as [from, to] fish entries (starcatcher: left out)
     constellation_line: CONSTELLATION_LINES.map(function (l) { return { from: MOD + ":" + l[0], to: MOD + ":" + l[1] }; }),
     bonemeal: bonemealDefaults("#neoforge:villager_farmlands", [1485, 396, 99, 15, 4, 1])
-      .concat(bonemealDefaults("farmersdelight:rich_soil_farmland", [50, 30, 20, 5, 3, 2]))
+      .concat(bonemealDefaults("farmersdelight:rich_soil_farmland", [50, 30, 20, 5, 3, 2])),
+    fish_restrictions: [] // the mod has none of its own
   };
 
   var TACKLE_SKINS = ["base", "pearl", "kimbe", "frog", "colorful", "clear", "king", "valley", "survivor"].map(function (s) { return MOD + ":" + s; });
@@ -719,6 +735,7 @@
       case "minigame_default": return { kind: kind, data: newModifier(MODIFIERS[0]) };
       case "dimension": return { kind: kind, data: { dimension: "", looks_like: "overworld" } };
       case "bonemeal": return { kind: kind, data: { block: "#neoforge:villager_farmlands", item: { identifier: "", count: 1 }, weight: 10 } };
+      case "fish_restrictions": return { kind: kind, data: { fish: [], remove_restrictions: [], add_restrictions: [] } };
     }
   }
   function newModifier(schema) {
@@ -1092,25 +1109,28 @@
   // Height range as Above / Below / Between. Above and Below fill the other end with the
   // Java int limit, exactly like the mod's built-in ranges (e.g. 50 to Integer.MAX_VALUE).
   var INT_MAX = 2147483647, INT_MIN = -2147483648;
+  // f.keys: the min and max fields (min_y / max_y unless set), f.unit: what the boxes are called.
   function yRangeEditor(obj, f) {
-    var mode = obj.max_y === INT_MAX ? "above" : obj.min_y === INT_MIN ? "below" : "between";
+    var lo = f.keys ? f.keys[0] : "min_y", hi = f.keys ? f.keys[1] : "max_y";
+    var unit = f.unit || "Y";
+    var Unit = unit.charAt(0).toUpperCase() + unit.slice(1);
+    var mode = obj[hi] === INT_MAX ? "above" : obj[lo] === INT_MIN ? "below" : "between";
     var modeSel = selectInput({ v: mode }, "v", [["above", "Above"], ["below", "Below"], ["between", "Between"]], { onChange: function (v) {
       if (v === "above") {
-        if (obj.min_y === INT_MIN || obj.min_y === null) obj.min_y = f.min;
-        obj.max_y = INT_MAX;
+        if (obj[lo] === INT_MIN || obj[lo] === null) obj[lo] = f.min;
+        obj[hi] = INT_MAX;
       } else if (v === "below") {
-        if (obj.max_y === INT_MAX || obj.max_y === null) obj.max_y = f.min;
-        obj.min_y = INT_MIN;
+        if (obj[hi] === INT_MAX || obj[hi] === null) obj[hi] = f.min;
+        obj[lo] = INT_MIN;
       } else {
-        if (obj.min_y === INT_MIN) obj.min_y = Math.min(f.min, obj.max_y === null ? f.min : obj.max_y - 1);
-        if (obj.max_y === INT_MAX) obj.max_y = Math.max(f.max, obj.min_y === null ? f.max : obj.min_y + 1);
+        if (obj[lo] === INT_MIN) obj[lo] = Math.min(f.min, obj[hi] === null ? f.min : obj[hi] - 1);
+        if (obj[hi] === INT_MAX) obj[hi] = Math.max(f.max, obj[lo] === null ? f.max : obj[lo] + 1);
       }
-      rerender(); // swap which Y boxes show
+      rerender(); // swap which boxes show
     } });
-    var fields = [labelled({ label: "Range", tip: true, hint: "Above: the fish bites from this Y upward.\n\n" +
-      "Below: the fish bites from this Y downward.\n\nBetween: the fish bites from Min Y to Max Y." }, modeSel)];
-    if (mode !== "below") fields.push(labelled({ k: "min_y", label: mode === "above" ? "Y" : "Min Y" }, numberInput(obj, "min_y", false)));
-    if (mode !== "above") fields.push(labelled({ k: "max_y", label: mode === "below" ? "Y" : "Max Y" }, numberInput(obj, "max_y", false)));
+    var fields = [labelled({ label: "Range", tip: true, hint: f.hint }, modeSel)];
+    if (mode !== "below") fields.push(labelled({ k: lo, label: mode === "above" ? Unit : "Min " + unit }, numberInput(obj, lo, false)));
+    if (mode !== "above") fields.push(labelled({ k: hi, label: mode === "below" ? Unit : "Max " + unit }, numberInput(obj, hi, false)));
     return el("div", { class: "grid" }, fields);
   }
 
@@ -1253,7 +1273,7 @@
         case "map": o[f.k] = {}; break;
         case "bool": o[f.k] = f.def === undefined ? false : f.def; break;
         case "sweetspot": o[f.k] = clone(DEFAULT_SWEETSPOT); break;
-        case "yrange": o.min_y = f.min; o.max_y = f.max; break;
+        case "yrange": o[f.keys ? f.keys[0] : "min_y"] = f.min; o[f.keys ? f.keys[1] : "max_y"] = f.above ? INT_MAX : f.max; break;
         case "select": o[f.k] = f.def !== undefined ? f.def : optValue(f.options[0]); break;
         default: o[f.k] = f.def !== undefined ? f.def : (f.type === "int" || f.type === "float" ? 0 : "");
       }
@@ -1920,6 +1940,19 @@
         ])
       ].concat(stackFields(d.item, "Item", "The item that drops, e.g. `starcatcher:worm`.", "item")))];
     }
+    if (e.kind === "fish_restrictions") {
+      if (!Array.isArray(d.add_restrictions)) d.add_restrictions = [];
+      return [head, section("main", "Fish restriction change", [
+        el("p", { class: "section-note", text: "Adds or removes restrictions on fish that already exist, without replacing their files." }),
+        idListEditor(d, { k: "fish", label: "Fish entries", tip: true, tags: true, suggest: "fishEntries", addLabel: "Add fish",
+          hint: "The fish entries to change, e.g. `starcatcher:aurora`. A tag like `#starcatcher:rare_entries` changes every fish in it." }),
+        enumListEditor(d, { k: "remove_restrictions", label: "Restrictions to remove", tip: true, addLabel: "Add restriction to remove",
+          options: RESTRICTIONS.map(function (r) { return [MOD + ":" + r.id, r.label]; }),
+          hint: "Every restriction of these types is taken off the fish.\n\nRestrictions are removed before the new ones are added, so to change one, remove its type here and add the new version below." }),
+        typedListEditor({ label: "Restrictions to add", tipText: "Added on top of the restrictions the fish already has." },
+          d.add_restrictions, RESTRICTIONS, RESTRICTION_BY_TYPE, "restriction", true)
+      ])];
+    }
     return [head];
   }
 
@@ -1956,6 +1989,12 @@
         var b = clone(d);
         if (b.item && b.item.count === 1) delete b.item.count;
         return b;
+      }
+      case "fish_restrictions": {
+        var fr = { fish: clone(d.fish || []) };
+        if ((d.remove_restrictions || []).length) fr.remove_restrictions = clone(d.remove_restrictions);
+        if ((d.add_restrictions || []).length) fr.add_restrictions = exportData(d.add_restrictions);
+        return fr;
       }
       default: return exportData(d);
     }
@@ -2066,6 +2105,7 @@
     if (e.kind === "constellation_line") return (d.from || "?") + " to " + (d.to || "?");
     if (KINDS[e.kind].tagDir) return e.key ? "#" + e.key : "(no tag yet)";
     if (e.kind === "bonemeal") return (d.item && d.item.identifier) || "(no item yet)";
+    if (e.kind === "fish_restrictions") return (d.fish || []).filter(Boolean).join(", ") || "(no fish yet)";
     return KINDS[e.kind].label;
   }
   function entrySub(e) {
@@ -2289,12 +2329,39 @@
         if (d.item && badRaw.has(d.item)) add("item", "The components are not valid JSON.");
         if (typeof d.weight === "number" && d.weight < 1) add("general", "A weight under 1 never drops.", true);
         break;
+      case "fish_restrictions":
+        if (!(d.fish || []).length) add("general", "Add at least one fish entry, or nothing is changed.", true);
+        if ((d.fish || []).some(function (v) { return !TAG_OR_ID_RE.test(v); })) add("general", "A fish entry is empty or not a valid id or #tag.");
+        if (!(d.remove_restrictions || []).length && !(d.add_restrictions || []).length) add("general", "Add a restriction to add or remove, or nothing is changed.", true);
+        if ((d.remove_restrictions || []).some(function (v) { return !TAG_OR_ID_RE.test(v); })) add("general", "A restriction to remove is not a valid id.");
+        var badIds = [];
+        collectIds(d.add_restrictions || [], badIds);
+        if (badIds.length) add("general", "Some ids are empty or malformed: " + badIds.map(function (b) { return "“" + b + "”"; }).join(", "));
+        restrictionIssues(d.add_restrictions || [], add);
+        break;
     }
     return out;
   }
 
   function entryErrors(e, index) {
     return entryIssues(e, index).filter(function (p) { return !p.warn; }).map(function (p) { return p.msg; });
+  }
+
+  // Problems with a list of restrictions, on a fish or a fish restriction change.
+  function restrictionIssues(list, add) {
+    list.forEach(function (r) {
+      var schema = RESTRICTION_BY_TYPE[r.type];
+      if (schema) {
+        var problem = schema.check && schema.check(r);
+        if (problem) add("general", schema.label + ": " + problem);
+        return;
+      }
+      if (!ID_RE.test(r.type || "")) add("general", "A custom restriction needs a type id like mymod:my_restriction.");
+      if (badRaw.has(r)) add("general", "A custom restriction's fields are not valid JSON.");
+    });
+    list.filter(function (r) { return r.type === "starcatcher:bait"; }).forEach(function (r) {
+      Object.keys(r.baits || {}).forEach(function (k) { if (!ID_RE.test(k)) add("general", "Bait id “" + k + "” is not valid."); });
+    });
   }
 
   // Fish problems (the file name is checked in entryIssues).
@@ -2307,20 +2374,7 @@
     collectIds(d, bad);
     bad = bad.filter(function (b) { return b !== item; }); // the item id already has its own message
     if (bad.length) add("general", "Some ids are empty or malformed: " + bad.map(function (b) { return "“" + b + "”"; }).join(", "));
-    (d.restrictions || []).forEach(function (r) {
-      var schema = RESTRICTION_BY_TYPE[r.type];
-      if (schema) {
-        var problem = schema.check && schema.check(r);
-        if (problem) add("general", schema.label + ": " + problem);
-        return;
-      }
-      if (!ID_RE.test(r.type || "")) add("general", "A custom restriction needs a type id like mymod:my_restriction.");
-      if (badRaw.has(r)) add("general", "A custom restriction's fields are not valid JSON.");
-    });
-    var baits = (d.restrictions || []).filter(function (r) { return r.type === "starcatcher:bait"; });
-    baits.forEach(function (r) {
-      Object.keys(r.baits || {}).forEach(function (k) { if (!ID_RE.test(k)) add("general", "Bait id “" + k + "” is not valid."); });
-    });
+    restrictionIssues(d.restrictions || [], add);
     if (!d.skips_minigame && !(d.difficulty && d.difficulty.sweetspots && d.difficulty.sweetspots.length))
       add("sweetspots", "No sweetspots: the minigame cannot be won. Load a preset or add a sweetspot.", true);
   }
@@ -2498,6 +2552,10 @@
     return (json && Array.isArray(json.add) ? json.add : []).map(function (item) {
       var data = clone(item);
       if (kind === "bonemeal" && (!data.item || typeof data.item !== "object")) data.item = { identifier: "" };
+      // a single id can be written without the list
+      if (kind === "fish_restrictions") ["fish", "remove_restrictions"].forEach(function (k) {
+        data[k] = typeof data[k] === "string" ? [data[k]] : Array.isArray(data[k]) ? data[k] : [];
+      });
       return { kind: kind, data: data };
     });
   }

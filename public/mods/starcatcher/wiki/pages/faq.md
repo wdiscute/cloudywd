@@ -21,6 +21,18 @@ That's one of the Deep Dark's gimmicks.
 
 Run `/starcatcher config` as an operator. It lists every server config, and you can click one to edit it or hover over it to see what it does.
 
+## How do I move or resize the overlays?
+
+Open the Settings & Configs page in your {{item starcatcher_guide}}. Drag the minigame, tracker, radar and other overlays around to move them, and click or scroll over a setting to change their scale. Right click a setting to reset it.
+
+## Can I turn off the holding poses?
+
+Players hold fish above their heads and hold a cast rod with both hands. Both can be turned off in the Holding Poses section of the client config, which you can open from the "All Settings" button in your guide's settings.
+
+## Can Starcatcher's fish spawn in the wild?
+
+They can, but it's off by default. Server owners can turn on the "Enable Natural Spawning" config to have fish swim around in the water and lava where they can be caught. Only fish up to Uncommon spawn this way, unless the "Natural Spawning Max Rarity" config is changed.
+
 ## Why can't I fish with the vanilla fishing rod?
 
 Starcatcher turns off the vanilla {{item minecraft:fishing_rod}} by default, so it's only used for crafting. Make a {{item starcatcher_rod}} instead, as shown in [Getting Started](getting-started). Server owners can turn the vanilla rod back on with the "Disable Vanilla Rod" config.

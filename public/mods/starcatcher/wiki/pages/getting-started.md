@@ -47,4 +47,5 @@ Once you've got the hang of it, there's a lot more to do with your catches.
 - Go after the rarest fish of all in [Hunting For Legendary](hunting-for-legendary).
 - Challenge your friends in a [Tournament](tournaments).
 - Find the [Fish of the Day](fish-of-the-day) among the stars for bigger rewards.
+- Climb the server's [Leaderboard](stats-and-leaderboard).
 - Work through every [Advancement](advancements).

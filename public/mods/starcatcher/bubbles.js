@@ -5,7 +5,9 @@
  * bubble that wiggles its way up to the top of the screen and pops.
  * Bubbles always sit behind everything else on the page.
  *
- * Minigame: pop 5 bubbles in a row, without a miss in between (a click that
+ * Every bubble popped by hand adds 1 to a counter saved in the browser.
+ *
+ * Minigame (turned off, set MINIGAME to true to bring it back): pop 5 bubbles in a row, without a miss in between (a click that
  * makes a new bubble resets the count), in quick succession (each within GAME_GAP seconds
  * of the last) and a bubble rush starts. Lots of bubbles rise from the bottom
  * and get faster over time. Tap them for points. Tapping empty water, or
@@ -16,7 +18,7 @@
  *   <script src="/mods/starcatcher/bubbles.js"></script>
  */
 (function () {
-  // The best score button sits in the bottom left corner. Add data-counter="center" to the
+  // The counter (or the minigame's best score button) sits in the bottom left corner. Add data-counter="center" to the
   // script tag to put it at the bottom center instead (the landing page does).
   var script = document.currentScript;
   var CENTER = !!(script && script.dataset.counter === "center");
@@ -46,7 +48,10 @@
   var MIN_LIFE = 4;   // seconds a bubble always floats before it can pop
   var POP_RATE = 0.5; // after that, average pops per second (0.5 = about 2s more on average)
 
+  var POPPED_KEY = "sc-bubbles-popped";
+
   // Minigame settings
+  var MINIGAME = false;     // off: popping bubbles only adds to the counter
   var GAME_POPS = 5;        // pops in a row needed to start
   var GAME_GAP = 1.5;       // max seconds between those pops
   var GAME_SPAWN_START = 0.6, GAME_SPAWN_MIN = 0.22; // seconds between bubbles (shrinks over time)
@@ -90,6 +95,7 @@
     "cursor:pointer;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);" +
     "transition:background .15s,border-color .15s,opacity .3s,visibility .3s}" +
     ".sc-best:hover{background:rgba(255,255,255,.16);border-color:rgba(210,232,255,.7)}" +
+    ".sc-best.count,.sc-best.count:hover{cursor:default;background:rgba(255,255,255,.07);border-color:rgba(190,220,255,.28)}" +
     ".sc-best.center{position:fixed;left:50%;bottom:16px;z-index:10;transform:translateX(-50%)}" +
     ".sc-best img{width:21px;height:21px;image-rendering:pixelated}" +
     "body.sc-playing .sc-best,body.sc-playing .fx-corner{opacity:0;visibility:hidden}" +
@@ -162,8 +168,14 @@
     return false;
   }
 
-  // Five quick pops in a row start the minigame.
+  // Adds 1 to the counter. With the minigame on, five quick pops in a row start it instead.
   function countPop() {
+    if (!MINIGAME) {
+      popped = Math.max(popped, loadPopped()) + 1; // another tab may have added more
+      try { localStorage.setItem(POPPED_KEY, String(popped)); } catch (e) {}
+      updateCounter();
+      return;
+    }
     var t = performance.now() / 1000;
     if (popTimes.length && t - popTimes[popTimes.length - 1] > GAME_GAP) popTimes = [];
     popTimes.push(t);
@@ -351,7 +363,31 @@
     bestBtn.querySelector("span").textContent = "Best " + best;
     bestBtn.setAttribute("aria-label", "Best score " + best + ". Play the bubble minigame");
   }
-  updateBestButton();
+  if (MINIGAME) updateBestButton();
+
+  // ---- Popped counter -----------------------------------------------------
+
+  function loadPopped() {
+    try { return parseInt(localStorage.getItem(POPPED_KEY), 10) || 0; } catch (e) { return 0; }
+  }
+
+  // Shows up once the first bubble is popped.
+  var popped = loadPopped();
+  var counter = null;
+  function updateCounter() {
+    if (!popped) return;
+    if (!counter) {
+      counter = document.createElement("div");
+      counter.className = "sc-best count" + (CENTER ? " center" : "");
+      counter.setAttribute("role", "status");
+      counter.innerHTML = '<img src="' + SRC + '" alt=""><span></span>';
+      if (CENTER) document.body.appendChild(counter);
+      else document.querySelector(".fx-corner").appendChild(counter);
+    }
+    counter.querySelector("span").textContent = popped.toLocaleString();
+    counter.setAttribute("aria-label", popped + (popped === 1 ? " bubble" : " bubbles") + " popped");
+  }
+  if (!MINIGAME) updateCounter();
 
   // ---- Ambient bubbles ----------------------------------------------------
 

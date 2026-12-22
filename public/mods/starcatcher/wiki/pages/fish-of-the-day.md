@@ -22,6 +22,6 @@ You can check today's fish at any time from the Fish of the Day page in your {{i
 
 ## Calendar
 
-The {{item fish_of_the_day_calendar}} hangs on a wall and shows the Fish of the Day. Right click it to see today's fish and how many you've caught.
+The {{item fish_of_the_day_calendar}} hangs on a wall and shows the Fish of the Day. Right click it to see today's fish and how many you've caught. Until you've caught that fish, the calendar keeps it hidden, just like your guide does.
 
 {{recipe fish_of_the_day_calendar}} {{items fish_of_the_day_calendar}}

@@ -28,5 +28,21 @@ Worms can be found by using bone meal on farmland.
 | {{item gunpowder_bait}} | Fish bite faster, and something... is more likely to bite. |
 | {{item legendary_bait}} | Fish bite much faster, and legendary fish are more likely to bite. |
 | {{item meteorological_bait}} | Fish bite faster, and fish ignore their weather and time-of-day restrictions. |
-| {{item targeted_bait}} | Crafted together with a fish, it makes that fish more likely to bite. |
+| {{item targeted_bait}} | Crafted together with a fish, it makes that fish more likely to bite. It can also be [thrown](baits/throwing-targeted-bait). |
 | {{item lilac_minnow}} | The only bait that can catch a King of the Frost. |
+
+## Throwing Targeted Bait
+
+Right click with a {{item targeted_bait}} to throw it. If it lands on water or lava, the bait floats there for up to 5 minutes and living fish of its kind show up around it, no matter the biome, weather or time of day. You always get at least one.
+
+The rarer the fish, the fewer can show up.
+
+| Rarity | Most fish per bait |
+|---|---|
+| <span class="wk-rarity common">Common</span> | 5 |
+| <span class="wk-rarity uncommon">Uncommon</span> | 4 |
+| <span class="wk-rarity rare">Rare</span> | 3 |
+| <span class="wk-rarity epic">Epic</span> | 2 |
+| <span class="wk-rarity legendary">Legendary</span> | 1 |
+
+These fish are never [golden](hunting-for-golden). If the bait misses the water, it drops on the ground so you can pick it back up. Server owners can turn this off with the "Enable Targeted Bait Throwing" config.

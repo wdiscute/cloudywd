@@ -44,8 +44,12 @@
   <url><loc>https://cloudywd.dev/mods/starcatcher/wiki/aquariums</loc><priority>0.7</priority></url>
   <url><loc>https://cloudywd.dev/mods/starcatcher/wiki/baits</loc><priority>0.7</priority></url>
   <url><loc>https://cloudywd.dev/mods/starcatcher/wiki/bobbers-and-hooks</loc><priority>0.7</priority></url>
+  <url><loc>https://cloudywd.dev/mods/starcatcher/wiki/clams-and-pearls</loc><priority>0.7</priority></url>
+  <url><loc>https://cloudywd.dev/mods/starcatcher/wiki/compatibility</loc><priority>0.7</priority></url>
+  <url><loc>https://cloudywd.dev/mods/starcatcher/wiki/config</loc><priority>0.7</priority></url>
   <url><loc>https://cloudywd.dev/mods/starcatcher/wiki/display-blocks</loc><priority>0.7</priority></url>
   <url><loc>https://cloudywd.dev/mods/starcatcher/wiki/faq</loc><priority>0.7</priority></url>
+  <url><loc>https://cloudywd.dev/mods/starcatcher/wiki/fish-crates</loc><priority>0.7</priority></url>
   <url><loc>https://cloudywd.dev/mods/starcatcher/wiki/fish-of-the-day</loc><priority>0.7</priority></url>
   <url><loc>https://cloudywd.dev/mods/starcatcher/wiki/fish-plaques</loc><priority>0.7</priority></url>
   <url><loc>https://cloudywd.dev/mods/starcatcher/wiki/getting-started</loc><priority>0.7</priority></url>
@@ -54,6 +58,7 @@
   <url><loc>https://cloudywd.dev/mods/starcatcher/wiki/hunting-for-legendary</loc><priority>0.7</priority></url>
   <url><loc>https://cloudywd.dev/mods/starcatcher/wiki/messages-in-a-bottle</loc><priority>0.7</priority></url>
   <url><loc>https://cloudywd.dev/mods/starcatcher/wiki/selling-bin</loc><priority>0.7</priority></url>
+  <url><loc>https://cloudywd.dev/mods/starcatcher/wiki/stats-and-leaderboard</loc><priority>0.7</priority></url>
   <url><loc>https://cloudywd.dev/mods/starcatcher/wiki/tackle-boxes</loc><priority>0.7</priority></url>
   <url><loc>https://cloudywd.dev/mods/starcatcher/wiki/tournaments</loc><priority>0.7</priority></url>
   <url><loc>https://cloudywd.dev/mods/starcatcher/wiki/tracking-fish</loc><priority>0.7</priority></url>
@@ -203,6 +208,7 @@
   <url><loc>https://cloudywd.dev/mods/starcatcher/wiki/item/end_glow</loc><priority>0.6</priority></url>
   <url><loc>https://cloudywd.dev/mods/starcatcher/wiki/item/exposed_copper_hook</loc><priority>0.6</priority></url>
   <url><loc>https://cloudywd.dev/mods/starcatcher/wiki/item/fish_bones</loc><priority>0.6</priority></url>
+  <url><loc>https://cloudywd.dev/mods/starcatcher/wiki/item/fish_crate</loc><priority>0.6</priority></url>
   <url><loc>https://cloudywd.dev/mods/starcatcher/wiki/item/fish_of_the_day_calendar</loc><priority>0.6</priority></url>
   <url><loc>https://cloudywd.dev/mods/starcatcher/wiki/item/fish_radar</loc><priority>0.6</priority></url>
   <url><loc>https://cloudywd.dev/mods/starcatcher/wiki/item/fisherman_hat_black</loc><priority>0.6</priority></url>

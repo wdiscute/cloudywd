@@ -24,6 +24,7 @@ window.WIKI = {
       { slug: "hunting-for-legendary", title: "Hunting For Legendary" },
       { slug: "hunting-for-golden", title: "Hunting For Golden" },
       { slug: "fish-of-the-day",   title: "Fish of the Day" },
+      { slug: "stats-and-leaderboard", title: "Stats & Leaderboard" },
       { slug: "advancements",      title: "Advancements" },
       { slug: "faq",               title: "FAQ" }
     ]},
@@ -31,14 +32,20 @@ window.WIKI = {
       { slug: "bobbers-and-hooks", title: "Bobbers & Hooks" },
       { slug: "baits",             title: "Baits" },
       { slug: "tackle-boxes",      title: "Tackle Boxes" },
+      { slug: "fish-crates",       title: "Fish Crates" },
       { slug: "hats",              title: "Hats" },
       { slug: "aquariums",         title: "Aquariums" },
+      { slug: "clams-and-pearls",  title: "Clams & Pearls" },
       { slug: "trophies",          title: "Trophies" },
       { slug: "display-blocks",    title: "Display Blocks" },
       { slug: "fish-plaques",      title: "Fish Plaques" },
       { slug: "messages-in-a-bottle", title: "Messages In A Bottle" },
       { slug: "selling-bin",       title: "Selling Bin" },
       { slug: "tournaments",       title: "Tournaments" }
+    ]},
+    { section: "Other", pages: [
+      { slug: "config",            title: "Config" },
+      { slug: "compatibility",     title: "Compatibility" }
     ]}
   ],
 
@@ -72,8 +79,10 @@ window.WIKI = {
     { page: "baits",             tags: ["starcatcher:baits"] },
     { page: "hats",              tags: ["starcatcher:hats"] },
     { page: "tackle-boxes",      tags: ["starcatcher:tackle_boxes"], match: /_tackle_box_boat$/ },
+    { page: "fish-crates",       items: ["starcatcher:fish_crate"] },
     { page: "fish-plaques",      tags: ["starcatcher:fish_plaques"] },
     { page: "aquariums",         items: ["starcatcher:aquarium"] },
+    { page: "clams-and-pearls",  items: ["starcatcher:clam", "starcatcher:conch", "starcatcher:pearl"] },
     { page: "tournaments",       items: ["starcatcher:tournament_stand"] },
     { page: "selling-bin",       items: ["selling_bin:selling_bin"] },
     { page: "display-blocks",    items: ["starcatcher:display"] },
@@ -116,6 +125,7 @@ window.WIKI = {
     "starcatcher:fish_of_the_day_calendar": "Hang it on a wall and right click it to see today's Fish of the Day. Learn more in [Fish of the Day](fish-of-the-day).",
     "starcatcher:pale_pinfish": "With Vanilla Backport installed, it bites in the Pale Garden instead.",
     "starcatcher:aquarium":"Place aquarium blocks next to each other to build a tank of any shape and size, then fill it with your fish and decorations. Learn more in [Aquariums](aquariums).",
+    "starcatcher:fish_crate": "Store up to 1,000 fish in a single block, and see them piled up inside. Learn more in [Fish Crates](fish-crates).",
     "selling_bin:selling_bin": "Trade your fish for emeralds, with bonuses for big, golden and high quality catches. Learn how in [Selling Bin](selling-bin).",
     "#starcatcher:tackle_boxes": "Store your fish and fishing gear, and swap your rod's attachments straight from it. Learn more in [Tackle Boxes](tackle-boxes).",
     "#starcatcher:hooks": "Hooks add a modifier to your rod, and can be swapped at any time using a tackle box. Learn more in [Bobbers & Hooks](bobbers-and-hooks).",

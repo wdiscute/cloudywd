@@ -20,7 +20,7 @@ Every fish has a base value depending on its rarity. 100 value is worth one {{it
 | <span class="wk-rarity epic">Epic</span> | 150 |
 | <span class="wk-rarity legendary">Legendary</span> | 200 |
 
-{{item pearl}} can also be sold, for 50.
+{{item pearl}} can also be sold, for 50. Golden pearls from [golden clams](clams-and-pearls) sell for 10 times that.
 
 ## Bonuses
 

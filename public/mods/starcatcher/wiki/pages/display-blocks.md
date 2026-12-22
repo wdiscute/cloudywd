@@ -6,7 +6,9 @@ If you ever want to make your friends jealous of your angling skills, there's no
 
 ## Displaying Fish
 
-Right click a display with a fish to put it on show. Right click it again to make the fish spin, or to stop it spinning. Sneak and right click to take the fish back.
+Right click a display with a fish to put it on show. Vanilla cod, salmon, pufferfish and tropical fish work too. Right click it again to make the fish spin, or to stop it spinning. Sneak and right click to take the fish back.
+
+Golden fish sparkle while they're on display.
 
 ## Reviving Fish
 
