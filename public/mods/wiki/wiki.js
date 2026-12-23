@@ -221,6 +221,7 @@
     var n = count > 1 ? pixelNumber(count) : "";
     var tagMark = tag ? '<span class="wk-tag">#</span>' : "";
     var tagAttr = tag ? ' data-tag="' + esc(tag) + '"' : "";
+    if (ing.name) tagAttr += ' data-name="' + esc(ing.name) + '"'; // e.g. "Water Bottle" for a potion with water
     var inner = icon(opts[0]) + n + tagMark;
     var href = linkAttrs(opts[0]);
     return "<a class=\"wk-slot\"" + href + ' data-item="' + esc(opts[0]) + '"' + tagAttr + cycle + ">" + inner + "</a>";
@@ -384,7 +385,7 @@
     }
     var id = el.getAttribute("data-item"), tag = el.getAttribute("data-tag");
     var r = rarityOf(id);
-    tip.innerHTML = '<div class="wk-tip-name' + (r ? " wk-desc-" + r.id : "") + '">' + esc(itemName(id)) + "</div>" +
+    tip.innerHTML = '<div class="wk-tip-name' + (r ? " wk-desc-" + r.id : "") + '">' + esc(el.getAttribute("data-name") || itemName(id)) + "</div>" +
       (tag ? '<div class="wk-tip-line">Accepts any ' + esc(pretty(tag).replace(/\bFishes\b/g, "Fish")) + "</div>" : ""); // "fish" is its own plural
     tip.hidden = false;
     tipFor = el;

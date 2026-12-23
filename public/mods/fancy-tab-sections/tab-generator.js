@@ -629,7 +629,7 @@
     outputNote.classList.toggle("warn", outputTab === "java");
     if (outputTab === "java") {
       outputText.textContent = r.java;
-      outputNote.replaceChildren.apply(outputNote, withCode("Call `" + m.cls + ".register(modEventBus);` in your mod's constructor." +
+      outputNote.replaceChildren.apply(outputNote, withCode("Needs Fancy Tab Sections 7.0 or newer. Call `" + m.cls + ".register(modEventBus);` in your mod's constructor." +
         (usesItems ? " It expects your items in `" + m.items + "`, so import it if it's in another package." : "")));
     } else if (outputTab === "lang") {
       outputText.textContent = JSON.stringify(r.lang, null, 2);

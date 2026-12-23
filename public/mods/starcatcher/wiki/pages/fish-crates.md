@@ -34,4 +34,4 @@ Hoppers can put fish in and take them out. A comparator next to the crate gives 
 
 ## Changing The Limit
 
-The most fish a crate can hold is set by "Max Fish Crate Fish" in Starcatcher's server config, up to 10,000.
+The most fish a crate can hold is set by "Max Fish Crate Fish" in Starcatcher's server config, up to 1,000.

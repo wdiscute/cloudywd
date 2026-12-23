@@ -1,7 +1,7 @@
 /*
  * Reads the item modifiers (what a hook, bobber, bait, hat... does) straight from
  * the mod's datagen class:
- *   src/main/java/com/wdiscute/starcatcher/datagen/DGSCDataMapsProvider.java
+ *   src/main/java/com/wdiscute/starcatcher/datagen/DGSCModifiers.java
  *
  * Every `modifiers.add(ITEM, List.of(new SomeModifier(...), ...), false);` becomes
  * a list of lines of text for that item, worded like the mod's own tooltips
@@ -19,7 +19,7 @@ import path from "node:path";
 const JAVA = "src/main/java/com/wdiscute/starcatcher";
 
 export function readModifiers(modDir, lang) {
-  const file = path.join(modDir, JAVA, "datagen/DGSCDataMapsProvider.java");
+  const file = path.join(modDir, JAVA, "datagen/DGSCModifiers.java");
   if (!fs.existsSync(file)) { console.warn("No modifiers: " + file + " not found"); return {}; }
   const src = stripComments(fs.readFileSync(file, "utf8"));
   const ids = modifierIds(path.join(modDir, JAVA, "modifiers"));

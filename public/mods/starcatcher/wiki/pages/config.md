@@ -116,7 +116,7 @@ How long you wait for a bite, before baits and other modifiers. There are 20 tic
 | Worms From Bonemealing Farmland | On | Lets players find worms by using bone meal on farmland. |
 | Restrict Tackle Box To Tag | On | Only lets items in the `#starcatcher:placeable_in_tackle_box` tag inside [tackle boxes](tackle-boxes). |
 | Max Tackle Box Fish | 99999 | The most fish a tackle box's fish slot can hold. |
-| Max Fish Crate Fish | 1000 | The most fish a [fish crate](fish-crates) can hold, up to 10,000. |
+| Max Fish Crate Fish | 1000 | The most fish a [fish crate](fish-crates) can hold, up to 1,000. |
 | Aquarium Fish Movement Cooldown | 20 | How many ticks fish in an [aquarium](aquariums) wait before moving again. Up to 99 random ticks are added on top. |
 
 ### Natural Spawning

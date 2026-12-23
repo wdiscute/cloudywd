@@ -103,13 +103,13 @@ export function readExtraCatches(modDir) {
 }
 
 /*
- * Templates that come as treasure when reeling in a specific fish, from the "treasures"
- * section of DGSCDataMapsProvider.java:  treasures.add(Starcatcher.rl("willish"), Treasure.KIMBE_SMITHING_TEMPLATE, false)
+ * Templates that come as treasure when reeling in a specific fish, from
+ * DGSCTreasures.java:  treasures.add(Starcatcher.rl("willish"), Treasure.KIMBE_SMITHING_TEMPLATE, false)
  * (Treasure.KIMBE_SMITHING_TEMPLATE -> the item, from fish/Treasure.java)
  * Returns { "starcatcher:kimbe_smithing_template": ["starcatcher:willish"], ... }
  */
 export function readFishTreasures(modDir) {
-  const maps = path.join(modDir, JAVA, "datagen/DGSCDataMapsProvider.java");
+  const maps = path.join(modDir, JAVA, "datagen/DGSCTreasures.java");
   const treasureFile = path.join(modDir, JAVA, "fish/Treasure.java");
   if (!fs.existsSync(maps) || !fs.existsSync(treasureFile)) return {};
   const names = registryNames(path.join(modDir, JAVA, "registry"));

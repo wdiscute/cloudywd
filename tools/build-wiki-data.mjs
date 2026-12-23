@@ -18,7 +18,7 @@
  *                 trophy (milestones needed to fish up a trophy, see read-catches.mjs),
  *                 obtain / bonemeal (other ways to get it, from the JEI info pages, see read-jei.mjs),
  *                 rareCatch / treasureFrom (where smithing templates come from, see read-catches.mjs),
- *                 modifiers (read from DGSCDataMapsProvider.java, see read-modifiers.mjs)
+ *                 modifiers (read from DGSCModifiers.java, see read-modifiers.mjs)
  *   recipes.json  every recipe from the mod (same JSON format as the mod's recipe files)
  *   tags.json     item tags -> list of items (used to show "any of these" ingredients)
  *   icons/        item textures
@@ -356,6 +356,21 @@ if (NS === "starcatcher") {
   }
 }
 
+// Ingredients that need certain components, like a water bottle (a potion with water in it): they become
+// a plain item or tag, and potions get their own name for the slot's tooltip ("Water Bottle")
+const plainIngredient = ing => {
+  if (Array.isArray(ing)) return ing.flatMap(plainIngredient);
+  if (!ing || ing.type !== "neoforge:components") return ing;
+  const potion = ing.components?.["minecraft:potion_contents"]?.potion;
+  const list = [].concat(ing.items).map(i => {
+    const plain = i.startsWith("#") ? { tag: i.slice(1) } : { item: i };
+    const name = potion && lang[`item.minecraft.${split(i).p}.effect.${split(potion).p}`];
+    return name ? { ...plain, name } : plain;
+  });
+  return list.length === 1 ? list[0] : list;
+};
+for (const r of recipes) if (Array.isArray(r.ingredients)) r.ingredients = r.ingredients.map(plainIngredient);
+
 // Every Starcatcher item and block that has a name
 const ids = new Set();
 for (const k of Object.keys(lang)) {
@@ -494,7 +509,7 @@ for (const [id, needs] of Object.entries(readTrophies(MOD)))
   if (items[id]) items[id].trophy = needs;
 
 // Smithing templates: rare catches in specific places (DGTrophies.java, registered with .extra())
-// and treasure from specific fish (the "treasures" section of DGSCDataMapsProvider.java)
+// and treasure from specific fish (DGSCTreasures.java)
 const isTemplate = id => id.startsWith(NS + ":") && id.endsWith("_smithing_template");
 for (const [id, c] of Object.entries(readExtraCatches(MOD)))
   if (items[id] && isTemplate(id)) items[id].rareCatch = c;
@@ -525,7 +540,7 @@ for (const page of readJeiInfo(MOD, lang)) {
   }
 }
 
-// What each hook / bobber / bait / hat... does, from the mod's DGSCDataMapsProvider.java
+// What each hook / bobber / bait / hat... does, from the mod's DGSCModifiers.java
 const modifiers = readModifiers(MOD, lang);
 for (const [id, list] of Object.entries(modifiers))
   if (items[id]) { items[id].modifiers = list; withModifiers++; }

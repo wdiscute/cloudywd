@@ -12,7 +12,11 @@ FancyTabSections.registerCreativeModeTab(modEventBus, rl("tools"), Items.DIAMOND
 
 `rl("tools")` is the ID of the tab, under your mod's namespace. The item is the icon of the tab, and its name uses the translation key `itemGroup.<namespace>.<path>`.
 
+If the icon is a block, or an item with its own class, use `() -> new ItemStack(MyBlocks.CRATE.get())` instead.
+
 <div class="wk-warn">FTS does not register a Creative Mode Tab for you!</div>
+
+If you register the tab yourself, leave out its `displayItems`. Sections replace them.
 
 ## Adding a section
 
@@ -38,6 +42,8 @@ The title of the section uses the translation key `section.<namespace>.<path>`, 
 }
 ```
 
+Every section needs its own ID, even in different tabs. It's also used to remember which sections the player collapsed.
+
 Colors are ARGB, so they start with `0xFF` to be fully visible.
 
 ## Using a texture
@@ -62,6 +68,7 @@ The texture is 162x18, and goes in `assets/<namespace>/textures/gui/fancy_tab_se
 |---|---|
 | `.add(Items.DIAMOND_AXE)` | An item |
 | `.add(MyItems.RUBY)` | A modded item, from its `DeferredItem` |
+| `.add(MyBlocks.CRATE)` | A modded block, from its `DeferredBlock` |
 | `.add(MyItems.ITEMS)` | Every item in a `DeferredRegister.Items` |
 | `.add(() -> new ItemStack(Items.ARROW, 16))` | An `ItemStack` |
 | `.addItemTag(ItemTags.PLANKS)` | Every item in a tag |

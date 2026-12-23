@@ -31,6 +31,9 @@ The sections a player collapses or expands are remembered between sessions.
 | `setBannerBorderColor(color)` | `SectionColored` | Color of the border. Call it after `setBannerColor`, which resets it |
 | `setTexture(id)` | `SectionTextured` | Uses another texture from the `fancy_tab_section` folder |
 | `setTextureRaw(id)` | `SectionTextured` | Uses a texture from anywhere, with its full path |
+| `setHorizontalSize(width)` and `setVerticalSize(height)` | Both | Size of the banner, for textures which aren't 162x18 |
+| `setTextureOffset(x, y)` | `SectionTextured` | Moves the texture |
+| `setOffsetX(x)` and `setOffsetY(y)` | `SectionColored` | Shrinks the banner by this much on both sides |
 
 ## Animated banners
 
@@ -101,6 +104,24 @@ FancyTabSections.addSectionAfter(rl("tools"), rl("axes"), new SectionColored(rl(
 ```
 
 The second ID is the section to place it next to. It has to be registered already, or yours goes at the end.
+
+## Sections of other mods
+
+Mods can load in any order, so wait for `FMLCommonSetupEvent` before using the sections of another mod. By then, every mod has registered theirs.
+
+`getSection` gives you any section by its ID, or `null` if there is none. You can use it to add items to a section which already exists.
+
+```java
+private void commonSetup(FMLCommonSetupEvent event)
+{
+    event.enqueueWork(() ->
+    {
+        Section<?> axes = FancyTabSections.getSection(Identifier.fromNamespaceAndPath("othermod", "axes"));
+        if (axes != null)
+            axes.add(MyItems.RUBY_AXE);
+    });
+}
+```
 
 ## Tab settings
 

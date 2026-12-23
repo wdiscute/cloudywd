@@ -50,7 +50,7 @@ export function readJeiInfo(modDir, lang) {
       text: keys.map(k => lang[k] || "").filter(Boolean).join(" "),
       items: [...new Set(items)],
       tags,
-      bonemeal: /BONEMEAL_INTERACTION_ENTRY/.test(context)
+      bonemeal: /BONEMEAL_INTERACTION_ENTRY|BonemealInteractionEntry/.test(context)
     });
   });
   return out;

@@ -127,7 +127,8 @@
         var enchants = (e.enchants || []).filter(function (x) { return x.id; });
         if (!e.damage && !enchants.length) {
           var it = item(e.id);
-          out.push(it.plain && !(e.count > 1) ? ".add(" + it.code + ")" : ".add(() -> " + newStack(e.id, e.count) + ")");
+          // on 1.20.1 only a RegistryObject<Item> can be added directly, not blocks or other item classes
+          out.push(it.plain && !(forge && it.own) && !(e.count > 1) ? ".add(" + it.code + ")" : ".add(() -> " + newStack(e.id, e.count) + ")");
           return;
         }
         // enchantments need the registries, except on 1.20.1
@@ -291,7 +292,8 @@
         var p = parseId(tabId, mod.id), icon = item(tab.icon);
         lang["itemGroup." + p.ns + "." + p.path] = tab.title || pretty(p.path);
         body.push("//register the tab");
-        body.push("FancyTabSections.registerCreativeModeTab(modEventBus, tab, " + (icon.plain ? icon.code : "() -> " + newStack(tab.icon)) + ");", "");
+        // only a DeferredItem<Item> can be the icon directly, not blocks or other item classes
+        body.push("FancyTabSections.registerCreativeModeTab(modEventBus, tab, " + (icon.plain && !icon.own ? icon.code : "() -> " + newStack(tab.icon)) + ");", "");
       }
       var set = settings();
       if (set.length) {
