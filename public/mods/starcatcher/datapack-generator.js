@@ -173,6 +173,10 @@
       { k: "blacklist", label: "Blacklist", type: "idlist", tags: true, addLabel: "Add biome",
         hint: "Biomes to exclude even if they match above." },
       { k: "hover_translation", label: "Hover text", type: "text", opt: true, size: "full" }] },
+    { id: "biome_bias", label: "Biome bias", fields: [
+      { k: "biomes", label: "Biomes", type: "idlist", tags: true, addLabel: "Add biome",
+        hint: "Biome ids or #tags. The fish is more likely to bite in these, but can still bite anywhere else." },
+      { k: "extra_chance", label: "Extra chance", type: "int", def: 5 }] },
     { id: "fluid", label: "Fluid", fields: [
       { k: "fluids", label: "Fluids", type: "idlist", suggest: "fluid", addLabel: "Add fluid" }] },
     { id: "elevation_restriction", label: "Height range", fields: [
@@ -247,7 +251,7 @@
     { id: "spawn_sweetspots", label: "Spawn extra sweetspots", fields: [
       { k: "chance", label: "Chance", type: "float", def: 0.3 },
       { k: "cooldown", label: "Cooldown (ticks)", type: "int", def: 100 },
-      { k: "sudoku_vanish", label: "Vanishes when hit", type: "bool", def: false },
+      { k: "sudoku_vanish", label: "Remove once fully vanished", type: "bool", def: false },
       { k: "sweetspot", label: "Sweetspot", type: "sweetspot" }] },
     { id: "add_basic_sweetspot", label: "Add sweetspot", fields: [
       { k: "sweetspot_to_add", label: "Sweetspot", type: "sweetspot" }] },
@@ -264,6 +268,7 @@
       { k: "extra_speed", label: "Extra speed", type: "int", def: 20 }] },
     { id: "flip_sweetspots_on_miss", label: "Flip sweetspots on miss", fields: [
       { k: "chance", label: "Chance", type: "float", def: 0.05 }] },
+    { id: "move_sweetspots_on_miss", label: "Move sweetspots on miss", fields: [] },
     { id: "multi_layer", label: "Multiple layers", fields: [
       { k: "max_layers", label: "Max layers", type: "int", def: 2 }] },
     { id: "spawn_treasure", label: "Spawn treasure", fields: [
@@ -298,6 +303,10 @@
     { id: "extra_golden_chance", label: "Extra golden chance", fields: [
       { k: "weight", label: "Extra chance", type: "float", def: 0.01, tip: true, hint: "Added to the chance of the fish being golden. 0.01 is 1% more." },
       { k: "only_for_perfect_catch", label: "Only for perfect catches", type: "bool", def: false }] },
+    { id: "luck_attribute", label: "Golden chance from luck", fields: [
+      { k: "max_golden_chance", label: "Max golden chance", type: "float", def: 0.1, tip: true, hint: "Extra golden chance at the most luck. 0.1 is 10% more." },
+      { k: "luck_for_max_chance", label: "Luck for max chance", type: "float", def: 50, tip: true, hint: "How much luck gives the max chance. Each point of luck adds less than the last." }],
+      hint: "Makes golden fish more likely the more luck the player has. It's in the mod's default catch modifiers." },
     { id: "adjust_lure_time", label: "Adjust lure time", fields: [
       { k: "min_ticks_multiplier", label: "Min ticks multiplier", type: "float", def: 1, tip: true, hint: "Multiplies the shortest wait before a bite. Lower is faster." },
       { k: "max_ticks_multiplier", label: "Max ticks multiplier", type: "float", def: 1, tip: true, hint: "Multiplies the longest wait before a bite. Lower is faster." },
@@ -548,6 +557,7 @@
       { type: "starcatcher:quality_food_roll", add_min_chance: 1, only_for_golden: true },
       { type: "starcatcher:quality_food_roll", add_min_chance: 0.5, add_rolls: 3, only_for_percentile_below: 20 },
       { type: "starcatcher:extra_golden_chance", weight: 0.01 }, { type: "starcatcher:extra_golden_chance", only_for_perfect_catch: true, weight: 0.01 },
+      { type: "starcatcher:luck_attribute", max_golden_chance: 0.1, luck_for_max_chance: 50 },
       { type: "starcatcher:ftb_teams_share" }, { type: "starcatcher:fish_of_the_day" }],
     minigame_default: [{ type: "starcatcher:kimbe_marker" }, { type: "starcatcher:spawn_treasure", chance: 0.02 }],
     dimension: [{ dimension: "minecraft:overworld", looks_like: "overworld" }, { dimension: "minecraft:the_nether", looks_like: "the_nether" },
@@ -1350,11 +1360,34 @@
     { key: "custom_data", label: "Custom Item Data", components: true,
       hint: "Data components (NBT) put on the caught item, as a JSON object.\n\nExample `{\"minecraft:custom_name\": \"\\\"Lucky Cod\\\"\"}`" },
     { key: "entity", label: "Entity", hint: "Entity which will be fished when using an Almighty Worm.", placeholder: "minecraft:cod",
-      alsoRemove: ["always_spawn_entity"],
-      extras: function (ci) { return [boolInput(ci, "always_spawn_entity", { label: "Always spawn the entity instead of the item", opt: true })]; } },
+      alsoRemove: ["always_spawn_entity", "entity_nbt"],
+      extras: function (ci) { return [boolInput(ci, "always_spawn_entity", { label: "Always spawn the entity instead of the item", opt: true }), entityNbtInput(ci)]; } },
     { key: "fish_bucket", label: "Bucketed Item", hint: "Item you get when catching this fish with a bucket as a bait.", placeholder: "minecraft:cod_bucket" },
     { key: "override_minigame_item", label: "Minigame Item Override", hint: "Item shown in the minigame instead of the caught item.", placeholder: "starcatcher:unknown_fish" }
   ];
+
+  // The entity's NBT, kept as text (SNBT) like in /summon. Imported files can also have it as an object. Empty leaves it out.
+  function entityNbtInput(ci) {
+    var v = ci.entity_nbt;
+    var box = el("textarea", { class: "raw-json", spellcheck: "false", rows: "2", placeholder: "{Silent:1b}", "aria-label": "Entity NBT" });
+    box.value = v && typeof v === "object" ? JSON.stringify(v) : v || "";
+    function check() { box.classList.toggle("invalid", !nbtLooksValid(box.value)); }
+    check();
+    box.addEventListener("input", function () {
+      var text = box.value.trim();
+      if (text) ci.entity_nbt = text; else delete ci.entity_nbt;
+      check();
+      changed();
+    });
+    return el("div", null, [
+      el("span", { class: "field-label" }, ["Entity NBT", makeTip("NBT given to the entity, written like in /summon.\n\nExample `{Silent:1b}`")]),
+      el("div", { class: "input-wrap" }, [box])
+    ]);
+  }
+  function nbtLooksValid(text) {
+    text = text.trim();
+    return !text || /^\{[\s\S]*\}$/.test(text);
+  }
 
   function extrasEditor(fish, ci) {
     fish.open = fish.open || {};
@@ -1648,7 +1681,7 @@
       { k: "deviation_size_cm", label: "Size deviation (cm)", type: "float" },
       { k: "average_weight_grams", label: "Average weight (g)", type: "float" },
       { k: "deviation_weight_grams", label: "Weight deviation (g)", type: "float" }
-      // golden_chance is required by the mod but not shown: new fish keep 0.02, imported ones keep theirs.
+      // golden_chance is required up to 5.4 and ignored after, so it is written but not shown: new fish keep 0.02, imported ones keep theirs.
     ])];
 
     var restrictions = [
@@ -2374,6 +2407,8 @@
     collectIds(d, bad);
     bad = bad.filter(function (b) { return b !== item; }); // the item id already has its own message
     if (bad.length) add("general", "Some ids are empty or malformed: " + bad.map(function (b) { return "“" + b + "”"; }).join(", "));
+    var nbt = d.catch_info && d.catch_info.entity_nbt;
+    if (typeof nbt === "string" && !nbtLooksValid(nbt)) add("general", "The entity NBT needs to be inside { }.");
     restrictionIssues(d.restrictions || [], add);
     if (!d.skips_minigame && !(d.difficulty && d.difficulty.sweetspots && d.difficulty.sweetspots.length))
       add("sweetspots", "No sweetspots: the minigame cannot be won. Load a preset or add a sweetspot.", true);

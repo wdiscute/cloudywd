@@ -23,10 +23,10 @@ Each source of golden chance below rolls separately, so stacking several of them
 | {{item legendary_bait}} | +5% on every catch. |
 | {{item anglers_might_potion}} | +10% on every catch, and fish have 25% less HP. Brewed by adding any legendary fish to an Awkward Potion. It lasts 3 minutes, or 8 minutes with redstone added. |
 | <a class="wk-chip" href="https://minecraft.wiki/w/Netherite_Upgrade" target="_blank" rel="noopener"><span class="wk-icon" style="background-image:url(/mods/starcatcher/wiki/data/icons/minecraft/netherite_upgrade_smithing_template.png)"></span><span>Netherite upgrade</span></a> | Upgrading your rod with a {{item minecraft:netherite_upgrade_smithing_template}} gives +10% on perfect catches, along with lava fishing. |
-| <a class="wk-chip" href="https://minecraft.wiki/w/Luck" target="_blank" rel="noopener"><span>Luck</span></a> | The Luck effect gives +1% on every catch for each level, so Luck III rolls +1% three times. |
+| <a class="wk-chip" href="https://minecraft.wiki/w/Luck" target="_blank" rel="noopener"><span>Luck</span></a> | Being lucky gives up to +10% on every catch, with each point of luck adding a bit less than the last. Luck I gives about +0.4%, 10 luck gives +3.6%, and 50 luck or more gives the full +10%. The Luck effect gives 1 luck for each level, and any gear that raises your luck counts too. |
 | [Fish of the Day](fish-of-the-day) | +10% when catching the Fish of the Day. |
 
-With everything combined and Luck I, the best total chance is about **28.4%** on a normal catch and **39.4%** on a perfect catch. For the Fish of the Day, that goes up to about **35.5%** and **45.4%**.
+With everything combined and Luck I, the best total chance is about **27.9%** on a normal catch and **39%** on a perfect catch. For the Fish of the Day, that goes up to about **35.1%** and **45.1%**.
 
 ## Preventing Golden Fish
 

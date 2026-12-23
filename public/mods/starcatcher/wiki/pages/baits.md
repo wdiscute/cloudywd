@@ -33,16 +33,16 @@ Worms can be found by using bone meal on farmland.
 
 ## Throwing Targeted Bait
 
-Right click with a {{item targeted_bait}} to throw it. If it lands on water or lava, the bait floats there for up to 5 minutes and living fish of its kind show up around it, no matter the biome, weather or time of day. You always get at least one.
+Right click with a {{item targeted_bait}} to throw it. It floats on water or lava for up to 2 and a half minutes and has a chance to attract one living fish of its kind, no matter the biome, weather or time of day. Lava fish need the bait to land in lava, and every other fish needs water.
 
-The rarer the fish, the fewer can show up.
+The rarer the fish, the lower the chance.
 
-| Rarity | Most fish per bait |
+| Rarity | Average fish from 16 baits |
 |---|---|
-| <span class="wk-rarity common">Common</span> | 5 |
-| <span class="wk-rarity uncommon">Uncommon</span> | 4 |
-| <span class="wk-rarity rare">Rare</span> | 3 |
-| <span class="wk-rarity epic">Epic</span> | 2 |
-| <span class="wk-rarity legendary">Legendary</span> | 1 |
+| <span class="wk-rarity common">Common</span> | 10 |
+| <span class="wk-rarity uncommon">Uncommon</span> | 8 |
+| <span class="wk-rarity rare">Rare</span> | 6 |
+| <span class="wk-rarity epic">Epic</span> | 4 |
+| <span class="wk-rarity legendary">Legendary</span> | 3 |
 
-These fish are never [golden](hunting-for-golden). If the bait misses the water, it drops on the ground so you can pick it back up. Server owners can turn this off with the "Enable Targeted Bait Throwing" config.
+These fish are never [golden](hunting-for-golden). They despawn when you get far away, so pick them up with a bucket if you want to keep them. If the bait misses or lands in the wrong fluid, it drops as an item, but lava will burn it. Server owners can turn this off with the "Enable Targeted Bait Throwing" config.

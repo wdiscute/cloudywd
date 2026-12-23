@@ -12,6 +12,8 @@ Each hat is crafted from a pearl, wool and carpet of its colour, and they can al
 
 Every hat changes your fishing in its own way. Some make fishing easier, while others come with a downside in exchange for a big reward.
 
+<div class="wk-tip"><b>You can wear two hats at once.</b> With Curios installed, put one on your head and another in a curio slot, and the effects of both apply.</div>
+
 | Hat | Effect |
 |---|---|
 | {{item fisherman_hat_white}} | Fish are bigger and heavier. |

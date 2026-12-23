@@ -19,7 +19,7 @@ That's one of the Deep Dark's gimmicks.
 
 ## How do I change the server config without restarting?
 
-Run `/starcatcher config` as an operator. It lists every server config, and you can click one to edit it or hover over it to see what it does.
+Run `/starcatcher config` as an operator. It lists every server config, and you can click one to edit it or hover over it to see what it does. See [Commands](commands/config) for more.
 
 ## How do I move or resize the overlays?
 

@@ -55,8 +55,6 @@ body{
 .ico{border-color:rgba(255,230,170,.7)}
 .btn.main .ico{border-color:#3a2e08b3}
 .discord a{color:#e3cf9a}
-/* No datapack generator, so the Wiki button takes the whole row */
-.btn.main.wide{grid-column:1/-1}
 </style>
 <!-- page switches wait until the header, background effects and page content are in -->
 <link rel="expect" href="#content" blocking="render">
@@ -69,7 +67,8 @@ body{
   <h1>Fancy Tab Sections</h1>
   <p class="tag">A library to allow for easy control of Sections inside Creative Mode Tabs.</p>
   <nav class="buttons" aria-label="Fancy Tab Sections links">
-    <a class="btn main wide" href="/mods/fancy-tab-sections/wiki/"><span class="ico"><img src="/mods/icons/wiki.png" alt="" onload="this.parentNode.classList.add('ok')" onerror="this.remove()"></span>Wiki</a>
+    <a class="btn main" href="/mods/fancy-tab-sections/wiki/"><span class="ico"><img src="/mods/icons/wiki.png" alt="" onload="this.parentNode.classList.add('ok')" onerror="this.remove()"></span>Wiki</a>
+    <a class="btn main" href="/mods/fancy-tab-sections/tab-generator"><span class="ico"><img src="/mods/icons/datapack.png" alt="" onload="this.parentNode.classList.add('ok')" onerror="this.remove()"></span>Tab Generator</a>
     <a class="btn" href="https://www.curseforge.com/minecraft/mc-mods/fancy-tab-sections" target="_blank" rel="noopener"><span class="ico"><img src="/mods/icons/curseforge.png" alt="" onload="this.parentNode.classList.add('ok')" onerror="this.remove()"></span>CurseForge</a>
     <a class="btn" href="https://modrinth.com/mod/fancytabsections" target="_blank" rel="noopener"><span class="ico"><img src="/mods/icons/modrinth.png" alt="" onload="this.parentNode.classList.add('ok')" onerror="this.remove()"></span>Modrinth</a>
     <a class="btn" href="https://github.com/MC-Expanded/Fancy-Tabs-Sections" target="_blank" rel="noopener"><span class="ico"><img src="/mods/icons/github.png" alt="" onload="this.parentNode.classList.add('ok')" onerror="this.remove()"></span>GitHub</a>

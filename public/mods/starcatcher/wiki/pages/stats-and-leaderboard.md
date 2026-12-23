@@ -32,7 +32,7 @@ The leaderboard shows the top 12 anglers on the server, with your own rank on th
 | Catch Rate | How many of their minigames they've won. You need at least 50 attempts to be ranked. |
 | Time Fishing | How long they've spent fishing. |
 
-Players stay on the leaderboard while they're offline, and their scores update the next time they log in or catch a fish.
+Players stay on the leaderboard while they're offline. Operators can hide a player from it with a [command](commands/leaderboard).
 
 ## New Records
 

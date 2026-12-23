@@ -1,64 +1,74 @@
 # Registering Sections
 
-To register a section, call [FancyTabSections#addSection](https://github.com/MC-Expanded/Fancy-Tabs-Sections/blob/1.21.1/src/main/java/net/mcexpanded/fancytabsections/FancyTabSections.java#L34-L37) inside your mod's constructor, providing a `Section`.
+Everything on this page goes inside your mod's constructor. The [Tab Generator](/mods/fancy-tab-sections/tab-generator) can also write the code for you, with a preview of the tab.
 
-![Calling FancyTabSections.addSection inside a mod's constructor](/mods/fancy-tab-sections/wiki/images/add-section.png)
+## Creative Mode Tab
 
-Fancy Tab Sections provides an example class with several implementation examples, which can be [found here](https://github.com/MC-Expanded/Fancy-Tabs-Neo/blob/1.21.1-NEOFORGE/src/main/java/net/mcexpanded/fancytabsections/FTSExampleMod.java).
+Sections are added to a Creative Mode Tab, so you need one first. You can register your tab as usual, or use FTS's helper.
 
-There are 2 built-in, ready-to-use classes which implement Section, `SectionTextured` and `SectionColored`.
-
-## Example
-
-```
-//this adds a solid coloured section to the CreativeModeTab registered under the ID "fancytabsections:dirty_tools"
-FancyTabSections.addSection(rl("dirty_tools"),
-        //identifier of the section
-        new SectionColored(rl("very_dirty_tools"))
-                //title to display in the "empty row" (banner) of the section
-                //by default the title will use the translation key `section.[namespace].[path]`, just as shown here
-                .setTitle(Component.translatable("section.fancytabsections.very_dirty_tools"))
-                //background color of the "empty row" - ARGB
-                .setBannerColor(0xFF1a1a2e)
-                //text color - ARGB
-                .setTextColor(0xFFBBAA66)
-                //text shadow
-                .setTextShadow(true)
-
-                //adds an item
-                .add(Items.BRUSH)
-                //adds a modded item, using the DeferredItem<Item>
-                .add(FTSExampleModItems.MISSINGNO)
-                //adds an ItemStack
-                .add(() ->
-                {
-                    ItemStack exampleItemStack = Items.STONE_AXE.getDefaultInstance();
-                    exampleItemStack.setDamageValue(20);
-                    return exampleItemStack;
-                })
-                //adds a registry dependent item
-                .add((registry) ->
-                {
-                    //in this example we use the registry to access the minecraft:pickaxes tag, and all items from it!
-                    return registry.lookup(Registries.ITEM)
-                            .map(lookup -> lookup.get(ItemTags.PICKAXES)
-                                    .map(named -> named.stream()
-                                            .map(holder -> holder.value().getDefaultInstance()).toList()
-                                    ).orElse(List.of()))
-                            .orElseGet(List::of);
-                })
-);
+```java
+FancyTabSections.registerCreativeModeTab(modEventBus, rl("tools"), Items.DIAMOND_AXE);
 ```
 
-You may also look at [Starcatcher, which implements this library](https://github.com/wdiscute/starcatcher/blob/v3-1.21.1/src/main/java/com/wdiscute/starcatcher/registry/SCCreativeModeTabs.java).
-
-## Creative Mode Tabs
+`rl("tools")` is the ID of the tab, under your mod's namespace. The item is the icon of the tab, and its name uses the translation key `itemGroup.<namespace>.<path>`.
 
 <div class="wk-warn">FTS does not register a Creative Mode Tab for you!</div>
 
-You can either register your tab as usual, or use FTS's helper.
+## Adding a section
 
+Call `FancyTabSections.addSection` with the ID of the tab and a new section.
+
+```java
+FancyTabSections.addSection(rl("tools"),
+        new SectionColored(rl("axes"))
+                .setBannerColor(0xFF1A1A2E)
+                .add(Items.DIAMOND_AXE)
+                .add(Items.NETHERITE_AXE)
+);
 ```
-//register creative mode tab
-FancyTabSections.registerCreativeModeTab(modEventBus, rl("fancy_things"), Items.DIAMOND);
+
+That's all you need. Sections show up in the order you add them, and so do their items.
+
+The title of the section uses the translation key `section.<namespace>.<path>`, so add it to your lang file.
+
+```json
+{
+  "itemGroup.mymod.tools": "Tools",
+  "section.mymod.axes": "Axes"
+}
 ```
+
+Colors are ARGB, so they start with `0xFF` to be fully visible.
+
+## Using a texture
+
+`SectionTextured` works the same way, but draws a texture as the banner.
+
+```java
+FancyTabSections.addSection(rl("tools"),
+        new SectionTextured(rl("swords"))
+                .add(Items.DIAMOND_SWORD)
+                .add(Items.NETHERITE_SWORD)
+);
+```
+
+The texture is 162x18, and goes in `assets/<namespace>/textures/gui/fancy_tab_section/<path>.png`. For this example that's `swords.png`.
+
+## Adding items
+
+`add` takes more than vanilla items, and you can call it as many times as you want.
+
+| Method | What it adds |
+|---|---|
+| `.add(Items.DIAMOND_AXE)` | An item |
+| `.add(MyItems.RUBY)` | A modded item, from its `DeferredItem` |
+| `.add(MyItems.ITEMS)` | Every item in a `DeferredRegister.Items` |
+| `.add(() -> new ItemStack(Items.ARROW, 16))` | An `ItemStack` |
+| `.addItemTag(ItemTags.PLANKS)` | Every item in a tag |
+| `.add(Items.AIR)` | An empty slot |
+
+## More
+
+Animated banners, expandable slots, tab settings and more are in [Advanced Features](advanced-features).
+
+For full examples, check the [example mod](https://github.com/MC-Expanded/Fancy-Tabs-Sections/blob/26.4/src/main/java/net/mcexpanded/fancytabsections/FTSExampleMod.java) or [Starcatcher, which uses this library](https://github.com/wdiscute/starcatcher/blob/v3-1.21.1/src/main/java/com/wdiscute/starcatcher/registry/SCCreativeModeTabs.java).

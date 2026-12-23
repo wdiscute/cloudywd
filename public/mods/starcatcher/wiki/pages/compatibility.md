@@ -44,7 +44,7 @@ Fish bite faster when your bobber is on one of its fishing spots, and you get th
 
 ### Reliquified Artifacts
 
-The Angler's Hat works with Starcatcher's rods. It can give you extra fish and treasure, and it gains experience as you fish.
+The Angler's Hat works with Starcatcher's rods, and can give you extra copies of the fish you catch.
 
 ### Bountiful
 

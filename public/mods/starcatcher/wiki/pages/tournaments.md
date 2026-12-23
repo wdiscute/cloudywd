@@ -12,13 +12,17 @@ Use a Tournament Stand to open the tournament screen. As the organizer, you can 
 
 ![The tournament screen, with the settings on the left and the players signed up on the right](images/tournaments.png)
 
-Other players sign up at the same stand, and can withdraw before it starts. Once everyone is ready, press **Start**. Everyone signed up sees an announcement on screen when the tournament starts and when it ends, along with the winner.
+Other players sign up at the same stand, and can withdraw before it starts. They can also still join after it has started. As the organizer, click the red X next to a player to remove them, which gives them their entry cost back. Click the one next to your own name to stop organizing, and the next player to open the stand takes over.
+
+Once everyone is ready, press **Start**. Everyone signed up sees an announcement on screen when the tournament starts and when it ends, along with the winner.
 
 You can sign up to as many tournaments as you like, but you can only play in one at a time. When one of them starts, you're taken off the others.
 
-While a tournament is running, press **Tab** to toggle the scoreboard. Past tournaments and their results can be looked up at any stand.
+The scoreboard opens by itself when the tournament starts. Press **Tab** to toggle it, or pick another key in your controls. Past tournaments and their results can be looked up at any stand.
 
-Breaking the stand cancels its tournament, and everyone gets their entry cost back.
+To cancel a tournament that's already running, click **Cancel** twice. Breaking the stand cancels it too. Either way, everyone gets their entry cost back.
+
+Operators can also manage running tournaments with [commands](commands/tournament).
 
 ## Ending
 
@@ -29,7 +33,7 @@ Breaking the stand cancels its tournament, and everyone gets their entry cost ba
 
 ## Scoring Modes
 
-Only fish count towards your score. Each tournament uses one of these scoring modes.
+Only fish count towards your score. Each tournament uses one of these scoring modes. New tournaments start on Total Catches, with **Perfect Catch 2x** turned on.
 
 | Mode | How it scores |
 |---|---|
@@ -48,6 +52,6 @@ Only fish count towards your score. Each tournament uses one of these scoring mo
 
 ## Entry Cost
 
-The organizer can make players pay to sign up. Hold the item you want as the cost in your main hand and left click the cost slot, then scroll over it to change the amount. Right click it to make the tournament free again.
+The organizer can make players pay to sign up. Hold the item you want as the cost in your main hand and left click the cost slot, then scroll over it to change the amount. Right click it to make the tournament free again. The cost can't be changed while anyone else is signed up.
 
-Players need the items in their inventory to sign up. When the tournament ends, the winner takes everything that was paid in. If nobody catches a single fish, or the tournament is canceled, everyone gets their entry back. Players who are offline at the end get their items the next time they log in.
+Players need the items in their inventory to sign up. When the tournament ends, the winner takes everything that was paid in. If nobody catches a single fish, or the tournament is canceled, everyone gets their entry back. Players who are offline or dead at the end get their items when they log in or respawn.

@@ -45,6 +45,7 @@ window.WIKI = {
     ]},
     { section: "Other", pages: [
       { slug: "config",            title: "Config" },
+      { slug: "commands",          title: "Commands" },
       { slug: "compatibility",     title: "Compatibility" }
     ]}
   ],

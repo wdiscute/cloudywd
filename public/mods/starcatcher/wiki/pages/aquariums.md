@@ -13,7 +13,7 @@ They can be customized with ground blocks and decorations to fit any setting and
 
 Use a bucket while fishing to catch a bucket of fish, then use it on an aquarium to release the fish inside. Dead fish don't go in an aquarium!
 
-To take a fish back out, use an empty bucket or a water bucket on the aquarium.
+To take a fish back out, use an empty bucket or a water bucket on the aquarium. Lava fish need a lava bucket instead, and you keep the lava bucket when you release them inside.
 
 If you break one block of a bigger tank, any fish swimming in that block drops as an item. A fish that belongs to the block but is swimming elsewhere moves to another block of the tank, as long as there's one without a fish.
 

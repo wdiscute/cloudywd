@@ -12,7 +12,7 @@ Look through the spyglass and point it at a star to see which fish it belongs to
 
 ## The Fish of the Day
 
-Every night, when the moon rises, a new Fish of the Day is picked from the stars that are in the sky that night. Its star glows golden and pulses, so it's easy to spot through the spyglass.
+Every night, when the moon rises, a new Fish of the Day is picked from the stars that are in the sky that night. It's never the same fish two nights in a row. Its star glows golden and pulses, so it's easy to spot through the spyglass.
 
 The Fish of the Day bites **5 times** more often than usual, and has a **10%** chance to be golden on top of every other source of [golden chance](hunting-for-golden). Even if you've already caught it golden before, the Fish of the Day can always be caught golden again.
 

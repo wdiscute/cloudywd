@@ -18,6 +18,7 @@ window.WIKI = {
     { section: "For Developers", pages: [
       { slug: "getting-started",      title: "Getting Started" },
       { slug: "registering-sections", title: "Registering Sections" },
+      { slug: "advanced-features",    title: "Advanced Features" },
       { slug: "custom-sections",      title: "Custom Sections" }
     ]}
   ],

@@ -8,7 +8,7 @@ Starcatcher has a client config, for how things look and sound to you, and a ser
 
 Open **Mods**, select Starcatcher and click **Config**. The "All Settings" button in your {{item starcatcher_guide}}'s settings opens the same screen.
 
-The server config only shows there in singleplayer. On a server, operators can run `/starcatcher config` to see every option and click one to change it, without a restart.
+The server config only shows there in singleplayer. On a server, operators can run `/starcatcher config` to see every option and click one to change it, without a restart. See [Commands](commands/config).
 
 You can also edit the files yourself. They're called `starcatcher-client.toml` and `starcatcher-server.toml`.
 
@@ -45,7 +45,7 @@ The minigame, tournament overlay, radar, tracker, fish caught notification and t
 |---|---|---|
 | Remove New Fish Notif on Hover | On | Clears a new fish's notification when you hover over it. When off, you need to open its entry. |
 | Measurement Units | Metric | The units for size and weight. You can pick metric or imperial, or measure your fish in bananas, ducks and cheeseburgers. |
-| Guide Sort order | Alphabetical | The order fish are listed in. They can also be sorted by mod, rarity, times caught or golden catches. |
+| Guide Sort order | Alphabetical | The order fish are listed in. They can also be sorted by mod, rarity, caught, caught golden, times caught, newest discovery or best percentile. You can change it from the guide's index too, where right clicking goes back to the previous one. |
 | Show Golden Fish in Guide | On | Shows a fish as golden once you've caught a golden one. |
 | Uncaught Fish Silhouette Color | Dark gray | The color of fish you haven't caught yet. |
 
@@ -125,4 +125,4 @@ How long you wait for a bite, before baits and other modifiers. There are 20 tic
 |---|---|---|
 | Enable Natural Spawning | Off | Fish spawn in the water and lava where they can be caught. |
 | Natural Spawning Max Rarity | Uncommon | The highest rarity that can spawn this way. |
-| Enable Targeted Bait Throwing | On | Lets players throw [targeted bait](baits/throwing-targeted-bait) to spawn its fish. |
+| Enable Targeted Bait Throwing | On | Lets players throw [targeted bait](baits/throwing-targeted-bait) for a chance to spawn its fish. |

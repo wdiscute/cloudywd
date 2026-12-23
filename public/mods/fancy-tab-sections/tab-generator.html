@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="/cloud.ico">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fancy Tab Sections Tab Generator | cloudywd</title>
+<link rel="canonical" href="https://cloudywd.dev/mods/fancy-tab-sections/tab-generator">
+<meta name="description" content="Make a creative mode tab for your Minecraft mod in your browser with a live preview. Add sections, items, banners and textures, then copy the Java code for Fancy Tab Sections.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="cloudywd">
+<meta property="og:title" content="Fancy Tab Sections Tab Generator | cloudywd">
+<meta property="og:description" content="Make a creative mode tab for your Minecraft mod in your browser with a live preview. Add sections, items, banners and textures, then copy the Java code for Fancy Tab Sections.">
+<meta property="og:url" content="https://cloudywd.dev/mods/fancy-tab-sections/tab-generator">
+<meta property="og:image" content="https://cloudywd.dev/mods/fancy-tab-sections/icon.png">
+<meta name="twitter:card" content="summary">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "Fancy Tab Sections Tab Generator",
+  "url": "https://cloudywd.dev/mods/fancy-tab-sections/tab-generator",
+  "description": "Make a creative mode tab for your Minecraft mod in your browser with a live preview. Add sections, items, banners and textures, then copy the Java code for Fancy Tab Sections.",
+  "applicationCategory": "DeveloperApplication",
+  "operatingSystem": "Any",
+  "browserRequirements": "Requires JavaScript",
+  "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "USD"
+  },
+  "author": {
+    "@type": "Person",
+    "name": "wdiscute",
+    "url": "https://github.com/wdiscute"
+  },
+  "about": {
+    "@type": "SoftwareApplication",
+    "name": "Fancy Tab Sections",
+    "url": "https://cloudywd.dev/mods/fancy-tab-sections/"
+  }
+}
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/mods/generator.css">
+<style>
+  /* Fancy Tab Sections (yellow) theme */
+  :root {
+    --bg-top: #5a4815;
+    --bg-bottom: #1a1406;
+    --text: #fff8e3;
+    --muted: #e3cf9a;
+    --focus: #ffd35c;
+    --panel: rgba(30, 23, 5, .55);
+    --panel-2: rgba(255, 230, 170, .05);
+    --border: rgba(255, 230, 170, .22);
+    --border-soft: rgba(255, 230, 170, .12);
+    --error: #ff5c7a;
+    --warn: #ffb15c;
+    /* colours used by the shared rules in /mods/generator.css */
+    --tint: 255, 230, 170;
+    --field: 22, 16, 3;
+    --current: 255, 211, 92;
+    --on-accent: #2a2006;
+    --accent-hover: #ffe39a;
+    --json-text: #faf0d2;
+    --popup-bg: #4a3b12;
+    --menu-bg: #4a3b12;
+    --invalid-bg: rgba(90, 0, 30, .45);
+    --select-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%23e3cf9a' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+    --page-bg: radial-gradient(60% 40% at 25% 0%, rgba(255, 220, 130, .22), transparent 70%),
+      radial-gradient(45% 35% at 80% 5%, rgba(255, 220, 130, .12), transparent 70%),
+      linear-gradient(180deg, #7a6420 0, #5a4815 35%, #3a2e0e 70%, #1a1406 100%) fixed;
+  }
+  [hidden] { display: none !important; }
+  .main-col { display: flex; flex-direction: column; gap: 20px; min-width: 0; }
+  .panel-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin: 0 0 12px; }
+  .panel-head h2 { margin: 0 auto 0 0; }
+  .panel-head select { width: auto; padding-top: 5px; padding-bottom: 5px; font-size: .85rem; }
+  .stage { overflow: auto; text-align: center; }
+  .stage canvas { max-width: 100%; image-rendering: pixelated; vertical-align: top; }
+  .check > .tip { flex: none; margin-left: 0; }
+  .wide-field { max-width: 360px; }
+  .section-list { margin: 6px 0 0 14px; }
+  .section-list:empty { display: none; }
+  .add-menu small { display: block; font-size: .78rem; font-weight: 400; color: var(--muted); }
+  /* colors */
+  .color-row { display: flex; gap: 6px; align-items: center; }
+  .color-row input[type="color"] { flex: none; width: 44px; }
+  .color-row .hex { flex: 1 1 auto; min-width: 0; font-family: ui-monospace, Consolas, monospace; font-size: .85rem; }
+  .color-row .icon-btn { height: 34px; }
+  /* items */
+  .item-row { border: 1px solid var(--border-soft); border-radius: 9px; background: rgba(var(--field), .35); }
+  .item-row.dragging { opacity: .4; }
+  .item-row.drop-before { box-shadow: 0 -2px 0 var(--focus); }
+  .item-row.drop-after { box-shadow: 0 2px 0 var(--focus); }
+  .list-editor > .items { gap: 6px; }
+  .item-main { display: flex; align-items: center; gap: 6px; padding: 5px 6px; }
+  .item-main > input, .item-main > .tag-input, .item-main > .row-name { flex: 1 1 auto; min-width: 0; }
+  .item-main input { padding: 5px 8px; font-size: .88rem; }
+  .item-main .icon-btn { width: 30px; height: 30px; background: transparent; border-color: transparent; }
+  .item-main button.on { border-color: var(--focus); }
+  .row-name { font-size: .92rem; }
+  .grip { flex: none; display: flex; color: var(--muted); cursor: grab; opacity: .7; }
+  .grip:hover { opacity: 1; }
+  .tag-input { display: flex; align-items: center; gap: 5px; color: var(--muted); }
+  .item-body { padding: 8px 12px 10px; border-top: 1px solid var(--border-soft); }
+  .item-body .list-editor { margin: 0; }
+  .add-items { margin: 0 0 8px; }
+  .row.enchant { margin: 0 0 8px; flex-wrap: nowrap; }
+  .row.enchant > .level { flex: 0 0 80px; }
+  .row.enchant .icon-btn { height: 34px; }
+  /* textures */
+  .texture-row { display: flex; align-items: center; gap: 10px; margin: 0 0 10px; }
+  .texture-row img { flex: none; max-width: 81px; max-height: 32px; object-fit: contain; image-rendering: pixelated; }
+  .texture-path { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; font-size: .88rem; }
+  .texture-path small { margin-left: 8px; color: var(--muted); white-space: nowrap; }
+  .texture-row button { flex: none; }
+  .texture-row .icon-btn { height: 30px; }
+  .texture-card + .texture-card { padding-top: 12px; border-top: 1px solid var(--border-soft); }
+  /* output */
+  .panel-head button.on { color: var(--on-accent); background: var(--focus); border-color: var(--focus); }
+  /* the wiki's warning box */
+  #output-note.warn { position: relative; padding: 10px 16px 10px 44px; border: 1px solid rgba(245, 198, 75, .35); border-left: 3px solid #f5c64b;
+    border-radius: 0 10px 10px 0; background: rgba(245, 198, 75, .08); color: #f3e6c4; font-size: 1rem; }
+  #output-note.warn::before { content: "!"; position: absolute; left: 14px; top: 13px; width: 18px; height: 18px; border-radius: 50%; background: #f5c64b;
+    color: #1a1300; font-size: .8rem; font-weight: 800; line-height: 18px; text-align: center; }
+  pre.json { max-height: 560px; tab-size: 4; }
+</style>
+<!-- page switches wait until the header, background effects and page content are in -->
+<link rel="expect" href="#content" blocking="render">
+</head>
+<body>
+<script src="/mods/header.js" data-current="/mods/fancy-tab-sections/"></script>
+<div class="content" id="content">
+
+<main>
+  <h1>Fancy Tab Sections Tab Generator</h1>
+
+  <div class="layout">
+    <div class="side-col">
+    <aside class="sidebar">
+      <section class="panel" aria-labelledby="tab-heading">
+        <div class="list-head">
+          <h2 id="tab-heading">Your tabs</h2>
+          <button type="button" class="icon-btn upload" id="import-java" aria-label="Import Java code" title="Import Java code" aria-expanded="false" aria-controls="import-panel">
+            <svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V4M7 9l5-5 5 5M5 15v3a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-3"/></svg>
+          </button>
+          <div class="add-wrap">
+            <button type="button" class="icon-btn add" id="add-section" aria-label="Add tab or section" title="Add tab or section" aria-haspopup="true" aria-expanded="false">
+              <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>
+            </button>
+            <div class="add-menu" id="add-menu" hidden></div>
+          </div>
+        </div>
+        <ul class="fish-list" id="tab-list" aria-label="Tabs"></ul>
+      </section>
+
+      <section class="panel" aria-labelledby="mod-heading">
+        <h2 id="mod-heading">Your mod</h2>
+        <div class="field"><span>Mod id</span>
+          <input type="text" id="mod-id" aria-label="Mod id" autocomplete="off" spellcheck="false">
+        </div>
+        <div class="field"><span>Minecraft version</span>
+          <select id="version" aria-label="Minecraft version"></select>
+        </div>
+        <div class="field"><span>Package</span>
+          <input type="text" id="mod-package" aria-label="Package" autocomplete="off" spellcheck="false">
+        </div>
+        <div class="field"><span>Class name</span>
+          <input type="text" id="mod-class" aria-label="Class name" autocomplete="off" spellcheck="false">
+        </div>
+        <div class="field"><span>Your items class<span class="tip" tabindex="0" aria-label="Help">?<span class="tip-text" role="tooltip">Where your mod's items are registered. An item like <code>mymod:ruby</code> becomes <code>ModItems.RUBY</code>.</span></span></span>
+          <input type="text" id="mod-items" aria-label="Your items class" autocomplete="off" spellcheck="false">
+        </div>
+      </section>
+
+      <section class="panel" aria-labelledby="download-heading">
+        <h2 id="download-heading">Download</h2>
+        <div class="row">
+          <button type="button" class="ghost danger" id="clear-all">Start over</button>
+          <button type="button" id="download">Download .zip</button>
+        </div>
+        <div class="status" id="status" role="status" aria-live="polite"></div>
+      </section>
+    </aside>
+    <a class="feedback-pill" href="/feedback/?mod=fancy-tab-sections">Feedback</a>
+    </div>
+
+    <div class="main-col">
+      <section class="panel" id="import-panel" aria-labelledby="import-heading" hidden>
+        <h2 id="import-heading">Import Java code</h2>
+        <p class="section-note">Paste the class where you register your tabs and their sections. It replaces the ones you have now.</p>
+        <div class="field"><span>Java class</span>
+          <textarea class="raw-json" id="import-code" rows="12" spellcheck="false" aria-label="Java class"></textarea>
+        </div>
+        <div class="field"><span>Lang file (optional)<span class="tip" tabindex="0" aria-label="Help">?<span class="tip-text" role="tooltip">Your <code>en_us.json</code>, so the titles are imported too.</span></span></span>
+          <textarea class="raw-json" id="import-lang" rows="3" spellcheck="false" aria-label="Lang file"></textarea>
+        </div>
+        <div class="row">
+          <button type="button" id="import-run">Import</button>
+          <button type="button" class="ghost" id="import-cancel">Cancel</button>
+        </div>
+        <div class="status" id="import-status" role="status" aria-live="polite"></div>
+      </section>
+
+      <section class="panel" aria-labelledby="preview-heading">
+        <div class="panel-head">
+          <h2 id="preview-heading">Preview</h2>
+          <select id="scale" aria-label="Preview size">
+            <option value="2">2x</option>
+            <option value="3">3x</option>
+          </select>
+        </div>
+        <div class="stage"><canvas id="preview" aria-label="Preview of the tab in game"></canvas></div>
+      </section>
+
+      <section class="panel" id="editor" aria-label="Editor"><div id="form"></div></section>
+
+      <section class="panel" id="output" aria-labelledby="output-heading">
+        <div class="panel-head">
+          <h2 id="output-heading">Code</h2>
+          <button type="button" class="ghost small" data-out="java">Java</button>
+          <button type="button" class="ghost small" data-out="lang">Lang file</button>
+          <button type="button" class="ghost small" data-out="textures">Textures</button>
+          <button type="button" class="small" id="copy">Copy</button>
+        </div>
+        <p class="section-note" id="output-note"></p>
+        <pre class="json" id="output-text" tabindex="0"></pre>
+      </section>
+    </div>
+  </div>
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script src="/mods/generator-common.js"></script>
+<script src="/mods/fancy-tab-sections/generator/data.js"></script>
+<script src="/mods/fancy-tab-sections/generator/java.js"></script>
+<script src="/mods/fancy-tab-sections/generator/preview.js"></script>
+<script src="/mods/fancy-tab-sections/generator/import.js"></script>
+<script src="/mods/fancy-tab-sections/tab-generator.js"></script>
+<script src="/mods/generator-tips.js"></script>
+</div>
+</body>
+</html>

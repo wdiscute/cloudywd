@@ -71,9 +71,9 @@
   // Briefly swaps a button's text (e.g. "Copied!"), keeping its width.
   function flash(btn, text) {
     var old = btn.textContent;
-    btn.style.width = btn.offsetWidth + "px"; // keep the button's size while the text is shorter
+    btn.style.minWidth = btn.offsetWidth + "px"; // never smaller than before, but longer text can still widen it
     btn.textContent = text;
-    setTimeout(function () { btn.textContent = old; btn.style.width = ""; }, 1200);
+    setTimeout(function () { btn.textContent = old; btn.style.minWidth = ""; }, 1200);
   }
 
   // Drag-to-reorder for the "Entries in this pack" list.
