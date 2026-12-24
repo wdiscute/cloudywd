@@ -22,7 +22,7 @@ You can also edit the files yourself. They're called `starcatcher-client.toml`, 
 | Debug Minigame Info | Off | Shows extra text during the minigame, for debugging. |
 | Enable Villager Sounds | On | Plays villager sounds when you win or lose the minigame. Tackle skins with their own sounds aren't affected. |
 | Sweet-spot Hit Sounds | On | Plays a sound when you hit a sweet-spot. |
-| Minigame miss Sound | On | Plays a sound when you miss. |
+| Minigame Miss Sound | On | Plays a sound when you miss. |
 
 ### Moving & Resizing
 
@@ -48,7 +48,7 @@ The minigame, tournament overlay, radar, tracker, fish caught notification and t
 | Remove New Fish Notif on Hover | On | Clears a new fish's notification when you hover over it. When off, you need to open its entry. |
 | Size Unit | Metric | The unit for fish size. You can pick metric or imperial, or measure your fish in bananas, worms and baguettes. |
 | Weight Unit | Metric | The unit for fish weight. You can pick metric or imperial, or weigh your fish in cheeseburgers, ducks and hamsters. |
-| Guide Sort order | Alphabetical | The order fish are listed in. They can also be sorted by mod, rarity, caught, caught golden, times caught, newest discovery or best percentile. You can change it from the guide's index too, where right clicking goes back to the previous one. |
+| Guide Sort Order | Alphabetical | The order fish are listed in. They can also be sorted by mod, rarity, caught, caught golden, times caught, newest discovery or best percentile. You can change it from the guide's index too, where right clicking goes back to the previous one. |
 | Show Golden Fish in Guide | On | Shows a fish as golden once you've caught a golden one. |
 | Uncaught Fish Silhouette Color | Dark gray | The color of fish you haven't caught yet. |
 
@@ -106,7 +106,7 @@ How long you wait for a bite, before baits and other modifiers. There are 20 tic
 
 | Option | Default | What it does |
 |---|---|---|
-| Size, Weight, Rarity & Golden NBT saving | On | Saves these details on each fish you catch, so the item can show them. |
+| Size, Weight, Rarity & Golden NBT Saving | On | Saves these details on each fish you catch, so the item can show them. |
 | Golden Fish Single Catch Only | On | Each player can only catch the golden version of a fish once. Turn it off to let them catch more. |
 | Fish Model Max Scale | 1.5 | How big the model of the biggest fish is. |
 | Fish Model Min Scale | 0.5 | How big the model of the smallest fish is. |

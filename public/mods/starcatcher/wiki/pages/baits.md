@@ -1,6 +1,6 @@
 # Baits
 
-Baits are attached to your rod alongside your hook and bobber, and can be swapped using a [Tackle Box](tackle-boxes). Every bait makes fish bite faster, and most also come with their own modifier, such as attracting fish from a specific biome or letting you catch fish outside their usual conditions.
+Baits are attached to your rod alongside your hook and bobber, and can be swapped using a [Tackle Box](tackle-boxes). Most baits make fish bite faster, and most also come with their own modifier, such as attracting fish from a specific biome or letting you catch fish outside their usual conditions.
 
 Unlike hooks and bobbers, a rod works fine without bait, but the right bait can make the fish you're after much easier to find.
 

@@ -150,7 +150,7 @@ window.WIKI = {
     "#starcatcher:hooks": "Hooks add a modifier to your rod, and can be swapped at any time using a tackle box. Learn more in [Bobbers & Hooks](bobbers-and-hooks).",
     "#starcatcher:bobbers": "Bobbers add a modifier to your rod, and can be swapped at any time using a tackle box. Learn more in [Bobbers & Hooks](bobbers-and-hooks).",
     "#starcatcher:templates": "Smithing templates change how your rod or its tackle looks. Learn more in [Bobbers & Hooks](bobbers-and-hooks).",
-    "#starcatcher:baits": "Baits make fish bite faster, and most come with their own modifier too. Learn more in [Baits](baits).",
+    "#starcatcher:baits": "Most baits make fish bite faster, and most come with their own modifier too. Learn more in [Baits](baits).",
     "#starcatcher:fish_plaques": "Hang your best catches on the wall. Place it on a wall and right click it with a fish to mount it. Learn more in [Fish Plaques](fish-plaques).",
     "#starcatcher:hats":"Each hat changes how fishing plays while you wear it, for better or worse. Learn more in [Hats](hats)."
   },

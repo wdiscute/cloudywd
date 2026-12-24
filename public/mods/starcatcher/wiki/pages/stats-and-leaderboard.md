@@ -28,7 +28,7 @@ The leaderboard shows the top 12 anglers on the server, with your own rank on th
 
 | Board | Ranks players by |
 |---|---|
-| Angler's Score | Their Angler Score. |
+| Angler Score | Their Angler Score. |
 | Unique Caught | How many different fish they've caught. |
 | Total Caught | How many fish they've caught in total. |
 | Golden Caught | How many golden fish they've caught. |
