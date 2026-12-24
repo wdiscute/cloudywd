@@ -267,6 +267,22 @@ a.wk-card:hover{background:rgba(255,255,255,.12);border-color:rgba(var(--wk-tint
 .wk-where-note{color:var(--wk-muted);font-size:.85rem}
 .wk-where .wk-chip{vertical-align:middle}
 
+/* Item page: a fish's minigame */
+.wk-mg{display:flex;flex-direction:column;gap:8px;max-width:640px;margin-top:10px}
+.wk-mg-spots{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:8px}
+.wk-mg-spot,.wk-mg-stats div{background:rgba(255,255,255,.05);border:1px solid rgba(var(--wk-tint),.15);border-radius:10px}
+.wk-mg [data-tip]{cursor:help;transition:background .15s}
+.wk-mg [data-tip]:hover{background:rgba(255,255,255,.09)}
+.wk-mg-spot{display:flex;align-items:center;gap:12px;padding:8px 14px}
+.wk-mg-spot strong{display:block;color:#fff}
+.wk-mg-spot > b{margin-left:auto;font-size:1.1rem;color:#fff}
+.wk-mg-spot div span{display:block;line-height:1.4;font-size:.88rem;color:var(--wk-muted)}
+/* The texture is the whole 96px wheel, only the sweet-spot at its top shows */
+.wk-mg-icon{flex:none;width:32px;height:40px;background-size:192px 192px;background-position:-80px -20px;background-repeat:no-repeat;image-rendering:pixelated}
+.wk-mg-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:8px}
+.wk-mg-stats div{padding:8px 6px;text-align:center;font-size:.8rem;color:var(--wk-muted)}
+.wk-mg-stats b{display:block;font-size:1.25rem;line-height:1.35;color:#fff}
+
 /* Item page: bonemealing drop chances */
 .wiki-page table.wk-chances{display:table;width:auto;max-width:100%;border-collapse:separate;border-spacing:0;margin:10px 0 0;font-size:.95rem;
   background:rgba(255,255,255,.05);border:1px solid rgba(var(--wk-tint),.15);border-radius:10px;overflow:hidden}

@@ -2,6 +2,8 @@
 
 Clams wash up on beaches and can be fished up from the water, along with conches. Place a clam on sand and, given some time, it'll grow a pearl for you to collect.
 
+![Clams, conches and pearls on a beach, with a golden clam and a golden pearl](images/clams.webp)
+
 {{items clam conch pearl}}
 
 ## Growing Pearls

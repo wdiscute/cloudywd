@@ -1,12 +1,24 @@
 # Config
 
-wd's Selling Bin has two config files.
+wd's Selling Bin has two config files. The options are split into sections, and in the file each option goes under the name of its section.
+
+```toml
+[price_tooltip]
+show_price = "ALWAYS"
+
+[bin]
+render_items = true
+```
 
 ## Client
 
 `config/selling_bin-client.toml`
 
 This can also be changed in game by opening **Mods**, selecting wd's Selling Bin and clicking **Config**.
+
+### Price Tooltip
+
+These go under `[price_tooltip]`. The config screen shows a preview of the tooltip that updates as you change them.
 
 | Option | Default | What it does |
 |---|---|---|
@@ -16,8 +28,6 @@ This can also be changed in game by opening **Mods**, selecting wd's Selling Bin
 | `price_currency` | `HIGHEST` | Which currency prices are shown in. See below |
 | `specific_currency` | `minecraft:emerald` | The currency prices are shown in when `price_currency` is `SPECIFIC`. If it isn't a currency, the highest one is used |
 | `show_currency_names` | false | Writes the currency's name next to its icon and amount |
-| `show_planned_sale` | true | Shows what everything inside the bin would sell for when hovering the arrow |
-| `render_items` | true | Shows the items inside selling bins in the world |
 
 | `price_currency` | Prices are shown in |
 |---|---|
@@ -27,11 +37,24 @@ This can also be changed in game by opening **Mods**, selecting wd's Selling Bin
 | `SPECIFIC` | The currency set in `specific_currency` |
 | `VALUE` | The plain value, without a currency |
 
+### Selling Bin
+
+These go under `[bin]`.
+
+| Option | Default | What it does |
+|---|---|---|
+| `show_planned_sale` | true | Shows what everything inside the bin would sell for when hovering the arrow |
+| `render_items` | true | Shows the items inside selling bins in the world |
+
 ## Server
 
 `selling_bin-server.toml`
 
-In singleplayer worlds, this can also be changed in game by opening **Mods**, selecting wd's Selling Bin and clicking **Config**.
+This can also be changed in game by opening **Mods**, selecting wd's Selling Bin and clicking **Config**. On a dedicated server, only operators can change it.
+
+### Selling
+
+These go under `[selling]`.
 
 | Option | Default | What it does |
 |---|---|---|

@@ -169,6 +169,24 @@
   .fish-row.r-rare::before { animation: rarity-rare 2s ease-in-out infinite alternate; }
   .fish-row.r-epic::before { animation: rarity-epic 2s ease-in-out infinite alternate; }
   .fish-row.r-legendary::before { animation: rarity-hue 4s linear infinite; }
+  /* Mora Jai Box puzzle: the box on the left, its colours and buttons on the right. */
+  .mj-layout { display: flex; flex-wrap: wrap; gap: 20px 28px; align-items: flex-start; }
+  .mj-side { flex: 1 1 260px; min-width: 0; }
+  .mj-box { position: relative; flex: none; width: 260px; height: 260px; background: #5a3d26; border-radius: 12px; }
+  .mj-tiles { position: absolute; inset: 39px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  .mj-tile { min-width: 0; padding: 0; border: 2px solid rgba(0, 0, 0, .4); border-radius: 6px; transition: none; }
+  .mj-tile:hover { box-shadow: 0 0 0 2px #fff; }
+  .mj-corner { position: absolute; width: 27px; height: 27px; border: 2px solid rgba(0, 0, 0, .4); border-radius: 8px; }
+  .mj-corner.sunk { filter: brightness(.5); }
+  .mj-corner.c0 { left: 6px; top: 6px; }
+  .mj-corner.c1 { right: 6px; top: 6px; }
+  .mj-corner.c2 { left: 6px; bottom: 6px; }
+  .mj-corner.c3 { right: 6px; bottom: 6px; }
+  .mj-colors { display: flex; flex-wrap: wrap; gap: 8px; }
+  .mj-color { width: 30px; height: 30px; padding: 0; border: 2px solid rgba(4, 16, 31, .9); border-radius: 6px; box-shadow: 0 0 0 1px var(--border); }
+  .mj-color[aria-pressed="true"] { box-shadow: 0 0 0 2px #fff; }
+  .mj-tile:focus-visible, .mj-color:focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; }
+  .mj-info { margin: 12px 0 0; }
   .add-menu { min-width: 230px; overflow-y: auto; }
   /* Dropdowns whose Custom box sits beside them: while Custom is picked, take two columns
      when the grid has room for them, so the box goes to the right instead of underneath. */

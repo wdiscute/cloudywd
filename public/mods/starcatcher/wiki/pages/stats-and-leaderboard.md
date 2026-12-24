@@ -2,6 +2,10 @@
 
 Your {{item starcatcher_guide}} keeps count of everything you do as an angler. Open the Stats & Leaderboard page from the guide's index to see your stats on the left and the server's leaderboard on the right.
 
+![The Stats & Leaderboard page in the guide](images/stats-leaderboard.webp)
+
+Your stats include your Best Frenzy, the most perfect catches in a row you've reached in a [fishing frenzy](hats/fishing-frenzy).
+
 Hover over a fish you've caught in the guide to see its own stats, like how many you've caught, how many were golden or perfect, your fastest catch and your biggest one.
 
 ## Angler Score

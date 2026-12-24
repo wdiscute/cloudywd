@@ -383,6 +383,13 @@
       tipFor = el;
       return;
     }
+    if (el.hasAttribute("data-tip")) { // plain text, with an optional title
+      var title = el.getAttribute("data-tip-name");
+      tip.innerHTML = (title ? '<div class="wk-tip-name">' + esc(title) + "</div>" : "") + '<div class="wk-tip-line">' + esc(el.getAttribute("data-tip")) + "</div>";
+      tip.hidden = false;
+      tipFor = el;
+      return;
+    }
     var id = el.getAttribute("data-item"), tag = el.getAttribute("data-tag");
     var r = rarityOf(id);
     tip.innerHTML = '<div class="wk-tip-name' + (r ? " wk-desc-" + r.id : "") + '">' + esc(el.getAttribute("data-name") || itemName(id)) + "</div>" +
@@ -398,7 +405,7 @@
     tip.style.top = Math.max(4, Math.min(y, innerHeight - h - 4)) + "px";
   }
   page.addEventListener("mouseover", function (e) {
-    var el = e.target.closest(".wk-slot[data-item], .wk-term");
+    var el = e.target.closest(".wk-slot[data-item], .wk-term, [data-tip]");
     if (el && el !== tipFor) showTip(el);
     if (el) moveTip(e);
   });
@@ -562,6 +569,73 @@
     }).join("") + "</tbody></table>";
   }
 
+  // Names that differ from the texture. The mod calls normal and thin ones green (SplitSweetSpotsModifier.isGreen)
+  var SPOT_NAMES = { normal: "green", thin: "thin green", tnt: "TNT" };
+  // What each type of sweet-spot does (registry/sweetspotbehaviour in the mod)
+  var SPOT_TEXT = {
+    tnt: "Explodes when hit, costing you progress",
+    sculk: "Brings in the darkness when hit",
+    glowing: "Clears some of the darkness when hit",
+    freeze: "Freezes your handle for a moment when hit",
+    dripstone: "Falls off for good if you miss",
+    deepslate: "Crumbles for good if it's left alone for too long",
+    mirage: "Not real, they fade away as your handle gets close",
+    leaf: "Go away once hit",
+    mushroom: "Do nothing, they just get in the way",
+    cloud: "Costs you progress when hit, press the key between them instead"
+  };
+  // A sweet-spot's name, from its type or texture: "end_crab_leg" -> "crab leg", "cloud_1" -> "cloud"
+  function spotName(s) {
+    if (s.type === "mirage") return "mirage";
+    return SPOT_NAMES[s.name] || pretty(s.name).toLowerCase().replace(/ \d+$/, "").replace(/^\w+ crab /, "crab ");
+  }
+  // A fish's minigame (it.minigame, from the mod's fish files): a line per kind of sweet-spot, its numbers as tiles,
+  // then its gimmicks. When sweet-spots give different amounts of progress, each line shows its own.
+  // The game runs 20 ticks a second: sweet-spots fade by "vanishing" every tick,
+  // and the fish pulls away by "decay" every 5 ticks.
+  function minigameHtml(m) {
+    var num = function (n) { return String(Math.round(n * 10) / 10); };
+    // hovering a part explains it
+    var tipAttrs = function (name, text) { return ' data-tip-name="' + esc(name) + '" data-tip="' + esc(text) + '"'; };
+    var signed = function (n) { return n < 0 ? "&minus;" + -n : "+" + n; };
+    var rewards = m.spots.filter(function (s) { return s.type !== "mirage" && s.type !== "mushroom"; }).map(function (s) { return s.reward; })
+      .filter(function (r, i, a) { return a.indexOf(r) === i; });
+    var spots = m.spots.map(function (s) {
+      var about = s.type === "mirage" ? "A trick of the light. Pressing the key on one counts as a miss."
+        : s.type === "tnt" ? "Avoid these, hitting one sets you back."
+        : s.type === "cloud" ? "This minigame is backwards. Avoid the clouds, and press the key when the handle isn't over one."
+        : s.type === "mushroom" ? "Hitting one gives nothing, but it doesn't count as a miss either."
+        : s.type === "leaf" ? "A bonus sweet-spot. Hit the key while the handle is over it to reel the fish in."
+        : !s.reward ? "Hit the key while the handle is over one. It doesn't reel the fish in, but it still helps."
+        : "Hit the key while the handle is over one to reel the fish in. It then moves to another spot on the wheel.";
+      about += (s.vanishing ? " Vanishing ones turn invisible, and show up again when you hit them or miss." : "") + (s.moving ? " Moving ones slide around the wheel." : "");
+      var ownReward = (rewards.length > 1 || s.reward < 0) && s.reward;
+      if (ownReward) about += " Each hit " + (s.reward < 0 ? "costs" : "gives") + " you " + Math.abs(s.reward) + " progress.";
+      var kind = (s.vanishing ? "vanishing " : "") + (s.moving ? "moving " : "") + spotName(s) + " ";
+      var lines = [];
+      if (s.vanishing) lines.push("Fades out in " + num(1 / s.vanishing / 20) + " seconds, but can still be hit");
+      if (s.random) lines.push("Appear at random");
+      if (SPOT_TEXT[s.type]) lines.push(SPOT_TEXT[s.type]);
+      return '<div class="wk-mg-spot"' + tipAttrs("Sweet-spots", about) + '><span class="wk-mg-icon" style="background-image:url(\'' + BASE + "data/icons/spots/" + s.name + '.png\')"></span>' +
+        "<div><strong>" + (s.random ? esc(kind.charAt(0).toUpperCase() + kind.slice(1)) : s.count + " " + esc(kind)) +
+        "sweet-spot" + (s.random || s.count > 1 ? "s" : "") + "</strong>" + lines.map(function (l) { return "<span>" + l + "</span>"; }).join("") + "</div>" +
+        (ownReward ? "<b>" + signed(s.reward) + "</b>" : "") + "</div>";
+    }).join("");
+    if (!m.spots.length) spots = '<div class="wk-mg-spot"><div><strong>No sweet-spots</strong>' +
+      '<span>Find out why in the <a href="' + wl("faq/why-doesn-t-this-fish-have-any-sweet-spots") + '">FAQ</a></span></div></div>';
+    var stats = [
+      ["Fish HP", m.hp, "How much progress you need to land the fish. You start with 20, and it gets away if you run out."],
+      ["Per miss", signed(-m.penalty), "Progress you " + (m.penalty < 0 ? "gain" : "lose") + " for pressing the key outside a sweet-spot. Missing also costs you the perfect catch."],
+      ["Per second", m.decay ? "&minus;" + num(m.decay * 4) : "0", m.decay ? "The fish keeps pulling away, so you slowly lose progress over time." : "This fish doesn't pull away, so you can take your time."],
+      ["Handle speed", m.speed, "How fast the handle spins. At this speed it goes around once every " + num(360 / m.speed / 20) + " seconds."]
+    ];
+    if (rewards.length === 1 && rewards[0] > 0) stats.splice(1, 0, ["Per hit", signed(rewards[0]), "Progress you gain for hitting a sweet-spot."]);
+    var gimmicks = (m.gimmicks || []).map(function (t) { return "<li>" + esc(t) + "</li>"; }).join("");
+    return '<div class="wk-mg"><div class="wk-mg-spots">' + spots + '</div><div class="wk-mg-stats">' + stats.map(function (r) {
+      return "<div" + tipAttrs(r[0], r[2]) + "><b>" + r[1] + "</b>" + r[0] + "</div>";
+    }).join("") + "</div>" + (gimmicks ? '<ul class="wk-mods">' + gimmicks + "</ul>" : "") + "</div>";
+  }
+
   // A rare catch's conditions (it.rareCatch.where, plain sentences like "Biome: Forest")
   // as rows for whereTable, so they look like a fish's table
   function rareCatchRows(list) {
@@ -709,6 +783,7 @@
     var other = it.trophy || it.caught || (rarity && !rarity.notFished) || it.obtain || OBTAIN[id] || it.rareCatch || (it.treasureFrom && it.treasureFrom.length);
     if (made.length) html += (other ? "<p>It can also be crafted:</p>" : "") + recipesFor(id);
     else if (!other) html += '<p class="wk-empty">' + esc(W.noRecipeText || "This item has no recipe.") + "</p>";
+    if (it.minigame) html += "<h2>Minigame</h2>" + minigameHtml(it.minigame);
     if (used.length) {
       html += "<h2>Used to make</h2>";
       var outs = [];

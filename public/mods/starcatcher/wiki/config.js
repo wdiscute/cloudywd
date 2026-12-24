@@ -31,6 +31,8 @@ window.WIKI = {
     { section: "Features", pages: [
       { slug: "bobbers-and-hooks", title: "Bobbers & Hooks" },
       { slug: "baits",             title: "Baits" },
+      { slug: "treasures",         title: "Treasures" },
+      { slug: "mora-jai-boxes",    title: "Mora Jai Boxes" },
       { slug: "tackle-boxes",      title: "Tackle Boxes" },
       { slug: "fish-crates",       title: "Fish Crates" },
       { slug: "hats",              title: "Hats" },
@@ -44,6 +46,8 @@ window.WIKI = {
       { slug: "tournaments",       title: "Tournaments" }
     ]},
     { section: "Other", pages: [
+      { slug: "lore",              title: "Lore" },
+      { slug: "hall-of-fame",      title: "Hall of Fame" },
       { slug: "config",            title: "Config" },
       { slug: "commands",          title: "Commands" },
       { slug: "compatibility",     title: "Compatibility" }
@@ -76,7 +80,8 @@ window.WIKI = {
   pageTags: [
     { page: "getting-started",   tags: ["starcatcher:common_fishes", "starcatcher:uncommon_fishes", "starcatcher:rare_fishes",
                                         "starcatcher:epic_fishes", "starcatcher:legendary_fishes", "starcatcher:rods"] },
-    { page: "bobbers-and-hooks", tags: ["starcatcher:hooks", "starcatcher:bobbers"] },
+    { page: "tracking-fish",     items: ["starcatcher:fish_radar", "starcatcher:starcatcher_guide"] },
+    { page: "bobbers-and-hooks", tags: ["starcatcher:hooks", "starcatcher:bobbers", "starcatcher:templates"] },
     { page: "baits",             tags: ["starcatcher:baits"] },
     { page: "hats",              tags: ["starcatcher:hats"] },
     { page: "tackle-boxes",      tags: ["starcatcher:tackle_boxes"], match: /_tackle_box_boat$/ },
@@ -84,6 +89,7 @@ window.WIKI = {
     { page: "fish-plaques",      tags: ["starcatcher:fish_plaques"] },
     { page: "aquariums",         items: ["starcatcher:aquarium"] },
     { page: "clams-and-pearls",  items: ["starcatcher:clam", "starcatcher:conch", "starcatcher:pearl"] },
+    { page: "mora-jai-boxes",    items: ["starcatcher:mora_jai_box"] },
     { page: "tournaments",       items: ["starcatcher:tournament_stand"] },
     { page: "selling-bin",       items: ["selling_bin:selling_bin"] },
     { page: "display-blocks",    items: ["starcatcher:display"] },
@@ -95,7 +101,8 @@ window.WIKI = {
 
   // Extra "How to get" text written for the wiki, for items the mod's data doesn't explain.
   // {{item id}} inside the text becomes a clickable item, like in the pages.
-  obtain: {
+  obtain: Object.assign({
+    "starcatcher:mora_jai_box": "Found as a rare treasure while reeling in most fish. Smithing templates you fish up also come inside one.",
     "starcatcher:anglers_might_potion": "Brewed in a brewing stand by adding any legendary fish to an Awkward Potion. It lasts 3 minutes, or 8 minutes if you add redstone to it afterwards.",
     "starcatcher:starcaught_bucket":"Using a bucket as a bait will give you this item, containing the fish caught.",
     "starcatcher:message_in_a_bottle": "Fished up when another player throws a {{item bottled_letter}} into the sea, or from one of the secret messages in a bottle built into Starcatcher.",
@@ -103,6 +110,14 @@ window.WIKI = {
     "starcatcher:broken_bottle": "Obtained when you break open a {{item message_in_a_bottle}} by throwing it. It can be thrown at entities to damage them.",
     "#starcatcher:has_targeted_bait": "Using a {{item targeted_bait}} made with this fish greatly boosts the chance of it biting."
   },
+    // each template that comes inside a mora jai box
+    ["kimbe", "colorful", "clear", "frog", "king", "valley", "survivor",
+     "naturalist_skin", "iceborn_skin", "magmaforged_skin", "slimed_skin", "sharktooth_skin", "azure_crystal_skin",
+     "bamboo_skin", "obsidian_skin", "boner_skin", "sky_skin", "lush_glowberry_skin", "humble_skin"].reduce(function (o, t) {
+      o["starcatcher:" + t + "_smithing_template"] = "Comes inside a {{item mora_jai_box}}, so you have to solve its puzzle to get it.";
+      return o;
+    }, {})
+  ),
 
   // Items from other mods bundled with Starcatcher: they get their own page and show on All Items
   extraItems: ["selling_bin:selling_bin"],
@@ -117,6 +132,7 @@ window.WIKI = {
   // for every item in that tag. [text](slug) links to an article, {{item id}} becomes a clickable item.
   notes: Object.assign({
     "starcatcher:tournament_stand": "Host fishing competitions with your friends, with your own duration and scoring rules. Learn how in [Tournaments](tournaments).",
+    "starcatcher:mora_jai_box": "Solve its puzzle to win what's inside. Learn what every tile does in [Mora Jai Boxes](mora-jai-boxes).",
     "starcatcher:letter": "Write down your stories, put them in a bottle and throw them out to the ocean. Learn more in [Messages In A Bottle](messages-in-a-bottle).",
     "starcatcher:bottled_letter": "Write down your stories, put them in a bottle and throw them out to the ocean. Learn more in [Messages In A Bottle](messages-in-a-bottle).",
     "starcatcher:message_in_a_bottle": "Long forgotten stories drifting amid the waves, waiting to be fished up and read. Learn more in [Messages In A Bottle](messages-in-a-bottle).",
@@ -124,6 +140,8 @@ window.WIKI = {
     "starcatcher:broken_bottle": "Long forgotten stories drifting amid the waves, waiting to be fished up and read. Learn more in [Messages In A Bottle](messages-in-a-bottle).",
     "starcatcher:display": "Show off your best fish, or your signed guide so your friends can look through your collection. Learn more in [Display Blocks](display-blocks).",
     "starcatcher:fish_of_the_day_calendar": "Hang it on a wall and right click it to see today's Fish of the Day. Learn more in [Fish of the Day](fish-of-the-day).",
+    "starcatcher:fish_radar": "See every fish that can bite right where you are, and spot the ones you're still missing. Learn more in [Tracking Fish](tracking-fish).",
+    "starcatcher:starcatcher_guide": "See where and when every fish can be caught, and track the one you're after. Learn more in [Tracking Fish](tracking-fish).",
     "starcatcher:pale_pinfish": "With Vanilla Backport installed, it bites in the Pale Garden instead.",
     "starcatcher:aquarium":"Place aquarium blocks next to each other to build a tank of any shape and size, then fill it with your fish and decorations. Learn more in [Aquariums](aquariums).",
     "starcatcher:fish_crate": "Store up to 1,000 fish in a single block, and see them piled up inside. Learn more in [Fish Crates](fish-crates).",
@@ -131,6 +149,7 @@ window.WIKI = {
     "#starcatcher:tackle_boxes": "Store your fish and fishing gear, and swap your rod's attachments straight from it. Learn more in [Tackle Boxes](tackle-boxes).",
     "#starcatcher:hooks": "Hooks add a modifier to your rod, and can be swapped at any time using a tackle box. Learn more in [Bobbers & Hooks](bobbers-and-hooks).",
     "#starcatcher:bobbers": "Bobbers add a modifier to your rod, and can be swapped at any time using a tackle box. Learn more in [Bobbers & Hooks](bobbers-and-hooks).",
+    "#starcatcher:templates": "Smithing templates change how your rod or its tackle looks. Learn more in [Bobbers & Hooks](bobbers-and-hooks).",
     "#starcatcher:baits": "Baits make fish bite faster, and most come with their own modifier too. Learn more in [Baits](baits).",
     "#starcatcher:fish_plaques": "Hang your best catches on the wall. Place it on a wall and right click it with a fish to mount it. Learn more in [Fish Plaques](fish-plaques).",
     "#starcatcher:hats":"Each hat changes how fishing plays while you wear it, for better or worse. Learn more in [Hats](hats)."

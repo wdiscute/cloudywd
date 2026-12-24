@@ -1,16 +1,16 @@
 # Config
 
-Starcatcher has a client config, for how things look and sound to you, and a server config, for how the mod plays for everyone.
+Starcatcher has a client config, for how things look and sound to you, and a server config, for how the mod plays for everyone. There's also a [common config](config/common) with a single option.
 
 ![Starcatcher's config screen](images/config-screen.webp)
 
 ## Changing The Config
 
-Open **Mods**, select Starcatcher and click **Config**. The "All Settings" button in your {{item starcatcher_guide}}'s settings opens the same screen.
+Open **Mods**, select Starcatcher and click **Config**. The "All Settings" button in your {{item starcatcher_guide}}'s settings opens the same screen, and so does running `/starcatcher config`.
 
-The server config only shows there in singleplayer. On a server, operators can run `/starcatcher config` to see every option and click one to change it, without a restart. See [Commands](commands/config).
+The server config only shows there in singleplayer. On a server, operators can run `/starcatcher config list` to see every option and click one to change it, without a restart. See [Commands](commands/config).
 
-You can also edit the files yourself. They're called `starcatcher-client.toml` and `starcatcher-server.toml`.
+You can also edit the files yourself. They're called `starcatcher-client.toml`, `starcatcher-server.toml` and `starcatcher-common.toml`.
 
 ## Client
 
@@ -36,6 +36,8 @@ The minigame, tournament overlay, radar, tracker, fish caught notification and t
 |---|---|---|
 | Overlay Update Frequency | 1000 | How often the overlays refresh, in milliseconds. 1000 is once a second. |
 | Show Caught Fish Overlay | On | Shows the fish you just caught above the hotbar, with its size, weight and percentile. |
+| Constellations Require Spyglass | On | Constellations only show while you hold a spyglass. Turn it off to always see them at night. |
+| Star Terrain Check Delay | 10 | How many ticks between checks for terrain in front of each constellation star, from 1 to 100. Lower hides stars behind mountains faster but costs more performance. |
 | Fish Holding Pose | On | Players hold fish above their heads. |
 | Rod Holding Pose | On | Players hold a cast rod with both hands when the other hand is empty. |
 
@@ -44,7 +46,8 @@ The minigame, tournament overlay, radar, tracker, fish caught notification and t
 | Option | Default | What it does |
 |---|---|---|
 | Remove New Fish Notif on Hover | On | Clears a new fish's notification when you hover over it. When off, you need to open its entry. |
-| Measurement Units | Metric | The units for size and weight. You can pick metric or imperial, or measure your fish in bananas, ducks and cheeseburgers. |
+| Size Unit | Metric | The unit for fish size. You can pick metric or imperial, or measure your fish in bananas, worms and baguettes. |
+| Weight Unit | Metric | The unit for fish weight. You can pick metric or imperial, or weigh your fish in cheeseburgers, ducks and hamsters. |
 | Guide Sort order | Alphabetical | The order fish are listed in. They can also be sorted by mod, rarity, caught, caught golden, times caught, newest discovery or best percentile. You can change it from the guide's index too, where right clicking goes back to the previous one. |
 | Show Golden Fish in Guide | On | Shows a fish as golden once you've caught a golden one. |
 | Uncaught Fish Silhouette Color | Dark gray | The color of fish you haven't caught yet. |
@@ -56,7 +59,7 @@ The minigame, tournament overlay, radar, tracker, fish caught notification and t
 | Option | Default | What it does |
 |---|---|---|
 | Give Guide | On | Gives each player a guide the first time they join. |
-| Give Rod | On | Gives a player a {{item starcatcher_rod}} and a guide the first time they catch something with a vanilla rod. |
+| Give Rod | On | Gives a player a {{item starcatcher_rod}} and a guide the first time they catch something with a vanilla rod. Vanilla rods can't fish by default, so this only matters with "Disable Vanilla Rod" turned off. |
 | Disable Vanilla Rod | On | Stops the vanilla {{item minecraft:fishing_rod}} from fishing. It can still be used for crafting. |
 
 ### Minigame
@@ -64,7 +67,7 @@ The minigame, tournament overlay, radar, tracker, fish caught notification and t
 | Option | Default | What it does |
 |---|---|---|
 | Enable Fishing Minigame | On | Turn it off to catch fish without playing the minigame. |
-| Hide Treasures | Off | Hides what the treasure is during the minigame. |
+| Hide Treasures | Off | Hides what the [treasure](treasures) is during the minigame. |
 | Hide Catches | Off | Hides what's on your hook during the minigame. |
 
 ### Difficulty
@@ -87,8 +90,8 @@ How long you wait for a bite, before baits and other modifiers. There are 20 tic
 | Option | Default | What it does |
 |---|---|---|
 | Minimum Ticks To Fish | 100 | The shortest wait before a fish can bite. |
-| Maximum Ticks To Fish | 300 | The longest wait before a fish bites. |
-| Base Chance To Fish Per Tick | 0.005 | The chance of a bite on every tick in between. 1 is always. |
+| Maximum Ticks To Fish | 500 | The longest wait before a fish bites. |
+| Base % Chance To Bite Per Second | 9.5 | The chance of a bite every second in between, from 0 to 100%. |
 
 ### Guide
 
@@ -115,7 +118,7 @@ How long you wait for a bite, before baits and other modifiers. There are 20 tic
 | Enable Rod Durability | Off | Makes Starcatcher's rods wear out as you fish. |
 | Worms From Bonemealing Farmland | On | Lets players find worms by using bone meal on farmland. |
 | Restrict Tackle Box To Tag | On | Only lets items in the `#starcatcher:placeable_in_tackle_box` tag inside [tackle boxes](tackle-boxes). |
-| Max Tackle Box Fish | 99999 | The most fish a tackle box's fish slot can hold. |
+| Max Tackle Box Fish | 1000 | The most fish a tackle box's fish slot can hold. |
 | Max Fish Crate Fish | 1000 | The most fish a [fish crate](fish-crates) can hold, up to 1,000. |
 | Aquarium Fish Movement Cooldown | 20 | How many ticks fish in an [aquarium](aquariums) wait before moving again. Up to 99 random ticks are added on top. |
 
@@ -126,3 +129,9 @@ How long you wait for a bite, before baits and other modifiers. There are 20 tic
 | Enable Natural Spawning | Off | Fish spawn in the water and lava where they can be caught. |
 | Natural Spawning Max Rarity | Uncommon | The highest rarity that can spawn this way. |
 | Enable Targeted Bait Throwing | On | Lets players throw [targeted bait](baits/throwing-targeted-bait) for a chance to spawn its fish. |
+
+## Common
+
+| Option | Default | What it does |
+|---|---|---|
+| Create Fish Without Create | Off | Lets [Create's mechanical fish](compatibility/create) be caught without Create installed. On servers, only the server's setting matters. Reload the world after changing it. |

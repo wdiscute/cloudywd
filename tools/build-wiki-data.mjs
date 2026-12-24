@@ -15,6 +15,7 @@
  *                 desc (in-game tooltip text from the lang file),
  *                 caught (rarity if it can be fished up, see read-catches.mjs),
  *                 where (where / when a fish bites, see read-fish-where.mjs),
+ *                 minigame (HP, speed, sweet-spots... of a fish, see read-minigame.mjs),
  *                 trophy (milestones needed to fish up a trophy, see read-catches.mjs),
  *                 obtain / bonemeal (other ways to get it, from the JEI info pages, see read-jei.mjs),
  *                 rareCatch / treasureFrom (where smithing templates come from, see read-catches.mjs),
@@ -38,6 +39,7 @@ import { readModifiers } from "./read-modifiers.mjs";
 import { readCatches, readTrophies, readExtraCatches, readFishTreasures } from "./read-catches.mjs";
 import { readJeiInfo, readBonemealDrops } from "./read-jei.mjs";
 import { readFishWhere } from "./read-fish-where.mjs";
+import { readMinigames } from "./read-minigame.mjs";
 import { readArtisanMaps, artisanItemIds, addArtisanSections, addArtisanWikiTags } from "./read-artisan.mjs";
 import { addDelightSections } from "./read-delight.mjs";
 
@@ -280,6 +282,24 @@ function resolveModel(itemId) {
   return { elements: withElements.elements, textures, gui: display, shade };
 }
 
+// Item names without the mod's text styling tags, like <scolderangler>...</scolderangler>
+function plainName(name) {
+  return name && name.replace(/<\/?sc[a-z]+>/g, "");
+}
+
+// The Mora Jai Box's tile and corner colours (tintindex 1 to 9 and 10 to 13), from the puzzle its
+// item shows in MoraJai.java. Corners whose tile doesn't match are darker, like in the game.
+function moraJaiTints() {
+  const src = fs.readFileSync(path.join(MOD, "src/main/java/com/wdiscute/starcatcher/morajai/MoraJai.java"), "utf8");
+  const color = {};
+  for (const m of src.matchAll(/\b([A-Z]+)\("[a-z]+", 0xff([0-9a-f]{6})\)/g)) color[m[1]] = [0, 2, 4].map(i => parseInt(m[2].slice(i, i + 2), 16));
+  const example = src.slice(src.indexOf("MoraJai EXAMPLE"));
+  const names = [...example.slice(0, example.indexOf(";")).matchAll(/Color\.([A-Z]+)/g)].map(m => m[1]);
+  const goal = names[18];
+  return [null, ...names.slice(0, 9).map(n => color[n]),
+    ...[0, 2, 6, 8].map(t => names[t] === goal ? color[goal] : color[goal].map(v => v >> 1))];
+}
+
 function deref(tex, key, n = 0) {
   let v = tex[key];
   while (v && v.startsWith("#") && n++ < 10) v = tex[v.slice(1)];
@@ -381,7 +401,7 @@ for (const k of Object.keys(lang)) {
 // potion with the mod's effect). Their icon is hand-made in tools/wiki-icons.
 const EXTRA_ITEMS = NS === "starcatcher" ? {
   "starcatcher:anglers_might_potion": {
-    name: lang["item.minecraft.potion.effect.anglers_might"]
+    name: plainName(lang["item.minecraft.potion.effect.anglers_might"])
   }
 } : {};
 Object.keys(EXTRA_ITEMS).forEach(id => ids.add(id));
@@ -435,7 +455,7 @@ const models = {};
 let missing = 0;
 for (const id of [...ids].sort()) {
   const { ns, p } = split(id);
-  const name = lang[`item.${ns}.${p}`] || lang[`block.${ns}.${p}`] || prettify(p);
+  const name = plainName(lang[`item.${ns}.${p}`] || lang[`block.${ns}.${p}`] || prettify(p));
   const entry = { name };
   const src = iconTexture(id);
   if (src) {
@@ -468,6 +488,7 @@ for (const id of [...ids].sort()) {
       tex[key] = rel;
     }
     models[id] = { elements: model.elements, textures: tex, gui: model.gui, shade: model.shade };
+    if (id === "starcatcher:mora_jai_box") models[id].tints = moraJaiTints();
     entry.model = true;
   }
   items[id] = entry;
@@ -476,6 +497,18 @@ for (const id of [...ids].sort()) {
 // Minecraft's font, for the numbers in recipe slots -> icons/font/ascii.png
 const fontPng = path.join(vanillaRes, "assets/minecraft/textures/font/ascii.png");
 if (exists(fontPng)) copyIcon(fontPng, "font/ascii.png");
+
+// Each fish's minigame, and the textures of its sweet-spots -> icons/spots/<name>.png
+// Only fish with a rarity: trash, trophies and templates all share the same simple minigame
+const isFish = id => (items[id]?.tags || []).some(t => /^starcatcher:(common|uncommon|rare|epic|legendary)_fishes$/.test(t));
+if (NS === "starcatcher") for (const [id, minigame] of Object.entries(readMinigames(MOD, lang))) {
+  if (!isFish(id)) continue;
+  items[id].minigame = minigame;
+  for (const s of minigame.spots) {
+    const src = resFile(`assets/${NS}/textures/gui/minigame/spots/${s.name}.png`);
+    if (src) copyIcon(src, `spots/${s.name}.png`);
+  }
+}
 
 // Remove icons of items that no longer exist
 (function prune(dir) {

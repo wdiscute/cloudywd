@@ -115,6 +115,8 @@
           var cs = corners(dir, el.from, el.to).map(rot);
           var vScale = byPath[path] ? byPath[path].vScale : 1;
           var tint = f.tintindex !== undefined && f.tintindex >= 0 ? FOLIAGE : [1, 1, 1];
+          // models with their own colours: [r, g, b] for each tintindex
+          if (model.tints && model.tints[f.tintindex]) tint = model.tints[f.tintindex].map(function (v) { return v / 255; });
           var shade = el.shade !== false && model.shade !== false;
           var n = rot(NORMALS[dir].map(function (v, i) { return v + (el.rotation && el.rotation.origin ? el.rotation.origin[i] : 8); }));
           var o = el.rotation && el.rotation.origin ? el.rotation.origin : [8, 8, 8];

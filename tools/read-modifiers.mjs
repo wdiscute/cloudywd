@@ -115,6 +115,27 @@ const TEXT = {
   ForceFishEntityModifier:     (v, t) => ({ text: t("force_fish_entity"), note: chanceNote(v[0]) }),
   VanillaFishingLootModifier:  (v, t) => ({ text: t("vanilla_fishing_loot"), note: chanceNote(v[0]) }),
   SpawnTreasureModifier:       (v, t) => ({ text: t("spawn_treasure") || "Spawns a treasure", note: chanceNote(v[0]) }),
+  DeepDarkModifier:         (v, t) => ({ text: t("deep_dark") }),
+  ComboModifier:            (v, t) => ({ text: t("combo.shift", pct(v[0]), pct(v[1]), v[2]) }),
+  HotSpotModifier:          (v, t) => ({ text: t("hot_spot.shift", fmt(v[0])) }),
+  LastStandModifier:        (v, t) => ({ text: t("last_stand.shift", pct(v[0]), fmt(v[1])) }),
+  FreezeFishOnMissModifier: (v, t) => ({ text: t("freeze_fish_on_miss.shift", fmt(v[0] / 20)) }),
+  FamiliarFishModifier:     (v, t) => ({ text: t("familiar_fish.shift", pct(v[0]), pct(v[1])) }),
+  OneThatGotAwayModifier:   (v, t) => ({ text: t("one_that_got_away.shift", pct(v[0])) }),
+  BiggerFishOnHitsModifier: (v, t) => ({ text: t("bigger_fish_on_hits.shift", v[0], v[1]) }),
+  TreasureOnDistanceModifier: (v, t) => ({ text: t("treasure_on_distance.shift", pct(v[0]), pct(v[1])) }),
+  FasterLureOnPerfectStreakModifier: (v, t) => ({ text: t("faster_lure_on_perfect_streak.shift", pct(v[0]), pct(v[1])) }),
+  ExtraCatchOnPerfectStreakModifier: (v, t) => ({ text: t("extra_catch_on_perfect_streak.shift", v[0]) }),
+  SplitSweetSpotsModifier:  (v, t) => ({ text: t("split_sweetspots.shift", pct(v[0])) }),
+  FishingFrenzyModifier: (v, t) => [
+    { text: t("fishing_frenzy.bite") },
+    { text: t("fishing_frenzy.speed.shift", pct(v[1])) },
+    { text: t("fishing_frenzy.golden.shift", pct(v[2])) }
+  ],
+  StormChaserModifier: (v, t) => [
+    { text: t("storm_chaser.rain.shift", pct(v[0])) },
+    { text: t("storm_chaser.thunder.shift", pct(v[1])) }
+  ],
   BurnOnMissModifier:   (v, t) => ({ text: t("burn_on_miss"), note: "Burns for " + ticks(v[0]) + ", handle " + v[2] + "% faster" }),
   FreezeOnMissModifier: (v, t) => ({ text: t("freeze_on_miss"), note: "Freezes for " + ticks(v[0]) })
 };

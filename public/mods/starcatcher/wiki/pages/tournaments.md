@@ -20,6 +20,8 @@ You can sign up to as many tournaments as you like, but you can only play in one
 
 The scoreboard opens by itself when the tournament starts. Press **Tab** to toggle it, or pick another key in your controls. Past tournaments and their results can be looked up at any stand.
 
+![The scoreboard during a tournament](images/tournament-scoreboard.webp)
+
 To cancel a tournament that's already running, click **Cancel** twice. Breaking the stand cancels it too. Either way, everyone gets their entry cost back.
 
 Operators can also manage running tournaments with [commands](commands/tournament).

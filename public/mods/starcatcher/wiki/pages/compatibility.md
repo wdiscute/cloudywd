@@ -6,7 +6,7 @@ Starcatcher works with plenty of other mods. Everything here turns on by itself 
 
 ### Create
 
-Adds 11 mechanical fish to catch.
+Adds 11 mechanical fish to catch. They can also be turned on without Create in the [common config](config/common).
 
 {{items coggill mechanical_brass_snail mechanical_snail phillipsfish valve pipehead cogtopus eel_dynamo drive_pike brassgill meka_agave_bream}}
 
@@ -33,6 +33,10 @@ When you catch a fish, it's unlocked in the guide of every teammate who is onlin
 ### Serene Seasons & Ecliptic Seasons
 
 Fish can be limited to certain seasons. None of Starcatcher's own fish are, but you can add seasons to any fish with the [datapack generator](/mods/starcatcher/datapack-generator).
+
+### Biomes From Other Mods
+
+Starcatcher's fish use their own biome tags, like `#starcatcher:is_lush_caves`. Add a biome to one of them with the [datapack generator](/mods/starcatcher/datapack-generator), and the fish from that tag will bite there too.
 
 ### Quality Food
 
@@ -80,7 +84,9 @@ Both show the same things, so pick whichever you prefer.
 
 Look up any fish to see how it's caught. Hover over the arrow to see what it needs to bite, like its biome, time of day or weather.
 
-If the fish has treasure, it's shown next to it. Hover over the treasure to see the items and loot tables it can come from, and the weight of each one.
+If the fish has a [treasure](treasures), it's shown next to it. Hover over the treasure to see the items and loot tables it can come from, and the weight of each one.
+
+Smithing templates that come inside a [Mora Jai Box](mora-jai-boxes) are shown as the template itself, so you can look one up to see where to fish for it.
 
 Click the {{item starcatcher_guide}} button to open the fish's full guide entry.
 

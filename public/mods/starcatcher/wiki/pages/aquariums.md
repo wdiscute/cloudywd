@@ -43,6 +43,8 @@ Almost any natural or building block works as ground. That covers stone, cobbles
 
 Shells and heads face you when placed, and lily pads face wherever you're looking.
 
+![An aquarium with a sunken chest, houses, a naval mine and coral](images/aquarium-decorations.webp)
+
 ### Pearls
 
 A clam in an aquarium with sand as its ground slowly grows a pearl. Right click the aquarium with an empty hand to take it. Learn more in [Clams & Pearls](clams-and-pearls).
@@ -58,3 +60,5 @@ A chest becomes a sunken chest that lands tilted at a random angle and slowly le
 ### Houses
 
 Some blocks turn into little underwater houses for your fish. A sponge becomes a pineapple house, a dripstone block becomes a rock house and blue ice becomes a stone head house.
+
+![A stone head house, a pineapple house and a rock house in an aquarium](images/aquarium-houses.webp)

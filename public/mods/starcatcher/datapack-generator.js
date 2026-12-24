@@ -16,6 +16,7 @@
  *                       loot modifier in loot_modifiers/ that adds it to minecraft:gameplay/fishing/treasure)
  *   star                data/starcatcher/data_maps/starcatcher/fish/star.json
  *   tackle_skin         data/starcatcher/data_maps/item/tackle_skin.json
+ *   default_tackle_skin data/starcatcher/default_tackle_skin.json                       (one per pack, just the skin id)
  *   decoration          data/starcatcher/data_maps/item/aquarium_decoration.json
  *   ground              data/starcatcher/data_maps/item/aquarium_ground.json
  *   message_background  data/starcatcher/data_maps/dimension_type/message_background.json
@@ -234,6 +235,8 @@
     { id: "caught_fish", label: "Specific fish caught", fields: [
       { k: "fishes", label: "Fish entries", type: "idlist", suggest: "fishIds", addLabel: "Add fish",
         hint: "Fish entry ids, e.g. `starcatcher:aurora`. The player needs to have caught every one of them at least once." }] },
+    { id: "advancement", label: "Advancement", fields: [
+      { k: "advancement", label: "Advancement", type: "id", hint: "Advancement id, e.g. `starcatcher:catch_golden_fish`. The player needs to have completed it." }] },
     { id: "rarity_count", label: "Fish caught requirement", fields: [
       { k: "rarities", label: "Requirements", type: "objlist", addLabel: "Add requirement", fields: [
         { k: "rarity", label: "Rarity", type: "select", opt: true, options: [["", "Any rarity"]].concat(readable(RARITIES.concat(["golden"]))) },
@@ -283,9 +286,33 @@
     { id: "adjust_vanishing_rate", label: "Adjust vanishing rate", fields: [{ k: "multiplier", label: "Multiplier", type: "float", def: 1 }] },
     { id: "teleport", label: "Teleporting sweetspots", fields: [] },
     { id: "pull_down", label: "Pull down", fields: [] },
-    { id: "deep_dark", label: "Deep dark", fields: [] },
+    { id: "deep_dark", label: "Deep dark", fields: [
+      { k: "sculk_darkness", label: "Sculk darkness", type: "int", def: 40, tip: true, hint: "How much darkness hitting a sculk sweetspot adds." },
+      { k: "other_darkness", label: "Other darkness", type: "int", def: 0, tip: true, hint: "How much darkness hitting any other sweetspot adds. Glowing ones never add any." }] },
     { id: "add_leaves_spots", label: "Leaf sweetspots", fields: [] },
     { id: "bounce_back", label: "Bounce back", fields: [] },
+    { id: "rebound", label: "Rebound", fields: [],
+      hint: "Hitting a sweetspot right after a miss gives back the progress lost." },
+    { id: "forgive_first_miss", label: "Forgive first miss", fields: [],
+      hint: "The first miss has no penalty and doesn't ruin a perfect catch." },
+    { id: "freeze_fish_on_miss", label: "Freeze fish on miss", fields: [
+      { k: "length", label: "Length (ticks)", type: "int", def: 100, tip: true, hint: "How long the fish can't swim away for after a miss." }] },
+    { id: "combo", label: "Combo", fields: [
+      { k: "speed_per_hit", label: "Speed per hit", type: "float", def: 0.05, tip: true, hint: "Extra handle speed for each hit in a row. 0.05 is 5% more." },
+      { k: "reward_per_hit", label: "Progress per hit", type: "float", def: 0.1, tip: true, hint: "Extra progress for each hit in a row. 0.1 is 10% more." },
+      { k: "max_hits", label: "Max hits", type: "int", def: 10, tip: true, hint: "Hits in a row after this don't add any more." }] },
+    { id: "hot_spot", label: "Burning sweetspot", fields: [
+      { k: "multiplier", label: "Progress multiplier", type: "float", def: 2, tip: true, hint: "Multiplies the progress from hitting the burning sweetspot." }],
+      hint: "Keeps one sweetspot on fire. Hitting it sets the handle on fire, and the fire jumps to another one." },
+    { id: "last_stand", label: "Last stand", fields: [
+      { k: "threshold", label: "Threshold", type: "float", def: 0.2, tip: true, hint: "Works while progress is below this much of the HP. 0.2 is 20%." },
+      { k: "multiplier", label: "Progress multiplier", type: "float", def: 2 }],
+      hint: "Hits give more progress while the fish is about to escape." },
+    { id: "split_sweetspots", label: "Splitting sweetspots", fields: [
+      { k: "reward_multiplier", label: "Progress multiplier", type: "float", def: 0.5, tip: true, hint: "How much progress each half gives compared to the sweetspot that split. 0.5 is half." }],
+      hint: "Green sweetspots burst into two smaller ones when hit. The halves fade away and don't split again." },
+    { id: "extra_starting_progress", label: "Extra starting progress", fields: [
+      { k: "extra_progress", label: "Extra progress", type: "float", def: 0.25, tip: true, hint: "How much of the HP the minigame starts with, on top of the normal start. 0.25 is 25%." }] },
     { id: "flip_every_hit", label: "Flip every hit", fields: [] },
     { id: "stop_decay_on_hit", label: "Stop decay on hit", fields: [] },
     { id: "bigger_green_sweetspots", label: "Bigger sweetspots", fields: [] },
@@ -327,6 +354,31 @@
       { k: "increase", label: "Increase", type: "int", def: 5, tip: true, hint: "Extra chance for fish the player has never caught." }] },
     { id: "roll_percentile", label: "Bigger fish", fields: [
       { k: "rolls", label: "Extra rolls", type: "int", def: 1, tip: true, hint: "Size is rolled this many extra times, keeping the biggest." }] },
+    { id: "faster_lure_on_perfect_streak", label: "Faster bites on perfect streak", fields: [
+      { k: "decrease_per_catch", label: "Decrease per catch", type: "float", def: 0.05, tip: true, hint: "How much shorter the wait gets for each perfect catch in a row. 0.05 is 5%." },
+      { k: "max_decrease", label: "Max decrease", type: "float", def: 0.5 }] },
+    { id: "extra_catch_on_perfect_streak", label: "Extra catch on perfect streak", fields: [
+      { k: "max_extra", label: "Max extra", type: "int", def: 10, tip: true, hint: "Every perfect catch in a row brings one more extra fish, up to this many." }] },
+    { id: "fishing_frenzy", label: "Fishing frenzy", fields: [
+      { k: "bite_ticks", label: "Bite time (ticks)", type: "int", def: 20, tip: true, hint: "How long a fish takes to bite during a frenzy." },
+      { k: "speed_per_catch", label: "Speed per catch", type: "float", def: 0.1, tip: true, hint: "Extra handle speed for each perfect catch in a row. 0.1 is 10% more." },
+      { k: "golden_chance_per_catch", label: "Golden chance per catch", type: "float", def: 0.002, tip: true, hint: "Extra golden chance for each perfect catch in a row. 0.002 is 0.2% more." }],
+      hint: "Perfect catches start a frenzy that lasts until the player loses a fish or lands one without a perfect catch." },
+    { id: "bigger_fish_on_hits", label: "Bigger fish on hits", fields: [
+      { k: "hits_per_roll", label: "Hits per roll", type: "int", def: 3, tip: true, hint: "Size is rolled an extra time for every this many hits in a row, keeping the biggest." },
+      { k: "max_rolls", label: "Max rolls", type: "int", def: 5 }] },
+    { id: "treasure_on_distance", label: "Treasure on distance", fields: [
+      { k: "chance_per_block", label: "Chance per block", type: "float", def: 0.005, tip: true, hint: "Treasure chance for each block between the player and the bobber. 0.005 is 0.5%." },
+      { k: "max_chance", label: "Max chance", type: "float", def: 0.4 }] },
+    { id: "storm_chaser", label: "Storm chaser", fields: [
+      { k: "rain_lure_multiplier", label: "Rain lure multiplier", type: "float", def: 0.6, tip: true, hint: "Multiplies the wait before a bite while it rains. Lower is faster." },
+      { k: "thunder_treasure_chance", label: "Thunder treasure chance", type: "float", def: 1, tip: true, hint: "Chance of a treasure on perfect catches during a thunderstorm. 1 is always." }] },
+    { id: "familiar_fish", label: "Familiar fish", fields: [
+      { k: "decrease_per_catch", label: "Decrease per catch", type: "float", def: 0.01, tip: true, hint: "How much the decay and miss penalty go down for each time the player caught that fish. 0.01 is 1%." },
+      { k: "max_decrease", label: "Max decrease", type: "float", def: 0.25 }] },
+    { id: "one_that_got_away", label: "The one that got away", fields: [
+      { k: "extra_progress", label: "Extra progress", type: "float", def: 0.25, tip: true, hint: "How much of the HP the minigame starts with when the fish comes back. 0.25 is 25%." }],
+      hint: "A fish that escapes bites again once." },
     { id: "quality_food_roll", label: "Quality food roll", fields: [
       { k: "add_rolls", label: "Extra rolls", type: "float", def: 1 },
       { k: "add_min_chance", label: "Extra min chance", type: "float", def: 0 },
@@ -336,6 +388,9 @@
       hint: "For the Quality Food mod. Your catches roll for quality more times." },
     { id: "fish_messages", label: "Messages in a bottle", fields: [
       { k: "chance", label: "Chance", type: "float", def: 0.05, tip: true, hint: CHANCE_TIP }] },
+    { id: "mora_jai_treasure", label: "Mora Jai Box treasure", fields: [
+      { k: "chance", label: "Chance", type: "float", def: 1, tip: true, hint: CHANCE_TIP }],
+      hint: "Treasures are replaced with a Mora Jai Box, which has its own loot inside." },
     { id: "vanilla_fishing_loot", label: "Vanilla fishing loot", fields: [
       { k: "chance", label: "Chance", type: "float", def: 1, tip: true, hint: CHANCE_TIP }] },
     { id: "force_fish_entity", label: "Catch the entity", fields: [
@@ -400,6 +455,8 @@
         ["hooks", "Items that go in a rod's hook slot."],
         ["bobbers", "Items that go in a rod's bobber slot."],
         ["baits", "Items that go in a rod's bait slot."],
+        ["storable_fishes", "Items that go in a tackle box's fish slot and in fish crates."],
+        ["placeable_in_tackle_box", "Items that go in a tackle box's normal slots, if the config restricts them to this tag (it does by default)."],
         ["has_targeted_bait", "Fish that can be crafted into a targeted bait. The bait then makes that fish more likely to be caught."],
         ["has_radar_layer", "Items that show the fish radar while held or worn."],
         ["has_tracker_layer", "Items that show the fish tracker while held."],
@@ -410,10 +467,12 @@
       example: "minecraft:dirt", valueExample: "mymod:rich_mud", suggestValue: "farmland" },
     biome_tag: { label: "Biome tag", cls: "k-tag", tagDir: ["worldgen/biome", "worldgen/biome"], what: "biome", plural: "Biomes",
       example: "starcatcher:is_ocean", valueExample: "mymod:coral_sea", tags: [
-        "is_cold_lake", "is_cold_river", "is_frozen_ocean", "is_warm_lake", "is_warm_river", "is_warm_ocean",
+        "is_cold_lake", "is_cold_river", "is_frozen_ocean", "is_cold_ocean", "is_ice_spikes", "is_warm_lake", "is_warm_river", "is_warm_ocean",
         "is_ocean", "is_normal_ocean", "is_lukewarm_ocean", "is_deep_ocean", "is_river",
-        "is_beach", "is_swamp", "is_cherry_grove", "is_mushroom_fields", "is_dark_forest", "is_birch_forest",
-        "is_crimson_forest", "is_warped_forest", "is_soul_sand_valley", "is_basalt_deltas"
+        "is_beach", "is_swamp", "is_normal_swamp", "is_mangrove_swamp", "is_cherry_grove", "is_mushroom_fields", "is_sunflower_plains", "is_savanna", "is_taiga",
+        "is_forest", "is_flower_forest", "is_birch_forest", "is_dark_forest", "is_pale_garden", "is_jungle", "is_bamboo_jungle",
+        "is_lush_caves", "is_dripstone_caves", "is_deep_dark",
+        "is_crimson_forest", "is_warped_forest", "is_soul_sand_valley", "is_basalt_deltas", "is_end", "is_end_main_island"
       ].map(function (t) {
         return [t, "Biomes that count as “" + t.slice(3).replace(/_/g, " ") + "” for fish restricted to the #starcatcher:" + t + " biome tag."];
       }) },
@@ -429,10 +488,16 @@
       keyHint: "The fish entry this treasure is for, e.g. `starcatcher:aurora`, or a tag like `#starcatcher:rare_entries`.\n\nThis is the reward the player gets when they catch treasure while fishing for that fish." },
     // Not in KIND_ORDER: picked from the treasure choice that "+ Treasure" shows.
     global_treasure: { label: "Global treasure", cls: "k-treasure" },
+    // One kind per puzzle file. The menu only shows the first, and the editor's Difficulty switches between them.
+    // clicks: how many clicks the mod's own puzzles of that difficulty take.
+    mora_jai_easy: { label: "Easy Mora Jai Box", menu: "Mora Jai Box", cls: "k-treasure", list: "mora_jai/easy", clicks: [4, 7] },
+    mora_jai_medium: { label: "Medium Mora Jai Box", noMenu: true, cls: "k-treasure", list: "mora_jai/medium", clicks: [8, 11] },
+    mora_jai_hard: { label: "Hard Mora Jai Box", noMenu: true, cls: "k-treasure", list: "mora_jai/hard", clicks: [12, 18] },
     star: { label: "Star", cls: "k-star", file: "starcatcher/fish/star", keyLabel: "Fish entry", suggest: "fishIds",
       keyHint: "The fish entry this star belongs to, e.g. `starcatcher:aurora`.\n\nThe star shows in the night sky while holding a spyglass, and its fish can be picked as the Fish of the Day on nights the star is out." + KEY_TAG_HINT },
     tackle_skin: { label: "Tackle skin", cls: "k-skin", file: "item/tackle_skin", keyLabel: "Template item", suggest: "templates",
       keyHint: "The smithing template that puts this skin on a rod, e.g. `starcatcher:frog_smithing_template`." },
+    default_tackle_skin: { label: "Default tackle skin", cls: "k-skin", single: "default_tackle_skin" },
     decoration: { label: "Aquarium decoration", cls: "k-aquarium", file: "item/aquarium_decoration", keyLabel: "Item", suggest: "decorations",
       keyHint: "An item that can be placed inside an aquarium as decoration, e.g. `minecraft:brain_coral`." + KEY_TAG_HINT },
     ground: { label: "Aquarium ground", cls: "k-aquarium", file: "item/aquarium_ground", keyLabel: "Item", suggest: "grounds",
@@ -446,10 +511,12 @@
     bonemeal: { label: "Bone meal drop", cls: "k-bonemeal", list: "bonemeal_interaction_drops" },
     fish_restrictions: { label: "Fish restriction change", cls: "k-fish", list: "fish_restriction_modifiers" }
   };
-  var KIND_ORDER = ["fish", "fish_restrictions", "tag", "item_tag", "block_tag", "biome_tag", "item_modifiers", "enchantment_modifiers", "effect_modifiers", "treasure", "star", "constellation_line",
-    "tackle_skin", "decoration", "ground", "message_background", "catch_default", "minigame_default", "dimension", "bonemeal"];
+  var KIND_ORDER = ["fish", "fish_restrictions", "tag", "item_tag", "block_tag", "biome_tag", "item_modifiers", "enchantment_modifiers", "effect_modifiers", "treasure", "mora_jai_easy", "mora_jai_medium", "mora_jai_hard", "star", "constellation_line",
+    "tackle_skin", "default_tackle_skin", "decoration", "ground", "message_background", "catch_default", "minigame_default", "dimension", "bonemeal"];
   var MAP_KINDS = KIND_ORDER.filter(function (k) { return KINDS[k].file; });
   var LIST_KINDS = KIND_ORDER.filter(function (k) { return KINDS[k].list; });
+  // Files that hold a single value, so a pack can only have one entry of each.
+  var SINGLE_KINDS = KIND_ORDER.filter(function (k) { return KINDS[k].single; });
   var TAG_KINDS = KIND_ORDER.filter(function (k) { return KINDS[k].tagDir; });
   // data/<namespace>/tags/<folder>/<name>.json for a tag id like "starcatcher:hooks".
   function tagFilePath(kind, id) {
@@ -463,7 +530,14 @@
     return { values: values };
   }
   function mapPath(kind) { return "data/" + MOD + "/data_maps/" + KINDS[kind].file + ".json"; }
-  function listPath(kind) { return "data/" + state.pack.namespace + "/starcatcher/" + KINDS[kind].list + ".json"; }
+  function singlePath(kind) { return "data/" + MOD + "/" + KINDS[kind].single + ".json"; }
+  function isMoraJai(kind) { return kind.indexOf("mora_jai_") === 0; }
+  function listPath(kind) {
+    var ns = state.pack.namespace;
+    // The mod's own puzzle files are in its namespace and win over a pack's, so puzzles go in one named after the pack.
+    if (isMoraJai(kind) && ns === MOD) ns = slugify(state.pack.name) === MOD ? MOD + "_boxes" : slugify(state.pack.name);
+    return "data/" + ns + "/starcatcher/" + KINDS[kind].list + ".json";
+  }
 
   // Global treasures. Most fish's treasure is Minecraft's fishing treasure loot table, so each
   // global treasure is a loot table of its own plus a neoforge:add_table loot modifier that
@@ -551,7 +625,66 @@
     ["ripple_catfish","driftfin"],["lush_pike","vivid_moss"],["vivid_moss","mossfin"],["mossfin","the_quarrish"],["the_quarrish","shadowfin"],
     ["shadowfin","vivid_moss"]
   ];
+  // The mod's puzzles (mora_jai/easy.json, medium.json and hard.json), as goal/row/row/row.
+  var MORA_JAI_PUZZLES = {
+    mora_jai_easy: [
+      "yellow/black black black/black yellow black/yellow yellow yellow",
+      "yellow/yellow orange orange/yellow orange yellow/orange orange yellow",
+      "black/black orange orange/black orange black/black orange orange",
+      "green/green orange orange/orange orange orange/green orange orange",
+      "pink/pink purple purple/pink purple pink/purple purple pink",
+      "pink/yellow pink yellow/yellow yellow yellow/pink pink pink",
+      "pink/black black black/pink pink black/pink pink black",
+      "purple/orange purple purple/orange orange orange/purple purple orange",
+      "green/pink yellow pink/green green green/green green green",
+      "pink/pink pink pink/yellow black yellow/yellow pink yellow",
+      "orange/orange orange pink/orange green orange/orange orange pink",
+      "purple/purple green green/green pink purple/green purple purple",
+      "yellow/green yellow yellow/green black green/green yellow yellow",
+      "green/green gray green/green purple green/purple gray purple",
+      "orange/orange gray orange/orange gray orange/pink orange pink",
+      "yellow/yellow pink yellow/gray yellow gray/pink yellow pink",
+      "pink/pink pink pink/gray pink gray/purple gray purple",
+      "black/gray orange black/orange black orange/black orange gray",
+      "purple/purple orange purple/orange gray orange/gray purple gray",
+      "pink/gray pink pink/gray yellow gray/gray pink pink",
+      "orange/black orange pink/orange orange orange/pink orange orange",
+      "pink/pink pink pink/pink gray pink/gray gray gray",
+      "green/green gray yellow/green yellow green/yellow gray green",
+      "purple/gray purple gray/gray pink gray/purple purple purple",
+      "black/black black black/gray black gray/yellow gray yellow",
+      "black/black black black/green black gray/gray gray pink"],
+    mora_jai_medium: [
+      "green/orange orange orange/orange green orange/orange orange green",
+      "black/orange black orange/orange orange orange/orange black orange",
+      "green/black green black/green purple green/black green black",
+      "yellow/pink gray gray/gray yellow yellow/gray yellow yellow",
+      "yellow/black yellow gray/yellow green yellow/gray yellow black",
+      "black/black black black/gray gray gray/pink purple orange",
+      "black/orange gray purple/orange gray purple/black black black",
+      "pink/pink pink gray/gray gray gray/orange orange orange",
+      "black/black black black/orange gray orange/yellow gray yellow",
+      "black/orange gray pink/black gray black/green gray orange"],
+    mora_jai_hard: [
+      "pink/orange orange pink/orange purple orange/pink orange orange",
+      "yellow/yellow pink yellow/orange orange orange/orange orange orange",
+      "black/green black green/black black black/green yellow green",
+      "green/green gray green/gray orange orange/gray black purple",
+      "orange/orange black orange/orange orange orange/purple green purple",
+      "black/black purple black/gray gray gray/orange green orange",
+      "black/orange orange orange/black green black/purple green purple",
+      "black/black green yellow/black black black/gray gray gray"]
+  };
+  function moraJaiDefaults(kind) {
+    return MORA_JAI_PUZZLES[kind].map(function (p) {
+      var parts = p.split("/");
+      return { goal: parts[0], tiles: parts.slice(1) };
+    });
+  }
   var DEFAULT_LISTS = {
+    mora_jai_easy: moraJaiDefaults("mora_jai_easy"),
+    mora_jai_medium: moraJaiDefaults("mora_jai_medium"),
+    mora_jai_hard: moraJaiDefaults("mora_jai_hard"),
     catch_default: [{ type: "starcatcher:fish_messages", chance: 0.05 }, { type: "starcatcher:little_joys" }, { type: "starcatcher:quality_food" },
       { type: "starcatcher:quality_food_roll", add_rolls: 1 }, { type: "starcatcher:quality_food_roll", add_rolls: 4, only_for_perfect_catch: true },
       { type: "starcatcher:quality_food_roll", add_min_chance: 1, only_for_golden: true },
@@ -587,7 +720,7 @@
   SUGGEST.templates = ["clear", "colorful", "frog", "kimbe", "king", "pearl", "survivor", "valley"].map(function (s) { return MOD + ":" + s + "_smithing_template"; });
   SUGGEST.decorations = ["minecraft:brain_coral", "minecraft:tube_coral_fan", "minecraft:kelp", "minecraft:seagrass", "minecraft:sea_pickle",
     "minecraft:amethyst_cluster", "minecraft:bone_meal"];
-  SUGGEST.grounds = ["#starcatcher:aquarium_ground_blocks", "minecraft:sand", "minecraft:red_sand", "minecraft:gravel", "minecraft:mud", "minecraft:clay"];
+  SUGGEST.grounds = ["minecraft:sand", "minecraft:red_sand", "minecraft:gravel", "minecraft:mud", "minecraft:clay"];
   SUGGEST.dimensionTypes = ["minecraft:overworld", "minecraft:overworld_caves", "minecraft:the_nether", "minecraft:the_end"];
   SUGGEST.dimensions = ["minecraft:overworld", "minecraft:the_nether", "minecraft:the_end"];
   SUGGEST.lootTables = ["minecraft:gameplay/fishing/treasure", "minecraft:gameplay/fishing/fish", "minecraft:gameplay/fishing/junk",
@@ -735,9 +868,11 @@
         return { kind: kind, key: "", data: { modifiers: [] } };
       case "treasure": return { kind: kind, key: "", data: { loot_tables: [], stacks: [], blacklist: [] } };
       case "global_treasure": return { kind: kind, path: uniquePath(kind, "my_treasure"), data: { chance: 1, stacks: [] } };
+      case "mora_jai_easy": case "mora_jai_medium": case "mora_jai_hard": return { kind: kind, data: randomMoraJai(kind) };
       case "star": return { kind: kind, key: "", data: { angle: 90, height: 0, size: 1, color: "#FFFFFF", constellation: "", moon_phases: [] } };
       case "constellation_line": return { kind: kind, data: { from: "", to: "" } };
       case "tackle_skin": return { kind: kind, key: "", data: { skin: TACKLE_SKINS[0] } };
+      case "default_tackle_skin": return { kind: kind, data: { skin: TACKLE_SKINS[0] } };
       case "decoration": return { kind: kind, key: "", data: { interaction: INTERACTIONS[0][0], scale: 1, random_scale: 0, offset: [0, 0, 0], random_offset: [0, 0, 0] } };
       case "ground": return { kind: kind, key: "", data: { texture: GROUND_SAME } };
       case "message_background": return { kind: kind, key: "", data: { texture: "" } };
@@ -1537,7 +1672,8 @@
     var out = document.getElementById("full-path");
     var e = state.entries[state.selected];
     if (!out || !e) return;
-    out.textContent = hasPath(e.kind) ? filePath(e) : KINDS[e.kind].tagDir ? tagFilePath(e.kind, e.key) : KINDS[e.kind].file ? mapPath(e.kind) : listPath(e.kind);
+    out.textContent = hasPath(e.kind) ? filePath(e) : KINDS[e.kind].tagDir ? tagFilePath(e.kind, e.key) : KINDS[e.kind].file ? mapPath(e.kind)
+      : KINDS[e.kind].single ? singlePath(e.kind) : listPath(e.kind);
   }
 
   function renderEditor() {
@@ -1561,7 +1697,7 @@
       var text = previewEl.textContent;
       if (navigator.clipboard) navigator.clipboard.writeText(text).then(function () { flash(copyBtn, "Copied"); });
     } });
-    var note = hasPath(e.kind) ? null : el("p", { class: "section-note",
+    var note = hasPath(e.kind) || KINDS[e.kind].single ? null : el("p", { class: "section-note",
       text: "Shown on its own. Every " + KINDS[e.kind].label.toLowerCase() + " entry in the pack goes into this one file." });
     editorEl.appendChild(section("json", "JSON preview", [note, el("div", { class: "row", style: "margin-bottom:8px" }, [copyBtn]), previewEl]));
     if (e.kind === "global_treasure") {
@@ -1909,6 +2045,211 @@
     return out;
   }
 
+  // ---------------------------------------------------------------------
+  // Mora Jai Boxes: { goal, tiles: ["black yellow black", ...] }, 3 rows of 3 colours
+  // ---------------------------------------------------------------------
+
+  // The click rules and order match the mod's MoraJai class. [name, colour, what clicking it does]
+  var MORA_JAI_COLORS = [
+    ["gray", "#a7a7a7", "Gray does nothing."],
+    ["black", "#282828", "Black moves its whole row one tile to the right."],
+    ["green", "#1b8529", "Green swaps places with the tile on the opposite side of the box."],
+    ["orange", "#b1712b", "Orange turns into the most common colour next to it. A tie does nothing."],
+    ["purple", "#762485", "Purple moves down, swapping with the tile below."],
+    ["yellow", "#bcba2f", "Yellow moves up, swapping with the tile above."],
+    ["pink", "#be79c4", "Pink turns the tiles around it clockwise."]
+  ];
+  var MORA_JAI_NAMES = MORA_JAI_COLORS.map(function (c) { return c[0]; });
+  var GRAY = 0, BLACK = 1, GREEN = 2, ORANGE = 3, PURPLE = 4, YELLOW = 5, PINK = 6;
+
+  // The tiles in these directions from a tile, skipping the ones off the box.
+  function moraJaiNear(tile, directions) {
+    var row = Math.floor(tile / 3), col = tile % 3;
+    return directions.filter(function (d) { return row + d[0] >= 0 && row + d[0] < 3 && col + d[1] >= 0 && col + d[1] < 3; })
+      .map(function (d) { return (row + d[0]) * 3 + col + d[1]; });
+  }
+  var MORA_JAI_AROUND = [], MORA_JAI_SIDES = [];
+  for (var tileIndex = 0; tileIndex < 9; tileIndex++) {
+    MORA_JAI_AROUND.push(moraJaiNear(tileIndex, [[-1, -1], [-1, 0], [-1, 1], [0, 1], [1, 1], [1, 0], [1, -1], [0, -1]]));
+    MORA_JAI_SIDES.push(moraJaiNear(tileIndex, [[-1, 0], [0, 1], [1, 0], [0, -1]]));
+  }
+
+  // Tiles as 9 numbers (places in MORA_JAI_COLORS), and back to the JSON's rows.
+  function moraJaiTiles(d) { return d.tiles.join(" ").split(" ").map(function (n) { return MORA_JAI_NAMES.indexOf(n); }); }
+  function moraJaiRows(tiles) {
+    return [0, 3, 6].map(function (i) { return tiles.slice(i, i + 3).map(function (c) { return MORA_JAI_NAMES[c]; }).join(" "); });
+  }
+  function moraJaiSolved(tiles, goal) { return [0, 2, 6, 8].every(function (i) { return tiles[i] === goal; }); }
+
+  function moraJaiClick(tiles, i) {
+    var out = tiles.slice(), color = tiles[i];
+    function swap(j) { out[i] = tiles[j]; out[j] = color; }
+    if (color === BLACK) for (var k = 0, row = i - i % 3; k < 3; k++) out[row + (k + 1) % 3] = tiles[row + k];
+    if (color === YELLOW && i > 2) swap(i - 3);
+    if (color === PURPLE && i < 6) swap(i + 3);
+    if (color === GREEN) swap(8 - i);
+    if (color === PINK) MORA_JAI_AROUND[i].forEach(function (t, n, around) { out[around[(n + 1) % around.length]] = tiles[t]; });
+    if (color === ORANGE) {
+      var count = [0, 0, 0, 0, 0, 0, 0];
+      MORA_JAI_SIDES[i].forEach(function (t) { count[tiles[t]]++; });
+      var most = Math.max.apply(null, count);
+      if (count.indexOf(most) === count.lastIndexOf(most)) out[i] = count.indexOf(most);
+    }
+    return out;
+  }
+
+  // The fewest clicks that solve a box, or -1 when nothing does. Tries every box within 1 click,
+  // then 2, and so on. Remembered per puzzle, since the entry list checks them on every change.
+  var moraJaiSolutions = {};
+  function moraJaiClicks(d) {
+    var id = d.goal + "/" + d.tiles.join("/");
+    if (moraJaiSolutions[id] === undefined) moraJaiSolutions[id] = solveMoraJai(moraJaiTiles(d), MORA_JAI_NAMES.indexOf(d.goal));
+    return moraJaiSolutions[id];
+  }
+  function solveMoraJai(start, goal) {
+    if (moraJaiSolved(start, goal)) return 0;
+    function key(tiles) { return tiles.reduce(function (n, c) { return n * 7 + c; }, 0); }
+    var seen = new Set([key(start)]), boxes = [start];
+    for (var clicks = 1; boxes.length; clicks++) {
+      var next = [];
+      for (var b = 0; b < boxes.length; b++) {
+        for (var i = 0; i < 9; i++) {
+          var tiles = moraJaiClick(boxes[b], i), k = key(tiles);
+          if (seen.has(k)) continue;
+          if (moraJaiSolved(tiles, goal)) return clicks;
+          seen.add(k);
+          next.push(tiles);
+        }
+      }
+      boxes = next;
+    }
+    return -1;
+  }
+
+  // A random box with 2 to 4 colours that takes as many clicks as the mod's own of that difficulty.
+  // Hard ones are rare (about 1 in 750 tries), so if none turns up in 4 seconds it's one of the mod's.
+  function randomMoraJai(kind) {
+    var range = KINDS[kind].clicks;
+    var stop = Date.now() + 4000;
+    function pick(list) { return list[Math.floor(Math.random() * list.length)]; }
+    while (Date.now() < stop) {
+      var left = MORA_JAI_COLORS.map(function (c, i) { return i; }), colors = [];
+      for (var n = 2 + Math.floor(Math.random() * 3); n > 0; n--) colors.push(left.splice(Math.floor(Math.random() * left.length), 1)[0]);
+      var tiles = [];
+      while (tiles.length < 9) tiles.push(pick(colors));
+      var goal = pick(colors);
+      var clicks = solveMoraJai(tiles, goal);
+      if (clicks >= range[0] && clicks <= range[1]) return { goal: MORA_JAI_NAMES[goal], tiles: moraJaiRows(tiles) };
+    }
+    return clone(pick(DEFAULT_LISTS[kind]));
+  }
+
+  // A puzzle from an imported file, with anything that isn't a colour turned gray.
+  function cleanMoraJai(d) {
+    var names = (Array.isArray(d.tiles) ? d.tiles : []).join(" ").trim().split(/\s+/);
+    var tiles = [];
+    for (var i = 0; i < 9; i++) tiles.push(Math.max(0, MORA_JAI_NAMES.indexOf(names[i])));
+    return { goal: MORA_JAI_NAMES.indexOf(d.goal) >= 0 ? d.goal : "gray", tiles: moraJaiRows(tiles) };
+  }
+
+  var moraJaiBrush = YELLOW; // the colour tiles are painted with, kept while switching entries
+  function moraJaiEditor(e, head) {
+    var d = e.data;
+    var playing = null; // the tiles while trying the box out, null while painting
+    var played = 0;
+
+    var difficulty = el("select");
+    [["mora_jai_easy", "Easy"], ["mora_jai_medium", "Medium"], ["mora_jai_hard", "Hard"]].forEach(function (o) { difficulty.appendChild(el("option", { value: o[0], text: o[1] })); });
+    difficulty.value = e.kind;
+    difficulty.addEventListener("change", function () { e.kind = difficulty.value; rerender(); });
+
+    function swatches(label, pick) {
+      var row = el("div", { class: "mj-colors", role: "group", "aria-label": label });
+      MORA_JAI_COLORS.forEach(function (c, i) {
+        row.appendChild(el("button", { type: "button", class: "mj-color", style: "background:" + c[1], title: c[0], "aria-label": c[0], onclick: function () { pick(i); draw(); } }));
+      });
+      return row;
+    }
+    function select(row, color) {
+      Array.prototype.forEach.call(row.children, function (b, i) { b.setAttribute("aria-pressed", String(i === color)); });
+    }
+    var brushes = swatches("Tile colour", function (i) { moraJaiBrush = i; playing = null; });
+    var goals = swatches("Corner colour", function (i) { d.goal = MORA_JAI_NAMES[i]; playing = null; changed(); });
+    var brushHint = el("p", { class: "hint" });
+
+    var box = el("div", { class: "mj-box" });
+    var corners = [0, 2, 6, 8].map(function (t, i) { return box.appendChild(el("span", { class: "mj-corner c" + i })); });
+    var grid = box.appendChild(el("div", { class: "mj-tiles" }));
+    var tileButtons = moraJaiTiles(d).map(function (c, i) {
+      return grid.appendChild(el("button", { type: "button", class: "mj-tile", onclick: function () {
+        if (playing) {
+          if (moraJaiSolved(playing, MORA_JAI_NAMES.indexOf(d.goal))) return;
+          playing = moraJaiClick(playing, i);
+          played++;
+        } else {
+          var tiles = moraJaiTiles(d);
+          tiles[i] = moraJaiBrush;
+          d.tiles = moraJaiRows(tiles);
+          changed();
+        }
+        draw();
+      } }));
+    });
+
+    var info = el("p", { class: "mj-info", role: "status" });
+    var tryBtn = el("button", { type: "button", class: "ghost small", onclick: function () { playing = playing ? null : moraJaiTiles(d); played = 0; draw(); } });
+    var resetBtn = el("button", { type: "button", class: "ghost small", text: "Reset", onclick: function () { playing = moraJaiTiles(d); played = 0; draw(); } });
+    var randomBtn = el("button", { type: "button", class: "small", text: "Random puzzle", onclick: function () {
+      randomBtn.disabled = true;
+      randomBtn.textContent = "Making one…";
+      setTimeout(function () { e.data = randomMoraJai(e.kind); rerender(); }, 30); // lets the button redraw first
+    } });
+
+    function draw() {
+      var tiles = playing || moraJaiTiles(d);
+      var goal = MORA_JAI_NAMES.indexOf(d.goal);
+      tiles.forEach(function (c, i) {
+        tileButtons[i].style.background = MORA_JAI_COLORS[c][1];
+        tileButtons[i].setAttribute("aria-label", "Tile " + (i + 1) + ", " + MORA_JAI_COLORS[c][0]);
+      });
+      [0, 2, 6, 8].forEach(function (t, i) {
+        corners[i].style.background = MORA_JAI_COLORS[goal][1];
+        corners[i].classList.toggle("sunk", tiles[t] !== goal);
+      });
+      select(brushes, moraJaiBrush);
+      select(goals, goal);
+      brushHint.textContent = MORA_JAI_COLORS[moraJaiBrush][2];
+      tryBtn.textContent = playing ? "Back to painting" : "Try it";
+      resetBtn.hidden = !playing;
+      var times = function (n) { return n + (n === 1 ? " click" : " clicks"); };
+      if (playing) {
+        info.textContent = moraJaiSolved(playing, goal) ? "Solved in " + times(played) + "!" : times(played) + " so far.";
+        return;
+      }
+      var clicks = moraJaiClicks(d), range = KINDS[e.kind].clicks;
+      info.textContent = clicks === 0 ? "This box is already solved." : clicks < 0 ? "This box can't be solved."
+        : "The shortest solution is " + times(clicks) + ". The mod's " + difficulty.options[difficulty.selectedIndex].text.toLowerCase() + " boxes take " + range[0] + " to " + range[1] + ".";
+    }
+    draw();
+
+    return [head, section("main", "Mora Jai Box", [
+      el("p", { class: "section-note", text: "A puzzle that Mora Jai Boxes can have. It's added to the mod's own, and boxes of that difficulty pick one of them at random. A box opens once the tile next to every corner matches the corner's colour." }),
+      el("div", { class: "grid" }, [
+        labelled({ label: "Difficulty", tip: true, hint: "Which boxes use this puzzle. Rarer fish bring up harder boxes.\n\nIt also sets the loot inside and how long Older Angler's Might lasts after solving it, so pick the one that fits how hard the puzzle is." }, difficulty)
+      ]),
+      el("div", { class: "mj-layout" }, [
+        box,
+        el("div", { class: "mj-side" }, [
+          labelled({ label: "Tile colour", tip: true, hint: "Pick a colour, then click the tiles to paint them." }, brushes),
+          brushHint,
+          labelled({ label: "Corner colour", tip: true, hint: "The colour all four corners need." }, goals),
+          el("div", { class: "row" }, [randomBtn, tryBtn, resetBtn]),
+          info
+        ])
+      ])
+    ])];
+  }
+
   // One modifier as a whole entry: a type dropdown, then its fields. Changing the type
   // starts the fields over from that type's defaults.
   function modifierEntryEditor(e, schemas, byTypeMap) {
@@ -1940,6 +2281,16 @@
     if (e.kind === "catch_default") return modifierEntryEditor(e, CATCH_MODIFIERS, CATCH_BY_TYPE);
     if (e.kind === "minigame_default") return modifierEntryEditor(e, MODIFIERS, MODIFIER_BY_TYPE);
     var head = el("div", { class: "file-row" }, [alertSlot("general"), el("code", { class: "full-path", id: "full-path" })]);
+    if (isMoraJai(e.kind)) return moraJaiEditor(e, head);
+    if (e.kind === "default_tackle_skin") {
+      return [head, section("main", "Default tackle skin", [
+        el("p", { class: "section-note", text: "The tackle skin used by every rod that doesn't have one." }),
+        el("div", { class: "grid" }, [
+          labelled({ label: "Skin", tip: true, hint: "The skin those rods use. Pick Custom for a skin added by another mod." },
+            selectOrCustom(d, "skin", TACKLE_SKINS, { label: "Skin", customPlaceholder: "mymod:my_skin" }))
+        ])
+      ])];
+    }
     if (e.kind === "dimension") {
       return [head, section("main", "Dimension group", [
         el("p", { class: "section-note", text: "Puts a dimension into a dimension group. Fish restricted to a group can be caught in every dimension in it. Putting a dimension in the constellations group gives it the star sky." }),
@@ -2009,7 +2360,7 @@
         return st;
       }
       case "constellation_line": return { from: d.from, to: d.to };
-      case "tackle_skin": return d.skin;
+      case "tackle_skin": case "default_tackle_skin": return d.skin;
       case "decoration": {
         var o = { interaction: d.interaction, scale: d.scale };
         if ((d.offset || []).some(Boolean)) o.offset = clone(d.offset);
@@ -2078,6 +2429,10 @@
       list.forEach(function (e) { values[e.key] = mapValue(e); });
       files.push({ path: mapPath(kind), json: mapJson(values) });
     });
+    SINGLE_KINDS.forEach(function (kind) {
+      var e = state.entries.filter(function (e) { return e.kind === kind; })[0];
+      if (e) files.push({ path: singlePath(kind), json: mapValue(e) });
+    });
     LIST_KINDS.forEach(function (kind) {
       var list = state.entries.filter(function (e) { return e.kind === kind; });
       if (list.length) files.push({ path: listPath(kind), json: listJson(kind, list.map(mapValue)) });
@@ -2100,6 +2455,7 @@
     else if (e.kind === "global_treasure") json = globalLootTable(e);
     else if (KINDS[e.kind].tagDir) json = tagListJson([e]);
     else if (KINDS[e.kind].file) { var values = {}; values[e.key || ""] = mapValue(e); json = mapJson(values); }
+    else if (KINDS[e.kind].single) json = mapValue(e);
     else json = listJson(e.kind, [mapValue(e)]);
     previewEl.textContent = JSON.stringify(json, null, 2);
     if (modifierPreviewEl && e.kind === "global_treasure") {
@@ -2134,7 +2490,9 @@
     if (hasPath(e.kind)) return e.path || "(no file name)";
     if (KINDS[e.kind].file) return e.key || "(no id yet)";
     if (e.kind === "catch_default" || e.kind === "minigame_default") return modifierLabel(d);
+    if (e.kind === "default_tackle_skin") return d.skin || "(no skin yet)";
     if (e.kind === "dimension") return d.dimension || "(no dimension yet)";
+    if (isMoraJai(e.kind)) return d.goal.charAt(0).toUpperCase() + d.goal.slice(1) + " corners, " + d.tiles.join(" ").split(" ").filter(function (c, i, all) { return all.indexOf(c) === i; }).length + " tile colours";
     if (e.kind === "constellation_line") return (d.from || "?") + " to " + (d.to || "?");
     if (KINDS[e.kind].tagDir) return e.key ? "#" + e.key : "(no tag yet)";
     if (e.kind === "bonemeal") return (d.item && d.item.identifier) || "(no item yet)";
@@ -2204,10 +2562,11 @@
   var addBtn = document.getElementById("add-entry");
   var addMenu = document.getElementById("add-menu");
   KIND_ORDER.forEach(function (kind) {
+    if (KINDS[kind].noMenu) return;
     addMenu.appendChild(el("button", { type: "button", onclick: function () {
       closeMenu();
       if (kind === "treasure") chooseTreasureScope(); else addEntry(kind);
-    } }, [KINDS[kind].label]));
+    } }, [KINDS[kind].menu || KINDS[kind].label]));
   });
   // The menu lives at the end of the page (not inside the sidebar), so the panels below the
   // entry list can't paint over it and the sidebar's scrolling can't cut it off.
@@ -2317,6 +2676,8 @@
       var same = state.entries.some(function (o, j) { return j !== index && o.kind === e.kind && o.key === e.key && e.key; });
       if (same) add("key", "Another " + KINDS[e.kind].label.toLowerCase() + " entry already uses “" + e.key + "”. Each id can only be in a data map once.");
     }
+    if (KINDS[e.kind].single && state.entries.some(function (o, j) { return j !== index && o.kind === e.kind; }))
+      add("general", "A pack can only have one " + KINDS[e.kind].label.toLowerCase() + ".");
     switch (e.kind) {
       case "item_modifiers": case "enchantment_modifiers": case "effect_modifiers":
         if (!(d.modifiers || []).length) add("general", "Add at least one modifier.", true);
@@ -2338,12 +2699,16 @@
         if (d.constellation && !ID_RE.test(d.constellation)) add("general", "The constellation id is not valid.");
         if (typeof d.size === "number" && d.size <= 0) add("general", "A size of 0 or less makes the star invisible.", true);
         break;
+      case "mora_jai_easy": case "mora_jai_medium": case "mora_jai_hard":
+        if (moraJaiClicks(d) === 0) add("general", "This box is already solved, so it opens by itself. Change a tile or the corner colour.");
+        if (moraJaiClicks(d) < 0) add("general", "This box can't be solved, so nobody could open it.");
+        break;
       case "constellation_line":
         if (!ID_RE.test(d.from || "")) add("from", "The first fish entry is missing or not valid.");
         if (!ID_RE.test(d.to || "")) add("to", "The second fish entry is missing or not valid.");
         if (d.from && d.from === d.to) add("to", "A line from a star to itself isn't drawn.", true);
         break;
-      case "tackle_skin":
+      case "tackle_skin": case "default_tackle_skin":
         if (!ID_RE.test(d.skin || "")) add("general", "The skin id is not valid.");
         break;
       case "decoration":
@@ -2553,7 +2918,12 @@
     return MAP_KINDS.filter(function (k) { return KINDS[k].file.split("/").pop() === base; })[0] || null;
   }
   function kindFromListName(name) {
-    return LIST_KINDS.filter(function (k) { return KINDS[k].list === name; })[0] || null;
+    // a lone file is just called easy.json, without its mora_jai folder
+    return LIST_KINDS.filter(function (k) { return KINDS[k].list === name || KINDS[k].list === "mora_jai/" + name; })[0] || null;
+  }
+
+  function kindFromSingleName(name) {
+    return SINGLE_KINDS.filter(function (k) { return KINDS[k].single === name; })[0] || null;
   }
 
   // Data map values -> entries of one kind
@@ -2591,6 +2961,7 @@
       if (kind === "fish_restrictions") ["fish", "remove_restrictions"].forEach(function (k) {
         data[k] = typeof data[k] === "string" ? [data[k]] : Array.isArray(data[k]) ? data[k] : [];
       });
+      if (isMoraJai(kind)) data = cleanMoraJai(data || {});
       return { kind: kind, data: data };
     });
   }
@@ -2628,6 +2999,12 @@
           // File name becomes the fish's file name; fall back to the item id.
           base = base || pathFromItem(r.data.catch_info.item.identifier) || "fish";
           state.entries.push({ kind: "fish", path: uniquePath("fish", base), pathAuto: false, data: r.data });
+          added++;
+          return;
+        }
+        var singleKind = kindFromSingleName(name);
+        if (singleKind && typeof r.data === "string") {
+          state.entries.push({ kind: singleKind, data: { skin: r.data } });
           added++;
           return;
         }
@@ -2713,7 +3090,8 @@
     var FISH_RE = /^(?:.*\/)?data\/([^\/]+)\/starcatcher\/fish\/(.+)\.json$/;
     var TAG_RE = /^(?:.*\/)?data\/([^\/]+)\/tags\/starcatcher\/fish\/(.+)\.json$/;
     var MAP_RE = /^(?:.*\/)?data\/starcatcher\/data_maps\/(.+)\.json$/;
-    var LIST_RE = /^(?:.*\/)?data\/([^\/]+)\/starcatcher\/([^\/]+)\.json$/;
+    var SINGLE_RE = /^(?:.*\/)?data\/starcatcher\/([^\/]+)\.json$/;
+    var LIST_RE = /^(?:.*\/)?data\/([^\/]+)\/starcatcher\/((?:mora_jai\/)?[^\/]+)\.json$/;
     // Global treasures: their loot tables (the loot modifiers are made again from them).
     var GLOBAL_RE = new RegExp("^(?:.*/)?data/([^/]+)/loot_tables?/" + GLOBAL_TREASURE_DIR + "/(.+)\\.json$");
     // Item, block and biome tags: data/<ns>/tags/<item|items|block|blocks|worldgen/biome>/<name>.json
@@ -2735,6 +3113,8 @@
         if (m) { wanted.push({ type: "global", ns: m[1], path: m[2], entry: entry }); return; }
         m = relPath.match(PLAIN_TAG_RE);
         if (m) { wanted.push({ type: "plaintag", kind: PLAIN_TAG_KIND[m[2]], key: m[1] + ":" + m[3], entry: entry }); return; }
+        m = relPath.match(SINGLE_RE);
+        if (m && kindFromSingleName(m[1])) { wanted.push({ type: "single", kind: kindFromSingleName(m[1]), entry: entry }); return; }
         m = relPath.match(LIST_RE);
         if (m && kindFromListName(m[2])) { wanted.push({ type: "list", ns: m[1], kind: kindFromListName(m[2]), entry: entry }); return; }
         if (/(^|\/)pack\.mcmeta$/.test(relPath) && !mcmeta) mcmeta = entry;
@@ -2752,8 +3132,10 @@
         });
       });
     }).then(function (res) {
-      var good = res.loaded.filter(function (f) { return f.data && typeof f.data === "object"; });
-      var bad = res.loaded.filter(function (f) { return !f.data || typeof f.data !== "object"; });
+      // Single value files are just a string, everything else is an object.
+      function readable(f) { return f.data && typeof f.data === (f.type === "single" ? "string" : "object"); }
+      var good = res.loaded.filter(readable);
+      var bad = res.loaded.filter(function (f) { return !readable(f); });
       if (!good.length) throw new Error("none of the files could be read as JSON.");
       if (state.entries.length && !confirm("Replace the " + state.entries.length + " entries currently in the generator with the ones from this zip?")) {
         setStatus("Import cancelled.");
@@ -2789,6 +3171,8 @@
           entries.push(g);
         } else if (w.type === "plaintag") {
           entries.push({ kind: w.kind, key: w.key, data: { values: tagValues(w.data) } });
+        } else if (w.type === "single") {
+          entries.push({ kind: w.kind, data: { skin: w.data } });
         } else if (w.type === "map") {
           if (w.data.replace === true) replace = true;
           entriesFromMap(w.kind, w.data).forEach(function (e) { entries.push(e); });

@@ -16,6 +16,8 @@ A {{item message_in_a_bottle}} is fished up when another player throws a bottled
 
 Throw it to break it open. You'll get the {{item message}} inside, along with a {{item broken_bottle}}, which can be thrown at entities to damage them.
 
+![An opened message](images/message.webp)
+
 ## Secret Messages
 
 The secret messages are found by fishing, and each one can only be caught once. Many of them only show up after you've caught enough fish, and some need a certain place or bait. A few tell a longer story, where the next message can only be found once you've caught the one before it.

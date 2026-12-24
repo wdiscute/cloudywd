@@ -13,7 +13,7 @@ Worms can be found by using bone meal on farmland.
 | Worm | Effect |
 |---|---|
 | {{item worm}} | Fish bite faster. |
-| {{item almighty_worm}} | Fish bite faster, and fish are caught alive instead of as items. |
+| {{item almighty_worm}} | Fish bite faster, and fish that fit in a bucket are caught alive instead of as items. |
 | {{item seeking_worm}} | Fish bite faster, and fish you haven't caught yet are more likely to bite. |
 
 ## Baits
@@ -30,10 +30,11 @@ Worms can be found by using bone meal on farmland.
 | {{item meteorological_bait}} | Fish bite faster, and fish ignore their weather and time-of-day restrictions. |
 | {{item targeted_bait}} | Crafted together with a fish, it makes that fish more likely to bite. It can also be [thrown](baits/throwing-targeted-bait). |
 | {{item lilac_minnow}} | The only bait that can catch a King of the Frost. |
+| {{item blue_herring}} | Every [treasure](treasures) you win is a [Mora Jai Box](mora-jai-boxes). |
 
 ## Throwing Targeted Bait
 
-Right click with a {{item targeted_bait}} to throw it. It floats on water or lava for up to 2 and a half minutes and has a chance to attract one living fish of its kind, no matter the biome, weather or time of day. Lava fish need the bait to land in lava, and every other fish needs water.
+Right click with a {{item targeted_bait}} to throw it. It floats on water or lava for up to 2 and a half minutes and has a chance to attract one living fish of its kind, no matter the biome, weather or time of day. Lava fish need the bait to land in lava, and every other fish needs water. It only works with fish that fit in a bucket, so bait made from crabs, eels or squids can't be thrown.
 
 The rarer the fish, the lower the chance.
 

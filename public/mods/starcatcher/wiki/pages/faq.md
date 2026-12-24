@@ -14,12 +14,12 @@ That's one of the Deep Dark's gimmicks.
 
 <details class="wk-spoiler"><summary>Show answer</summary>
 <p>Hit the glowing sweet-spots to push the darkness away.</p>
-<p>If you'd like more of them, the {{item glowing_bobber}} and the {{item fisherman_hat_orange}} both add a glowing sweet-spot to the minigame.</p>
+<p>If you'd like more of them, the {{item glowing_bobber}} adds a glowing sweet-spot to the minigame.</p>
 </details>
 
 ## How do I change the server config without restarting?
 
-Run `/starcatcher config` as an operator. It lists every server config, and you can click one to edit it or hover over it to see what it does. See [Commands](commands/config) for more.
+Run `/starcatcher config list` as an operator. It lists every server config, and you can click one to edit it or hover over it to see what it does. See [Commands](commands/config) for more.
 
 ## How do I move or resize the overlays?
 
@@ -35,7 +35,9 @@ They can, but it's off by default. Server owners can turn on the "Enable Natural
 
 ## Why can't I fish with the vanilla fishing rod?
 
-Starcatcher turns off the vanilla {{item minecraft:fishing_rod}} by default, so it's only used for crafting. Make a {{item starcatcher_rod}} instead, as shown in [Getting Started](getting-started). Server owners can turn the vanilla rod back on with the "Disable Vanilla Rod" config.
+Starcatcher turns off the vanilla {{item minecraft:fishing_rod}} by default, so it's only used for crafting. Make a {{item starcatcher_rod}} instead, as shown in [Getting Started](getting-started). Server owners can turn the vanilla rod back on with the "Disable Vanilla Rod" [config](config).
+
+If you miss vanilla fishing, put a {{item vanilla_hook}} and a {{item vanilla_bobber}} on your rod. Together they skip the minigame and bring back vanilla loot.
 
 ## Is Starcatcher coming to Fabric?
 

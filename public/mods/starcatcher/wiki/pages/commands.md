@@ -1,6 +1,6 @@
 # Commands
 
-Every Starcatcher command starts with `/starcatcher` and can only be used by operators, or in a singleplayer world with cheats on.
+Every Starcatcher command starts with `/starcatcher` and can only be used by operators, or in a singleplayer world with cheats on. The only exception is `config`, which anyone can use to open the config screen.
 
 Values in `<>` are needed, and the ones in `[]` can be left out. Fish use their id, like `starcatcher:aurora`, and the game suggests them as you type.
 
@@ -21,6 +21,7 @@ For example, `/starcatcher guide award @s starcatcher:aurora 5 100 true false` g
 | Command | What it does |
 |---|---|
 | `give <players> <fish> [golden]` | Gives a fish with a random size and weight, like a normal catch. Golden ones are always the biggest. |
+| `give <players> mora_jai_box <difficulty>` | Gives a [Mora Jai Box](mora-jai-boxes) with a random `easy`, `medium` or `hard` puzzle. |
 
 This only gives the item, so it doesn't count as a catch.
 
@@ -48,7 +49,8 @@ These only work on [tournaments](tournaments) that have already started.
 | `tournament list` | Lists the active tournaments. Hover over one to see its scores, or click it to copy its id. |
 | `tournament score <player> add <amount>` | Adds to a player's score. Use a negative amount to take points away. |
 | `tournament score <player> set <amount>` | Sets a player's score. |
-| `tournament catch <player> <fish> [percentile] [ticks] [perfect]` | Scores a fish as if the player had caught it, using the tournament's own rules. |
+| `tournament catch <player> <fish>` | Scores a fish as if the player had caught it, using the tournament's own rules. |
+| `tournament catch <player> <fish> <percentile> <ticks> <perfect>` | The same, but you pick how the catch went. |
 | `tournament end [tournament]` | Ends a tournament early, with a winner and prizes. |
 | `tournament cancel [tournament]` | Cancels a tournament and gives everyone their entry cost back. |
 | `tournament remove_player <player>` | Removes a player and gives them their entry cost back. |
@@ -58,11 +60,12 @@ Without a name, `end` and `cancel` use the tournament you're in. Put names with 
 
 ## Config
 
-Changes the server config without a restart. Learn what each option does in [Config](config).
+Opens the config screen, or changes the server config without a restart. Learn what each option does in [Config](config).
 
 | Command | What it does |
 |---|---|
-| `config` | Lists every server config. Click one to change it, or hover over it to see what it does. |
+| `config` | Opens the config screen. `config open` does the same. |
+| `config list` | Lists every server config. Click one to change it, or hover over it to see what it does. |
 | `config <key>` | Shows a config's value, its default and what it accepts. |
 | `config <key> <value>` | Changes a config. |
 | `config <key> reset` | Puts a config back to its default. |
@@ -79,6 +82,20 @@ Puts modifiers straight on a player, so they apply no matter what rod or gear th
 
 For example, `/starcatcher modifier add @a starcatcher:extra_golden_chance {weight:0.5}` gives everyone 50% more golden chance. The [datapack generator](/mods/starcatcher/datapack-generator) lists every modifier and its options.
 
+## Minigame
+
+Starts a practice minigame, turns the minigame off for some players so they catch fish right away, or makes them unable to lose it.
+
+| Command | What it does |
+|---|---|
+| `minigame playtest [fish]` | Starts a practice minigame, with a random fish you can catch where you're standing if you don't pick one. You need to hold a rod in your main hand, and you don't get the fish. |
+| `minigame disable <players>` | Turns the minigame off for those players. It stays off after they die. |
+| `minigame enable <players>` | Turns it back on. |
+| `minigame never_lose add <players>` | Fish can no longer get away from those players during the minigame. It stays on after they die. |
+| `minigame never_lose remove <players>` | Lets them lose fish again. |
+
+Players need to be online, and changes to them apply from their next cast. To turn the minigame off for everyone, use the [config](config) instead.
+
 ## Debug
 
 Handy for modpack makers, or to find out why a fish isn't biting.
@@ -88,10 +105,11 @@ Handy for modpack makers, or to find out why a fish isn't biting.
 | `debug why <fish>` | Checks everything a fish needs where you're standing, and shows what's stopping it. |
 | `debug pool` | Lists every fish you can catch where you're standing and how likely each one is. Click one to check it with `debug why`. |
 | `debug modifiers [player]` | Lists every modifier a player has and where it comes from. |
-| `debug minigame [fish]` | Starts a practice minigame. You need to hold a rod in your main hand, and you don't get the fish. |
+| `debug minigame [fish]` | Same as `minigame playtest`, but also turns on Debug Minigame Info in your [config](config). It stays on until you turn it off. |
 | `debug item catch_data <size> <weight> <percentile> <rarity>` | Changes the catch details of the item you're holding. |
 | `debug item tackle_skin <tackle_skin>` | Puts a tackle skin on the rod you're holding. |
 | `debug give_messages` | Gives you every [message in a bottle](messages-in-a-bottle). |
+| `debug give_hats` | Gives you every [hat](hats). Use `give_hooks` or `give_bobbers` for every [hook or bobber](bobbers-and-hooks) instead. |
 | `debug star_position` | Shows where in the star sky you're looking. |
 | `debug showcase displays` | Places every fish on displays in three sizes. Use `plaques` for plaques instead. |
 | `debug showcase entities [alive]` | Spawns every fish. They don't move unless you add `true`. |

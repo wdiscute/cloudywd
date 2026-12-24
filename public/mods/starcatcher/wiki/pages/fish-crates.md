@@ -10,6 +10,8 @@ A {{item fish_crate}} holds up to 1,000 fish of any kind, and you can see your c
 
 Right click the crate with a fish to put the whole stack inside. It takes every Starcatcher fish, along with cod, salmon, pufferfish and tropical fish.
 
+It works with any item in the `#starcatcher:storable_fishes` tag, which includes raw fish from most other mods. Datapacks can add more items to it.
+
 Right click it without a fish to open it. From there you can also shift click fish from your inventory to store them.
 
 ## Taking Fish Out

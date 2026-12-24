@@ -4,6 +4,8 @@ Starcatcher has its own advancement tab, full of goals for every kind of angler.
 
 Challenges are the hardest of the bunch, and goals sit somewhere in between. A few advancements are hidden until you earn them, and they're listed in a spoiler at the bottom of this page.
 
+![Part of Starcatcher's advancement tab, with the earned advancements in gold](images/advancements.webp)
+
 ## Perfect Catches
 
 | Advancement | Type | How to get it |
@@ -28,7 +30,7 @@ Challenges are the hardest of the bunch, and goals sit somewhere in between. A f
 | Advancement | Type | How to get it |
 |---|---|---|
 | {{icon fisherman_hat_blue}} **Fancy! But in a fishy way.** | Task | Wear any [fisherman hat](hats). |
-| {{icon naturalist_skin_smithing_template}} **Now we're talking!** | Task | Get any rod skin smithing template. |
+| {{icon naturalist_skin_smithing_template}} **Now we're talking!** | Task | Get any [rod skin](bobbers-and-hooks/rod-skins) smithing template. |
 | {{icon aquarium}} **Look what I caught!** | Task | Place down an [Aquarium](aquariums), a [Display](display-blocks) or a [Fish Plaque](fish-plaques). |
 
 ## Catches
@@ -37,6 +39,9 @@ Challenges are the hardest of the bunch, and goals sit somewhere in between. A f
 |---|---|---|
 | {{icon boot}} **Hmm...** | Task | Fish up some trash. |
 | {{icon message_in_a_bottle}} **A forgotten story...** | Task | Fish up a [Message In A Bottle](messages-in-a-bottle). |
+| {{icon mora_jai_box}} **What's in the box?** | Task | Fish up a [Mora Jai Box](mora-jai-boxes). |
+| {{icon mora_jai_box}} **Patience is a virtue** | Goal | Be nearby when a [Mora Jai Box](mora-jai-boxes) is opened. |
+| {{icon mora_jai_box}} **Worth the wait** | Challenge | Be nearby when a hard [Mora Jai Box](mora-jai-boxes) is opened. |
 | {{icon pink_koi}} **Gotcha!** | Task | Catch a living fish. |
 | {{icon starcaught_bucket}} **Gotcha! (Bucket Edition)** | Task | Get a fish in a bucket by using a bucket as your [bait](baits). |
 | {{icon bigeye_tuna}} **A valuable catch** | Goal | Catch a fish that isn't golden in the top 5% of its size. |
@@ -50,9 +55,9 @@ Challenges are the hardest of the bunch, and goals sit somewhere in between. A f
 
 | Advancement | Type | How to get it |
 |---|---|---|
-| {{icon trophy_iron}} **Ahhhh almost almost** | Goal | Finish a [Tournament](tournaments) in the top 3. |
+| {{icon trophy_iron}} **Ahhhh almost almost** | Goal | Finish a [Tournament](tournaments) in 2nd or 3rd place. Winning doesn't count. |
 | {{icon trophy_gold}} **The winner is you!** | Challenge | Win a [Tournament](tournaments). |
-| {{icon sunny_sturgeon}} **I'm blessed!** | Task | Get the Angler's Might effect from an {{item anglers_might_potion}}. |
+| {{icon sunny_sturgeon}} **I'm blessed!** | Task | Get the Angler's Might effect from a {{item anglers_might_potion}} or by solving a [Mora Jai Box](mora-jai-boxes). |
 
 ## Hidden Advancements
 

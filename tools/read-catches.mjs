@@ -93,10 +93,11 @@ export function readExtraCatches(modDir) {
     if (!id) continue;
     const preset = body.match(/PresetRestrictions\.(\w+)\(/);
     const conds = [...(preset && presets[preset[1]] || []), ...restrictionRefs(body)];
+    const requiresBait = /\.withBaseChance\(\s*0\s*\)/.test(body); // with any other base chance the bait is optional
     const chance = body.match(/withPercentageChance\(\s*([\d.]+)[fFdD]?\s*\)/);
     out[id] = {
       chance: chance ? Math.round(parseFloat(chance[1]) * 10000) / 100 : null,
-      where: [...new Set(conds)].map(describeRestriction)
+      where: [...new Set(conds)].filter(c => requiresBait || !c.startsWith("BaitRestriction.")).map(describeRestriction)
     };
   }
   return out;
@@ -114,7 +115,7 @@ export function readFishTreasures(modDir) {
   if (!fs.existsSync(maps) || !fs.existsSync(treasureFile)) return {};
   const names = registryNames(path.join(modDir, JAVA, "registry"));
   const treasureItem = {};
-  for (const t of fs.readFileSync(treasureFile, "utf8").matchAll(/\b([A-Z0-9_]+)\s*=\s*Treasure\.specificItem\(\s*(SC(?:Items|Blocks)\.[A-Z0-9_]+)/g))
+  for (const t of fs.readFileSync(treasureFile, "utf8").matchAll(/\b([A-Z0-9_]+)\s*=\s*Treasure\.specificItem\(\s*(?:MoraJaiItem\.withTreasure\(\s*)?(SC(?:Items|Blocks)\.[A-Z0-9_]+)/g))
     treasureItem[t[1]] = itemId(t[2], names);
   const out = {};
   const src = stripComments(fs.readFileSync(maps, "utf8"));

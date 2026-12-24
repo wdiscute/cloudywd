@@ -8,25 +8,29 @@ Use the {{item starcatcher_guide}} to see where and when each legendary can be c
 
 ## Wear The Right Hat
 
-The {{item fisherman_hat_cyan}} is the best pick for most hunts. While wearing it, your catch decays 30% slower and missing a sweet-spot costs you 30% less, so a few mistakes won't cost you the fish.
+The {{item fisherman_hat_light_gray}} is made for this. If a legendary escapes, it bites again on your next catch, already tired from the first fight, so one bad run won't cost you the whole hunt. [Learn how it works](hats/the-one-that-got-away).
 
-{{item fisherman_hat_cyan}}
+{{item fisherman_hat_light_gray}}
+
+The {{item fisherman_hat_red}} gives you a better shot at landing it the first time. It keeps one sweet-spot on fire, which is easier to hit and reels in twice as much, as long as you can handle a faster handle.
 
 If you struggle to keep up with the handle, the {{item fisherman_hat_purple}} slows its rotation down to 75%, giving you more time to hit each sweet-spot.
 
-Leave the {{item fisherman_hat_green}} at home. It makes fish easier, but **you can't catch epic or legendary fish at all** while wearing it.
+The {{item fisherman_hat_green}} gets better the more you've caught the same fish, so save it for legendaries you're catching again and again.
 
 ## Hooks And Bobbers
 
-| Gear | Needed for |
+| Gear | Why it helps |
 |---|---|
+| {{item amethyst_hook}} | Lets you fish in lava, where the {{item cerberay}}, {{item obsidian_eel}} and {{item scorched_bloodsucker}} live. A rod upgraded with netherite doesn't need it. |
+| {{item cloud_bobber}} | Lets you fish in the air, where the {{item cloudfin}} and {{item voidbiter}} live. |
 | {{item stone_hook}} | Its modifier is easy to overlook, but after every sweet-spot you hit the fish can't swim away for a short moment, which adds up over a long fight. |
 | {{item oxidised_copper_hook}} | Slows the handle down to 50% of its usual speed, giving you far more time to line up each sweet-spot. |
 | {{item heavy_hook}} | Moving sweet-spots move at only 75% of their usual speed, making them easier to hit. |
 | {{item rusty_hook}} | Fish have 25% less HP, but missing a sweet-spot costs you three times as much. A risky pick, best when you rarely miss. |
 | {{item steady_bobber}} | Green sweet-spots are slightly bigger, making them easier to hit. |
 | {{item clear_bobber}} | Sweet-spots vanish at only 30% of the usual rate, giving you a lot longer to lock down on the sweet-spots. |
-| {{item slimey_bobber}} | If the fish is about to swim away, it bounces it back up once, giving you a second chance at the catch. |
+| {{item slimey_bobber}} | If the fish is about to swim away, it bounces it back up once, giving you a second chance at the catch. Hitting a sweet-spot right after a miss also gives back the progress you lost. |
 
 ## Bait
 
@@ -52,3 +56,5 @@ Brew a {{item anglers_might_potion}} by adding any legendary fish to an Awkward 
 - every catch gets +10% chance of a [golden fish](hunting-for-golden).
 
 It lasts 3 minutes, or 8 minutes with redstone added. Your first legendary catch can be brewed into this potion to help you hunt down the rest.
+
+Solving a [Mora Jai Box](mora-jai-boxes) gives you the same effect, for up to 10 minutes.

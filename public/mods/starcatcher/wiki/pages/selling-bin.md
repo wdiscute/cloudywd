@@ -4,6 +4,8 @@ Have you ever fished so much that you don't know what to do with all the fish yo
 
 Put your fish in a {{item selling_bin:selling_bin}} and you'll get emeralds in exchange. Create the ultimate fish monopoly and control the market with the power of fish.
 
+![A selling bin on a dock](images/selling-bin.webp)
+
 {{recipe selling_bin:selling_bin}}
 
 <div class="wk-warn">The selling bin comes from its own mod, <a href="/mods/wds-selling-bin/">wd's Selling Bin</a>, which is included with Starcatcher. Everything below is Starcatcher's default setup, and it can be customized: what can be sold, what it's worth and what you get paid with.</div>
@@ -21,6 +23,8 @@ Every fish has a base value depending on its rarity. 100 value is worth one {{it
 | <span class="wk-rarity legendary">Legendary</span> | 200 |
 
 {{item pearl}} can also be sold, for 50. Golden pearls from [golden clams](clams-and-pearls) sell for 10 times that.
+
+![The selling bin menu with a golden fish ready to sell](images/selling-bin-menu.webp)
 
 ## Bonuses
 
