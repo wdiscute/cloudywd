@@ -12,7 +12,22 @@ Adds 11 mechanical fish to catch. They can also be turned on without Create in t
 
 ### Tide
 
-Over 100 of Tide's fish can be caught with Starcatcher's rods and minigame, and each one has its own entry in the guide.
+Over 100 of Tide's fish can be caught with Starcatcher's rods and minigame, and each one has its own entry in the guide. Only on 1.20.1 and 1.21.1.
+
+### More Fishing Mods
+
+Fish from these mods can be caught too, each with its own places to bite and guide entry.
+
+| Mod | Fish | Minecraft versions |
+|---|---|---|
+| Aquaculture | 29 | 1.20.1, 1.21.1, 26.1, 26.2 and 26.3 |
+| Unusual Fish | 19 | 1.20.1 and 1.21.1 |
+| Nether Depths Upgrade | 11 | 1.20.1 and 1.21.1 |
+| Fish of Thieves | 10 | 1.20.1, 1.21.1, 26.1, 26.2 and 26.3 |
+| Upgrade Aquatic | 3 | 1.20.1 and 1.21.1 |
+| Spawn | 3 | 1.20.1 and 1.21.1 |
+| Critters and Companions | 1 | 1.20.1 and 1.21.1 |
+| Environmental | 1 | 1.20.1 and 1.21.1 |
 
 ### Vanilla Backport
 
@@ -73,8 +88,23 @@ These items can go in your rod's bait slot.
 | Alex's Mobs | Maggot, Mosquito Larva and Mysterious Worm |
 | Fish of Thieves | Earthworms, Grubs and Leeches |
 | TerraFirmaCraft | Bluegill, Cod, Salmon and Tropical Fish |
+| Tide | Bait, Abyss Bait, Incandescent Bait, Lucky Bait and Magnetic Bait |
+
+Most of Tide's baits make fish bite faster. The Lucky Bait gives +5% chance of a catch being [golden](hunting-for-golden) instead, and the Magnetic Bait gives every sweet-spot you hit +5% chance to bring up a [treasure](treasures) sweet-spot.
 
 TerraFirmaCraft's oceans and rivers also count as oceans and rivers for Starcatcher's fish.
+
+### Hooks From Other Mods
+
+These hooks can go on your rod too.
+
+| Mod | Hook | Effect |
+|---|---|---|
+| Aquaculture | Gold Hook | +5% chance of a catch being golden. |
+| Aquaculture | Nether Star Hook | Lets you fish in lava, and +5% chance of a catch being golden. |
+| Tide | Lavaproof Hook | Lets you fish in lava. |
+| Tide | Twilight Hook | Fish ignore their time-of-day restrictions. |
+| Tide | Hook of the Depths | Your bobber isn't pulled down by gravity. |
 
 ## JEI & EMI
 
@@ -84,13 +114,17 @@ Both show the same things, so pick whichever you prefer.
 
 Look up any fish to see how it's caught. Hover over the arrow to see what it needs to bite, like its biome, time of day or weather.
 
-If the fish has a [treasure](treasures), it's shown next to it. Hover over the treasure to see the items and loot tables it can come from, and the weight of each one.
+If the fish has a [treasure](treasures), it's shown next to it. Hover over the treasure to see what it can be, and the chance of each one.
 
 Smithing templates that come inside a [Mora Jai Box](mora-jai-boxes) are shown as the template itself, so you can look one up to see where to fish for it.
 
 Click the {{item starcatcher_guide}} button to open the fish's full guide entry.
 
 Look up the {{item starcatcher_rod}} to browse every fish at once.
+
+### Mora Jai Boxes
+
+Look up the {{item mora_jai_box}} to see everything an easy, medium or hard one can have inside, with the chance of each item.
 
 ### Aquariums
 

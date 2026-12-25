@@ -157,6 +157,8 @@
   //   map      - object of key -> int, keys typed (id) or picked (options)
   //   objlist  - list of small objects with their own fields
   //   sweetspot - one sweetspot object
+  //   restrictions - list of fish restrictions
+  //   restrictiongroups - list of lists of fish restrictions
   //   sweetspots / modifiers - lists of sweetspots / minigame modifiers
   // opt:true means "leave out of the JSON when empty".
   // ---------------------------------------------------------------------
@@ -190,6 +192,17 @@
         return typeof r.min_y === "number" && typeof r.max_y === "number" && r.min_y >= r.max_y ? "Min Y must be lower than Max Y." : null;
       },
       checkFields: ["min_y", "max_y"] }, // boxes that turn red while check() fails
+    { id: "position_restriction", label: "Position", fields: [
+      // same control as the height range, once for each axis (both ends inclusive, and optional in the JSON)
+      { k: "x", label: "X range", type: "yrange", keys: ["min_x", "max_x"], unit: "X", min: 0, max: 100, any: true,
+        hint: "The X coordinate the bobber has to be at. Pick Any to not limit it." },
+      { k: "z", label: "Z range", type: "yrange", keys: ["min_z", "max_z"], unit: "Z", min: 0, max: 100, any: true,
+        hint: "The Z coordinate the bobber has to be at. Pick Any to not limit it." }],
+      check: function (r) {
+        if (typeof r.min_x === "number" && typeof r.max_x === "number" && r.min_x > r.max_x) return "Min X can't be higher than Max X.";
+        if (typeof r.min_z === "number" && typeof r.max_z === "number" && r.min_z > r.max_z) return "Min Z can't be higher than Max Z.";
+        return null;
+      } },
     { id: "elevation_bias", label: "Height bias", fields: [
       { k: "best_y", label: "Best Y", type: "int", def: 0 },
       { k: "range", label: "Range", type: "int", def: 10 }] },
@@ -241,7 +254,13 @@
       { k: "rarities", label: "Requirements", type: "objlist", addLabel: "Add requirement", fields: [
         { k: "rarity", label: "Rarity", type: "select", opt: true, options: [["", "Any rarity"]].concat(readable(RARITIES.concat(["golden"]))) },
         { k: "count", label: "Count", type: "int", def: 10 },
-        { k: "count_type", label: "Count type", type: "select", options: COUNT_TYPES, def: "total" }] }] }
+        { k: "count_type", label: "Count type", type: "select", options: COUNT_TYPES, def: "total" }] }] },
+    { id: "any_of", label: "Any of", hint: "Passes when at least one of its groups does. If more than one passes, the one with the highest chance is used.", fields: [
+      { k: "groups", label: "Groups", type: "restrictiongroups", addLabel: "Add group",
+        hint: "Every restriction in a group has to pass for that group to count." }] },
+    { id: "none_of", label: "None of", hint: "The fish can't bite while any of these restrictions pass.", fields: [
+      { k: "restrictions", label: "Restrictions", type: "restrictions",
+        hint: "Biome bias, Time of day bias and Bait are ignored here, since they only add extra chance." }] }
   ];
 
   // Restriction help text shows in (?) bubbles instead of under the fields.
@@ -1259,9 +1278,17 @@
     var lo = f.keys ? f.keys[0] : "min_y", hi = f.keys ? f.keys[1] : "max_y";
     var unit = f.unit || "Y";
     var Unit = unit.charAt(0).toUpperCase() + unit.slice(1);
-    var mode = obj[hi] === INT_MAX ? "above" : obj[lo] === INT_MIN ? "below" : "between";
-    var modeSel = selectInput({ v: mode }, "v", [["above", "Above"], ["below", "Below"], ["between", "Between"]], { onChange: function (v) {
-      if (v === "above") {
+    // f.any: both ends can be left out, which means no limit
+    if (f.any && obj[lo] === undefined) obj[lo] = INT_MIN;
+    if (f.any && obj[hi] === undefined) obj[hi] = INT_MAX;
+    var mode = f.any && obj[lo] === INT_MIN && obj[hi] === INT_MAX ? "any" : obj[hi] === INT_MAX ? "above" : obj[lo] === INT_MIN ? "below" : "between";
+    var modes = [["above", "Above"], ["below", "Below"], ["between", "Between"]];
+    if (f.any) modes.unshift(["any", "Any"]);
+    var modeSel = selectInput({ v: mode }, "v", modes, { onChange: function (v) {
+      if (v === "any") {
+        obj[lo] = INT_MIN;
+        obj[hi] = INT_MAX;
+      } else if (v === "above") {
         if (obj[lo] === INT_MIN || obj[lo] === null) obj[lo] = f.min;
         obj[hi] = INT_MAX;
       } else if (v === "below") {
@@ -1273,7 +1300,8 @@
       }
       rerender(); // swap which boxes show
     } });
-    var fields = [labelled({ label: "Range", tip: true, hint: f.hint }, modeSel)];
+    var fields = [labelled({ label: f.label, tip: true, hint: f.hint }, modeSel)];
+    if (mode === "any") return el("div", { class: "grid" }, fields);
     if (mode !== "below") fields.push(labelled({ k: lo, label: mode === "above" ? Unit : "Min " + unit }, numberInput(obj, lo, false)));
     if (mode !== "above") fields.push(labelled({ k: hi, label: mode === "below" ? Unit : "Max " + unit }, numberInput(obj, hi, false)));
     return el("div", { class: "grid" }, fields);
@@ -1312,6 +1340,24 @@
   function modifierListEditor(obj, f) {
     if (!Array.isArray(obj[f.k])) obj[f.k] = [];
     return typedListEditor(f, obj[f.k], MODIFIERS, MODIFIER_BY_TYPE, "modifier");
+  }
+
+  // Restrictions inside a restriction (none_of).
+  function restrictionListEditor(obj, f) {
+    if (!Array.isArray(obj[f.k])) obj[f.k] = [];
+    return typedListEditor(f, obj[f.k], RESTRICTIONS, RESTRICTION_BY_TYPE, "restriction", true);
+  }
+
+  // Groups of restrictions (any_of): a list of lists.
+  function restrictionGroupsEditor(obj, f) {
+    if (!Array.isArray(obj[f.k])) obj[f.k] = [];
+    var groups = obj[f.k];
+    return listEditor(f, groups, function (group, i, remove) {
+      return el("div", { class: "card" }, [
+        el("div", { class: "card-head divided" }, [el("span", { class: "title", text: "Group " + (i + 1) }), removeButton(remove, "group")]),
+        typedListEditor({ label: "Restrictions" }, group, RESTRICTIONS, RESTRICTION_BY_TYPE, "restriction", true)
+      ]);
+    }, addButton(f.addLabel, function () { groups.push([]); rerender(); }));
   }
 
   // One ingredient: {"item": "..."} or {"tag": "..."}, typed as an id or a #tag.
@@ -1403,6 +1449,7 @@
       else if (v && typeof v === "object") Object.keys(v).forEach(function (k) {
         if (k === "_name") delete v[k]; // sweetspot names are only for the editor
         else if (k === "add_modifiers_on_hit" && Array.isArray(v[k]) && !v[k].length) delete v[k];
+        else if (v.type === "starcatcher:position_restriction" && (v[k] === INT_MIN || v[k] === INT_MAX)) delete v[k]; // no limit
         else strip(v[k]);
       });
     })(out);
@@ -1414,11 +1461,11 @@
     fields.forEach(function (f) {
       if (f.opt) return;
       switch (f.type) {
-        case "idlist": case "enumlist": case "objlist": case "sweetspots": case "modifiers": o[f.k] = []; break;
+        case "idlist": case "enumlist": case "objlist": case "sweetspots": case "modifiers": case "restrictions": case "restrictiongroups": o[f.k] = []; break;
         case "map": o[f.k] = {}; break;
         case "bool": o[f.k] = f.def === undefined ? false : f.def; break;
         case "sweetspot": o[f.k] = clone(DEFAULT_SWEETSPOT); break;
-        case "yrange": o[f.keys ? f.keys[0] : "min_y"] = f.min; o[f.keys ? f.keys[1] : "max_y"] = f.above ? INT_MAX : f.max; break;
+        case "yrange": o[f.keys ? f.keys[0] : "min_y"] = f.any ? INT_MIN : f.min; o[f.keys ? f.keys[1] : "max_y"] = f.above || f.any ? INT_MAX : f.max; break;
         case "select": o[f.k] = f.def !== undefined ? f.def : optValue(f.options[0]); break;
         default: o[f.k] = f.def !== undefined ? f.def : (f.type === "int" || f.type === "float" ? 0 : "");
       }
@@ -1459,6 +1506,8 @@
       else if (f.type === "sweetspots") frag.appendChild(sweetspotListEditor(obj, f));
       else if (f.type === "modifiers") frag.appendChild(modifierListEditor(obj, f));
       else if (f.type === "yrange") frag.appendChild(yRangeEditor(obj, f));
+      else if (f.type === "restrictions") frag.appendChild(restrictionListEditor(obj, f));
+      else if (f.type === "restrictiongroups") frag.appendChild(restrictionGroupsEditor(obj, f));
     });
     return frag;
   }
@@ -2752,6 +2801,14 @@
       if (schema) {
         var problem = schema.check && schema.check(r);
         if (problem) add("general", schema.label + ": " + problem);
+        if (r.type === "starcatcher:any_of") {
+          if (!(r.groups || []).length) add("general", "Any of has no groups, so the fish can never bite.", true);
+          (r.groups || []).forEach(function (group) {
+            if (!group.length) add("general", "Any of has an empty group, which always passes.", true);
+            restrictionIssues(group, add);
+          });
+        }
+        if (r.type === "starcatcher:none_of") restrictionIssues(r.restrictions || [], add);
         return;
       }
       if (!ID_RE.test(r.type || "")) add("general", "A custom restriction needs a type id like mymod:my_restriction.");

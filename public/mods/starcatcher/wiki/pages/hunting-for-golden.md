@@ -22,7 +22,7 @@ Each source of golden chance below rolls separately, so stacking several of them
 | {{item golden_bobber}} | +5% on every catch. |
 | {{item fisherman_hat_yellow}} | +5% on perfect catches, but fish take longer to bite and it increases the penalty for missing a sweet-spot. |
 | {{item fisherman_hat_cyan}} | +0.2% for every perfect catch in a row, with no limit, but the handle keeps getting faster. See [Fishing Frenzy](hats/fishing-frenzy). |
-| <a class="wk-chip" href="#baits/worms"><span class="wk-icon wk-gold-tint" style="background-image:url(/mods/starcatcher/wiki/data/icons/starcatcher/worm.png)"></span><span>Golden worms</span></a> | A golden {{item worm}}, {{item almighty_worm}} or {{item seeking_worm}} used as bait gives +10% on every catch. Golden worms can be found by using bone meal on farmland. |
+| <a class="wk-chip" href="#baits/worms"><span class="wk-icon wk-gold-tint" style="background-image:url(/mods/starcatcher/wiki/data/icons/starcatcher/worm.png)"></span><span>Golden worms</span></a> | A golden {{item worm}}, {{item almighty_worm}} or {{item seeking_worm}} used as bait gives +10% on every catch. Golden worms can be found by using bone meal on farmland, or inside [Mora Jai Boxes](mora-jai-boxes). |
 | {{item legendary_bait}} | +5% on every catch. |
 | {{item anglers_might_potion}} | +10% on every catch, and fish have 25% less HP. Brewed by adding any legendary fish to an Awkward Potion. It lasts 3 minutes, or 8 minutes with redstone added. |
 | {{item mora_jai_box}} | Solving one gives you the same effect as the potion, for 30 seconds to 10 minutes. Harder [boxes](mora-jai-boxes) last longer. |

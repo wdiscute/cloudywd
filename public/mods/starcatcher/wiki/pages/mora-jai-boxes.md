@@ -68,16 +68,39 @@ If the box came with an item inside, like a smithing template, that's all you ge
 | {{item minecraft:golden_apple}} | 1 to 2 | 2 to 4 | |
 | {{item legendary_bait}} | 1 to 2 | 2 to 4 | 4 to 6 |
 | {{item minecraft:netherite_scrap}} | 1 | 1 to 2 | 2 to 4 |
+| {{item minecraft:netherite_ingot}} | | | 1 |
+| {{icon minecraft:netherite_upgrade_smithing_template}} Netherite Upgrade | | 1 | 1 |
 | {{item minecraft:enchanted_book}} | Level 20 to 30 | Level 30 to 39 | Level 40 to 50 |
 | {{item minecraft:heart_of_the_sea}} | 1 | 1 | 1 |
 | {{item minecraft:shulker_shell}} | | 1 to 2 | 2 to 4 |
 | {{item minecraft:totem_of_undying}} | | 1 | 1 |
 | {{item minecraft:trident}} | | Level 30 to 39 | Level 40 to 50 |
 | {{item minecraft:enchanted_golden_apple}} | | 1 | 1 |
+| Golden {{item worm}} | 2 to 4 | | |
+| Golden {{item almighty_worm}} | | 2 to 4 | |
+| Golden {{item seeking_worm}} | | | 2 to 4 |
+| {{item minecraft:echo_shard}} | 1 | 1 to 3 | |
+| {{item pearl}} | 2 to 4 | | |
+| {{item minecraft:golden_carrot}} | 6 to 12 | | |
+| {{item minecraft:sponge}} | 1 to 3 | | |
+| {{item minecraft:name_tag}} | 1 | | |
+| {{item minecraft:trial_key}} | | 1 to 2 | |
+| {{item minecraft:sniffer_egg}} | | 1 | |
+| {{item minecraft:recovery_compass}} | | 1 | |
+| {{item minecraft:heavy_core}} | | | 1 |
+| {{icon minecraft:coast_armor_trim_smithing_template}} Coast Armor Trim | 1 | | |
+| {{icon minecraft:tide_armor_trim_smithing_template}} Tide Armor Trim | | 1 | |
+| {{icon minecraft:silence_armor_trim_smithing_template}} Silence Armor Trim | | | 1 |
 
 You also get some of these. Easy boxes give 1, medium ones 1 or 2, and hard ones 2 or 3.
 
-{{items minecraft:experience_bottle minecraft:gold_ingot minecraft:nautilus_shell almighty_worm seeking_worm meteorological_bait}}
+{{items minecraft:experience_bottle minecraft:gold_ingot minecraft:lapis_lazuli minecraft:prismarine_crystals minecraft:wind_charge minecraft:nautilus_shell almighty_worm seeking_worm meteorological_bait}}
+
+Rarely, one of them is a stack of 4 to 8 biome baits.
+
+{{items lush_bait cherry_bait murkwater_bait sculk_bait dripstone_bait}}
+
+With JEI or EMI installed, look up the {{item mora_jai_box}} to see the chance of each item.
 
 ## Older Angler's Might
 
