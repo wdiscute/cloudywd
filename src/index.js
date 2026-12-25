@@ -7,6 +7,9 @@ export default {
         // Feedback form (public/feedback/) posts here, and it's sent on to Discord
         if (url.pathname === "/api/feedback") return feedback(request, env);
 
+        // The mod's in-game update checker reads this
+        if (url.pathname === "/mods/starcatcher/updates.json") return updates("starcatcher");
+
         // Try to serve the requested static file
         const response = await env.ASSETS.fetch(request);
         if (response.status !== 404) return response;
@@ -172,6 +175,49 @@ async function feedback(request, env) {
     });
     if (!res.ok) return Response.json({ error: "Couldn't send it right now. Try again in a bit." }, { status: 502 });
     return Response.json({ ok: true });
+}
+
+// Update file for the game's mod list, built from the mod's Modrinth releases
+async function updates(slug) {
+    const res = await fetch(`https://api.modrinth.com/v2/project/${slug}/version`, {
+        headers: { "User-Agent": "mod-update-checker" },
+        // Modrinth is asked at most once every 15 minutes
+        cf: { cacheTtlByStatus: { "200-299": 900 }, cacheEverything: true }
+    });
+    if (!res.ok) return Response.json({ error: "Couldn't reach Modrinth." }, { status: 502 });
+
+    const json = { homepage: `https://modrinth.com/mod/${slug}/changelog`, promos: {} };
+    // Newest first
+    for (const version of await res.json()) {
+        if (version.version_type !== "release") continue;
+        for (const mc of version.game_versions) {
+            if (!json[mc]) {
+                json[mc] = {};
+                json.promos[`${mc}-latest`] = version.version_number;
+                json.promos[`${mc}-recommended`] = version.version_number;
+            }
+            // Last 10 versions for each Minecraft version
+            if (Object.keys(json[mc]).length < 10) json[mc][version.version_number] = changelog(version.changelog);
+        }
+    }
+    return Response.json(json, { headers: { "Cache-Control": "public, max-age=900" } });
+}
+
+// A markdown changelog as plain text, cut at a line break if it's long
+function changelog(md) {
+    let text = (md || "")
+        .replace(/\r/g, "")
+        .replace(/!\[[^\]]*\]\([^)]*\)/g, "")
+        .replace(/\[([^\]]*)\]\([^)]*\)/g, "$1")
+        .replace(/<[^>\n]+>/g, "")
+        .replace(/^#+\s*/gm, "")
+        .replace(/^(\s*)[*+] /gm, "$1- ")
+        .replace(/\*\*|__|`/g, "")
+        .replace(/\n\s*\n\s*\n/g, "\n\n")
+        .trim();
+    if (!text) return "No changelog for this version.";
+    if (text.length > 1500) text = text.slice(0, 1500).replace(/\n[^\n]*$/, "").trim() + "\n\nRead the rest on Modrinth.";
+    return "\n" + text;
 }
 
 function esc(s) {
