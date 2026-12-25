@@ -124,7 +124,9 @@ Only the player who solved the box gets the effect. The [advancements](advanceme
 
 You can add puzzles with a datapack. The [datapack generator](/mods/starcatcher/datapack-generator) can make random ones, and you can play them there to test them.
 
-Each difficulty has its own loot table, `starcatcher:gameplay/mora_jai_box/easy`, `medium` and `hard`.
+You can also add loot to the boxes. In the generator, add a Treasure and pick Mora Jai Boxes. This needs Minecraft 1.21.1 or later.
+
+To replace the loot instead, each difficulty has its own loot table, `starcatcher:gameplay/mora_jai_box/easy`, `medium` and `hard`.
 
 Operators can get a box with a [command](commands/give). To pick what's inside, use Minecraft's give command instead.
 

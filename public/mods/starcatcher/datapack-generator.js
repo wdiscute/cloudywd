@@ -14,6 +14,8 @@
  *   treasure            data/starcatcher/data_maps/starcatcher/fish/treasures.json
  *   global_treasure     data/<namespace>/loot_table/starcatcher_global_treasure/<name>.json  (one each, plus a
  *                       loot modifier in loot_modifiers/ that adds it to minecraft:gameplay/fishing/treasure)
+ *   box_loot            data/<namespace>/loot_table/starcatcher_mora_jai_loot/<easy|medium|hard>/<name>.json  (one each, plus a
+ *                       loot modifier that adds it to starcatcher:gameplay/mora_jai_box/<easy|medium|hard>)
  *   star                data/starcatcher/data_maps/starcatcher/fish/star.json
  *   tackle_skin         data/starcatcher/data_maps/item/tackle_skin.json
  *   default_tackle_skin data/starcatcher/default_tackle_skin.json                       (one per pack, just the skin id)
@@ -507,6 +509,7 @@
       keyHint: "The fish entry this treasure is for, e.g. `starcatcher:aurora`, or a tag like `#starcatcher:rare_entries`.\n\nThis is the reward the player gets when they catch treasure while fishing for that fish." },
     // Not in KIND_ORDER: picked from the treasure choice that "+ Treasure" shows.
     global_treasure: { label: "Global treasure", cls: "k-treasure" },
+    box_loot: { label: "Mora Jai Box loot", cls: "k-treasure" },
     // One kind per puzzle file. The menu only shows the first, and the editor's Difficulty switches between them.
     // clicks: how many clicks the mod's own puzzles of that difficulty take.
     mora_jai_easy: { label: "Easy Mora Jai Box", menu: "Mora Jai Box", cls: "k-treasure", list: "mora_jai/easy", clicks: [4, 7] },
@@ -563,8 +566,14 @@
   // adds it to that one table only (the neoforge:loot_table_id condition), and nothing else.
   var GLOBAL_TREASURE_DIR = "starcatcher_global_treasure";
   var VANILLA_TREASURE = "minecraft:gameplay/fishing/treasure";
-  function globalTreasureId(e) { return fishNs(e) + ":" + GLOBAL_TREASURE_DIR + "/" + e.path; }
-  function globalModifierPath(e) { return "data/" + fishNs(e) + "/loot_modifiers/" + GLOBAL_TREASURE_DIR + "/" + e.path + ".json"; }
+  // Mora Jai Box loot works the same way, added to the loot table of one box difficulty.
+  // The difficulty is part of the path, so importing a zip can read it back.
+  var BOX_LOOT_DIR = "starcatcher_mora_jai_loot";
+  var BOX_DIFFICULTIES = readable(["easy", "medium", "hard"]);
+  function isAddedLoot(kind) { return kind === "global_treasure" || kind === "box_loot"; }
+  function addedLootDir(e) { return e.kind === "box_loot" ? BOX_LOOT_DIR + "/" + e.data.difficulty : GLOBAL_TREASURE_DIR; }
+  function globalTreasureId(e) { return fishNs(e) + ":" + addedLootDir(e) + "/" + e.path; }
+  function globalModifierPath(e) { return "data/" + fishNs(e) + "/loot_modifiers/" + addedLootDir(e) + "/" + e.path + ".json"; }
   var GLM_LIST_PATH = "data/neoforge/loot_modifiers/global_loot_modifiers.json";
   function glmStyle() { return versionById(state.pack.version).glm; }
 
@@ -591,10 +600,10 @@
       var chance = lootPart("condition", "minecraft:random_chance", { chance: d.chance });
       if (single) pool.condition = chance; else pool.conditions = [chance];
     }
-    return { type: "minecraft:fishing", pools: [pool] };
+    return { type: e.kind === "box_loot" ? "minecraft:chest" : "minecraft:fishing", pools: [pool] };
   }
   function globalModifier(e) {
-    var cond = lootPart("condition", "neoforge:loot_table_id", { loot_table_id: VANILLA_TREASURE });
+    var cond = lootPart("condition", "neoforge:loot_table_id", { loot_table_id: e.kind === "box_loot" ? MOD + ":gameplay/mora_jai_box/" + e.data.difficulty : VANILLA_TREASURE });
     var m = { type: "neoforge:add_table" };
     if (glmStyle() === "single") m.condition = cond; else m.conditions = [cond];
     m.table = globalTreasureId(e);
@@ -859,7 +868,7 @@
   }
 
   // Kinds saved as files of their own (with a file name) rather than inside a shared file.
-  function hasPath(kind) { return kind === "fish" || kind === "tag" || kind === "global_treasure"; }
+  function hasPath(kind) { return kind === "fish" || kind === "tag" || isAddedLoot(kind); }
 
   // A file name no other entry of that kind in the same namespace uses (`except` = the entry being renamed).
   function uniquePath(kind, base, except) {
@@ -871,9 +880,9 @@
     return p;
   }
 
-  // Where a fish or tag file goes in the zip (for a global treasure, its loot table).
+  // Where a fish or tag file goes in the zip (for global treasures and box loot, their loot table).
   function filePath(e) {
-    if (e.kind === "global_treasure") return "data/" + fishNs(e) + "/loot_table/" + GLOBAL_TREASURE_DIR + "/" + e.path + ".json";
+    if (isAddedLoot(e.kind)) return "data/" + fishNs(e) + "/loot_table/" + addedLootDir(e) + "/" + e.path + ".json";
     return "data/" + fishNs(e) + (e.kind === "tag" ? "/tags/starcatcher/fish/" : "/starcatcher/fish/") + e.path + ".json";
   }
 
@@ -887,6 +896,7 @@
         return { kind: kind, key: "", data: { modifiers: [] } };
       case "treasure": return { kind: kind, key: "", data: { loot_tables: [], stacks: [], blacklist: [] } };
       case "global_treasure": return { kind: kind, path: uniquePath(kind, "my_treasure"), data: { chance: 1, stacks: [] } };
+      case "box_loot": return { kind: kind, path: uniquePath(kind, "my_box_loot"), data: { difficulty: "easy", chance: 1, stacks: [] } };
       case "mora_jai_easy": case "mora_jai_medium": case "mora_jai_hard": return { kind: kind, data: randomMoraJai(kind) };
       case "star": return { kind: kind, key: "", data: { angle: 90, height: 0, size: 1, color: "#FFFFFF", constellation: "", moon_phases: [] } };
       case "constellation_line": return { kind: kind, data: { from: "", to: "" } };
@@ -1737,7 +1747,7 @@
       ]));
       return;
     }
-    var parts = e.kind === "fish" ? fishEditor(e) : e.kind === "tag" ? tagEditor(e) : e.kind === "global_treasure" ? globalTreasureEditor(e)
+    var parts = e.kind === "fish" ? fishEditor(e) : e.kind === "tag" ? tagEditor(e) : e.kind === "global_treasure" ? globalTreasureEditor(e) : e.kind === "box_loot" ? boxLootEditor(e)
       : KINDS[e.kind].tagDir ? plainTagEditor(e) : KINDS[e.kind].file ? mapEntryEditor(e) : listEntryEditor(e);
     parts.forEach(function (p) { editorEl.appendChild(p); });
 
@@ -1749,11 +1759,11 @@
     var note = hasPath(e.kind) || KINDS[e.kind].single ? null : el("p", { class: "section-note",
       text: "Shown on its own. Every " + KINDS[e.kind].label.toLowerCase() + " entry in the pack goes into this one file." });
     editorEl.appendChild(section("json", "JSON preview", [note, el("div", { class: "row", style: "margin-bottom:8px" }, [copyBtn]), previewEl]));
-    if (e.kind === "global_treasure") {
+    if (isAddedLoot(e.kind)) {
       modifierPreviewEl = el("pre", { class: "json" });
       modifierPathEl = el("code", { class: "full-path" });
       editorEl.appendChild(section("modifier", "Loot modifier preview", [
-        el("p", { class: "section-note", text: "The pack also gets this loot modifier, which adds the loot table above to Minecraft's fishing treasure loot table and to no other loot table." }),
+        el("p", { class: "section-note", text: "The pack also gets this loot modifier, which adds the loot table above to " + (e.kind === "box_loot" ? "the loot table of these boxes" : "Minecraft's fishing treasure loot table") + " and to no other loot table." }),
         modifierPathEl, modifierPreviewEl]));
     }
     updateFullPath();
@@ -1761,7 +1771,8 @@
   }
 
   // "+ Treasure" asks here whether the treasure is for some fish (a treasures data map entry)
-  // or for every fish that uses Minecraft's fishing treasure loot table (a global treasure).
+  // or for every fish that uses Minecraft's fishing treasure loot table (a global treasure),
+  // or if it's loot for Mora Jai Boxes.
   function chooseTreasureScope() {
     var before = state.selected;
     state.selected = -1;
@@ -1775,10 +1786,11 @@
     }
     var cancel = el("button", { type: "button", class: "ghost small", text: "Cancel", onclick: function () { state.selected = before; rerender(); } });
     editorEl.appendChild(el("div", { class: "scope-choice" }, [
-      el("h2", { text: "Which fish is this treasure for?" }),
+      el("h2", { text: "What is this treasure for?" }),
       el("div", { class: "scope-options" }, [
         option("Per fish", "Treasure for one fish entry or a fish tag. It sets the whole treasure pool of those fish, with loot tables, items and items to never give.", "treasure"),
-        option("Every fish", "Items added to Minecraft's fishing treasure loot table, which most fish use for their treasure. Fish with their own treasure pool are left alone.", "global_treasure")
+        option("Every fish", "Items added to Minecraft's fishing treasure loot table, which most fish use for their treasure. Fish with their own treasure pool are left alone.", "global_treasure"),
+        option("Mora Jai Boxes", "Extra loot inside easy, medium or hard boxes, on top of what the mod already puts in them.", "box_loot")
       ]),
       cancel
     ]));
@@ -1966,6 +1978,21 @@
       el("div", { class: "grid" }, [
         labelled({ label: "Chance", tip: true, alert: "chance", hint: "How often an item is added when the fishing treasure loot table is rolled, from 0 to 1. 1 adds one every time, 0.25 one time in four.\n\n" +
           "The player then gets either the added item or Minecraft's own treasure, so they get the added item about half as often as this." },
+          numberInput(d, "chance", true))
+      ]),
+      weightedStackListEditor(d, { k: "stacks", label: "Items", addLabel: "Add item" })
+    ])];
+  }
+
+  function boxLootEditor(e) {
+    var d = e.data;
+    var path = pathRow(e, "The name of this loot's loot table and loot modifier. Each box loot in the pack needs its own name.");
+    return [path.row, section("main", "Mora Jai Box loot", [
+      el("p", { class: "section-note", text: "Adds loot to boxes of one difficulty. When a box is solved, one item below is picked by weight and comes out along with the box's normal loot. " +
+        "Boxes that already have an item inside, like a smithing template, are left alone. JEI and EMI don't show the added items." }),
+      el("div", { class: "grid" }, [
+        labelled({ label: "Difficulty", tip: true, hint: "Which boxes get this loot. Add another box loot for each other difficulty." }, selectInput(d, "difficulty", BOX_DIFFICULTIES, {})),
+        labelled({ label: "Chance", tip: true, alert: "chance", hint: "How often a solved box gets one of these items, from 0 to 1. 1 adds one every time, 0.25 one time in four." },
           numberInput(d, "chance", true))
       ]),
       weightedStackListEditor(d, { k: "stacks", label: "Items", addLabel: "Add item" })
@@ -2462,13 +2489,13 @@
     state.entries.forEach(function (e) {
       if (e.kind === "fish") files.push({ path: filePath(e), json: exportData(e.data) });
       if (e.kind === "tag") files.push({ path: filePath(e), json: tagJson(e) });
-      if (e.kind === "global_treasure") {
+      if (isAddedLoot(e.kind)) {
         files.push({ path: filePath(e), json: globalLootTable(e) });
         files.push({ path: globalModifierPath(e), json: globalModifier(e) });
       }
     });
     // On 1.21.1 a loot modifier only loads when it's listed here; other packs' lists are merged with this one.
-    var globals = state.entries.filter(function (e) { return e.kind === "global_treasure"; });
+    var globals = state.entries.filter(function (e) { return isAddedLoot(e.kind); });
     if (globals.length && glmStyle() === "listed")
       files.push({ path: GLM_LIST_PATH, json: { replace: false, entries: globals.map(globalTreasureId) } });
     MAP_KINDS.forEach(function (kind) {
@@ -2501,13 +2528,13 @@
     var json;
     if (e.kind === "fish") json = exportData(e.data);
     else if (e.kind === "tag") json = tagJson(e);
-    else if (e.kind === "global_treasure") json = globalLootTable(e);
+    else if (isAddedLoot(e.kind)) json = globalLootTable(e);
     else if (KINDS[e.kind].tagDir) json = tagListJson([e]);
     else if (KINDS[e.kind].file) { var values = {}; values[e.key || ""] = mapValue(e); json = mapJson(values); }
     else if (KINDS[e.kind].single) json = mapValue(e);
     else json = listJson(e.kind, [mapValue(e)]);
     previewEl.textContent = JSON.stringify(json, null, 2);
-    if (modifierPreviewEl && e.kind === "global_treasure") {
+    if (modifierPreviewEl && isAddedLoot(e.kind)) {
       modifierPreviewEl.textContent = JSON.stringify(globalModifier(e), null, 2);
       modifierPathEl.textContent = globalModifierPath(e) + (glmStyle() === "listed" ? ", listed in " + GLM_LIST_PATH : "");
     }
@@ -2700,10 +2727,10 @@
     }
     if (e.kind === "fish") { fishIssues(e, add); return out; }
     if (hasNull(d)) add("general", "Some number fields are empty or not valid numbers.");
-    if (e.kind === "global_treasure") {
-      if (!glmStyle()) add("general", "Global treasures use a NeoForge loot modifier, and " + state.pack.version + " runs on Forge, which doesn't have it. Pick 1.21.1 or later, or use a per fish treasure.");
+    if (isAddedLoot(e.kind)) {
+      if (!glmStyle()) add("general", KINDS[e.kind].label + " uses a NeoForge loot modifier, and " + state.pack.version + " runs on Forge, which doesn't have it. Pick 1.21.1 or later" + (e.kind === "box_loot" ? "." : ", or use a per fish treasure."));
       if (typeof d.chance === "number" && (d.chance <= 0 || d.chance > 1)) add("chance", "Chance should be above 0 and at most 1.");
-      if (!(d.stacks || []).length) add("general", "Add an item, or the treasure adds nothing.", true);
+      if (!(d.stacks || []).length) add("general", "Add an item, or this adds nothing.", true);
       if ((d.stacks || []).some(function (s) { return !s.stack || !ID_RE.test(s.stack.identifier || ""); })) add("general", "An item id is empty or not valid.");
       if ((d.stacks || []).some(function (s) { return s.stack && badRaw.has(s.stack); })) add("general", "An item's components are not valid JSON.");
       return out;
@@ -3151,6 +3178,7 @@
     var LIST_RE = /^(?:.*\/)?data\/([^\/]+)\/starcatcher\/((?:mora_jai\/)?[^\/]+)\.json$/;
     // Global treasures: their loot tables (the loot modifiers are made again from them).
     var GLOBAL_RE = new RegExp("^(?:.*/)?data/([^/]+)/loot_tables?/" + GLOBAL_TREASURE_DIR + "/(.+)\\.json$");
+    var BOX_LOOT_RE = new RegExp("^(?:.*/)?data/([^/]+)/loot_tables?/" + BOX_LOOT_DIR + "/(easy|medium|hard)/(.+)\\.json$");
     // Item, block and biome tags: data/<ns>/tags/<item|items|block|blocks|worldgen/biome>/<name>.json
     var PLAIN_TAG_RE = /^(?:.*\/)?data\/([^\/]+)\/tags\/(items?|blocks?|worldgen\/biome)\/(.+)\.json$/;
     var PLAIN_TAG_KIND = { item: "item_tag", items: "item_tag", block: "block_tag", blocks: "block_tag", "worldgen/biome": "biome_tag" };
@@ -3168,6 +3196,8 @@
         if (m && kindFromMapFile(m[1]) && KINDS[kindFromMapFile(m[1])].file === m[1]) { wanted.push({ type: "map", kind: kindFromMapFile(m[1]), entry: entry }); return; }
         m = relPath.match(GLOBAL_RE);
         if (m) { wanted.push({ type: "global", ns: m[1], path: m[2], entry: entry }); return; }
+        m = relPath.match(BOX_LOOT_RE);
+        if (m) { wanted.push({ type: "boxloot", ns: m[1], difficulty: m[2], path: m[3], entry: entry }); return; }
         m = relPath.match(PLAIN_TAG_RE);
         if (m) { wanted.push({ type: "plaintag", kind: PLAIN_TAG_KIND[m[2]], key: m[1] + ":" + m[3], entry: entry }); return; }
         m = relPath.match(SINGLE_RE);
@@ -3226,6 +3256,10 @@
           var g = { kind: "global_treasure", path: w.path, data: globalTreasureFromTable(w.data) };
           if (w.ns !== ns) g.ns = w.ns;
           entries.push(g);
+        } else if (w.type === "boxloot") {
+          var b = { kind: "box_loot", path: w.path, data: Object.assign({ difficulty: w.difficulty }, globalTreasureFromTable(w.data)) };
+          if (w.ns !== ns) b.ns = w.ns;
+          entries.push(b);
         } else if (w.type === "plaintag") {
           entries.push({ kind: w.kind, key: w.key, data: { values: tagValues(w.data) } });
         } else if (w.type === "single") {
