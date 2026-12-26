@@ -47,9 +47,11 @@ body{color:#eefafa;background:linear-gradient(180deg,#5e8f9c 0,#3f6f7e 50%,#2449
 .tag,.back,.discord a{color:#cfe6ea}
 .btn{border-color:rgba(210,240,240,.28)}
 .btn:hover{border-color:rgba(210,240,240,.7)}
-.btn.main,.soon{color:#16393f}
+.btn.main{color:#16393f}
 .ico{border-color:rgba(210,240,240,.7)}
 .btn.main .ico{border-color:#16393fb3}
+/* No wiki or datapack generator, so the button to the full mod takes the whole row */
+.btn.main.wide{grid-column:1/-1}
 </style>
 <!-- page switches wait until the header, background effects and page content are in -->
 <link rel="expect" href="#content" blocking="render">
@@ -60,12 +62,11 @@ body{color:#eefafa;background:linear-gradient(180deg,#5e8f9c 0,#3f6f7e 50%,#2449
 <script src="/mods/starcatcher/ocean.js"></script>
 <script src="/mods/starcatcher/light.js"></script>
 <div class="content" id="content">
-<!-- Placeholder page: replace with a full landing page (see /mods/starcatcher/index.html) -->
 <main>
   <h1>Starcatcher Lite</h1>
   <p class="tag">Starcatcher's fishing minigame, without any of the fluff.</p>
-  <p class="soon">Landing page coming soon</p>
   <nav class="buttons" aria-label="Starcatcher Lite links">
+    <a class="btn main wide" href="/mods/starcatcher/"><span class="ico"><img src="/mods/starcatcher/icon.png" alt="" onload="this.parentNode.classList.add('ok')" onerror="this.remove()"></span>Try the full Starcatcher</a>
     <a class="btn" href="https://www.curseforge.com/minecraft/mc-mods/starcatcher-lite" target="_blank" rel="noopener"><span class="ico"><img src="/mods/icons/curseforge.png" alt="" onload="this.parentNode.classList.add('ok')" onerror="this.remove()"></span>CurseForge</a>
     <a class="btn" href="https://modrinth.com/mod/starcatcher-lite" target="_blank" rel="noopener"><span class="ico"><img src="/mods/icons/modrinth.png" alt="" onload="this.parentNode.classList.add('ok')" onerror="this.remove()"></span>Modrinth</a>
     <a class="btn" href="https://github.com/wdiscute/starcatcher-lite" target="_blank" rel="noopener"><span class="ico"><img src="/mods/icons/github.png" alt="" onload="this.parentNode.classList.add('ok')" onerror="this.remove()"></span>GitHub</a>

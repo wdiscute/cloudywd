@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="/cloud.ico">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Timeless Echoes Datapack Generator</title>
+<meta name="robots" content="noindex">
+<link rel="canonical" href="https://cloudywd.dev/mods/timeless-echoes/datapack-generator">
+<meta name="description" content="Make datapacks for Timeless Echoes, the sculk-themed roguelite mod for Minecraft.">
+<meta property="og:image" content="https://cloudywd.dev/mods/timeless-echoes/icon.jpg">
+<meta name="twitter:card" content="summary">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="cloudywd">
+<meta property="og:title" content="Timeless Echoes Datapack Generator">
+<meta property="og:description" content="Make datapacks for Timeless Echoes, the sculk-themed roguelite mod for Minecraft.">
+<meta property="og:url" content="https://cloudywd.dev/mods/timeless-echoes/datapack-generator">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/mods/landing.css">
+<style>
+/* Timeless Echoes theme: violet sky fading into the black void, with faint stars */
+:root{--accent:#efe6ff;--focus:#b48cff}
+body{
+  color:#ece4fa;
+  background:
+    radial-gradient(4px 4px at 12% 14%,rgba(255,255,255,.75),transparent 100%),
+    radial-gradient(3px 3px at 24% 58%,rgba(255,255,255,.5),transparent 100%),
+    radial-gradient(4px 4px at 37% 26%,rgba(255,255,255,.6),transparent 100%),
+    radial-gradient(3px 3px at 49% 8%,rgba(255,255,255,.55),transparent 100%),
+    radial-gradient(3px 3px at 58% 78%,rgba(255,255,255,.4),transparent 100%),
+    radial-gradient(4px 4px at 69% 18%,rgba(255,255,255,.7),transparent 100%),
+    radial-gradient(3px 3px at 82% 44%,rgba(255,255,255,.5),transparent 100%),
+    radial-gradient(4px 4px at 91% 70%,rgba(255,255,255,.55),transparent 100%),
+    radial-gradient(3px 3px at 7% 84%,rgba(255,255,255,.4),transparent 100%),
+    radial-gradient(3px 3px at 76% 92%,rgba(255,255,255,.35),transparent 100%),
+    radial-gradient(3px 3px at 4% 32%,rgba(255,255,255,.5),transparent 100%),
+    radial-gradient(4px 4px at 18% 46%,rgba(255,255,255,.6),transparent 100%),
+    radial-gradient(3px 3px at 31% 72%,rgba(255,255,255,.45),transparent 100%),
+    radial-gradient(5px 5px at 44% 52%,rgba(235,220,255,.7),transparent 100%),
+    radial-gradient(3px 3px at 53% 34%,rgba(255,255,255,.5),transparent 100%),
+    radial-gradient(4px 4px at 63% 62%,rgba(255,255,255,.55),transparent 100%),
+    radial-gradient(3px 3px at 74% 30%,rgba(255,255,255,.45),transparent 100%),
+    radial-gradient(3px 3px at 88% 22%,rgba(255,255,255,.6),transparent 100%),
+    radial-gradient(5px 5px at 96% 40%,rgba(235,220,255,.65),transparent 100%),
+    radial-gradient(3px 3px at 15% 70%,rgba(255,255,255,.4),transparent 100%),
+    radial-gradient(4px 4px at 34% 90%,rgba(255,255,255,.45),transparent 100%),
+    radial-gradient(3px 3px at 47% 96%,rgba(255,255,255,.35),transparent 100%),
+    radial-gradient(3px 3px at 66% 4%,rgba(255,255,255,.6),transparent 100%),
+    radial-gradient(4px 4px at 85% 86%,rgba(255,255,255,.45),transparent 100%),
+    radial-gradient(3px 3px at 2% 6%,rgba(255,255,255,.55),transparent 100%),
+    radial-gradient(3px 3px at 98% 96%,rgba(255,255,255,.35),transparent 100%),
+    /* darker sky curving in at the top right */
+    radial-gradient(75% 55% at 100% 0%,rgba(20,10,36,.7),transparent 70%),
+    /* tone down the bright streak on the left edge */
+    linear-gradient(90deg,rgba(28,14,50,.45) 0,rgba(28,14,50,.2) 12%,transparent 26%),
+    linear-gradient(180deg,#2a1848 0,#4a2c7a 28%,#6a45a2 55%,#5b3b90 80%,#3a2463 100%);
+  background-attachment:fixed;
+}
+/* vertical streaks: light and dark bands drifting slowly sideways (the noise tiles seamlessly,
+   so the loop has no jump). Two copies at different widths and speeds overlap, and each one's
+   vertical fade grows and shrinks on its own timer, so the streaks' heights keep changing. */
+body{--streaks:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 800' preserveAspectRatio='none'%3E%3Cfilter id='l' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.0025 0' numOctaves='2' seed='4' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.8 0 0 0 0 0.66 0 0 0 0 1 0.6 0 0 0 -0.28'/%3E%3C/filter%3E%3Cfilter id='d' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.002 0' numOctaves='2' seed='11' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.08 0 0 0 0 0.04 0 0 0 0 0.16 1.2 0 0 0 -0.55'/%3E%3C/filter%3E%3Crect width='1200' height='800' filter='url(%23d)'/%3E%3Crect width='1200' height='800' filter='url(%23l)'/%3E%3C/svg%3E")}
+body::before,body::after{
+  content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
+  -webkit-mask-image:linear-gradient(180deg,transparent 0,#000 50%,transparent 100%);
+  mask-image:linear-gradient(180deg,transparent 0,#000 50%,transparent 100%);
+  -webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;
+  -webkit-mask-position:center;mask-position:center;
+}
+body::before{
+  background:var(--streaks) 0 0/1600px 100% repeat-x;
+  animation:te-drift-a 200s linear infinite,te-height-a 23s ease-in-out infinite alternate;
+}
+body::after{
+  background:var(--streaks) 0 0/1100px 100% repeat-x;opacity:.7;
+  animation:te-drift-b 260s linear infinite,te-height-b 31s ease-in-out infinite alternate;
+}
+@keyframes te-drift-a{to{background-position:1600px 0}}
+@keyframes te-drift-b{to{background-position:-1100px 0}}
+@keyframes te-height-a{from{-webkit-mask-size:100% 60%;mask-size:100% 60%}to{-webkit-mask-size:100% 150%;mask-size:100% 150%}}
+@keyframes te-height-b{from{-webkit-mask-size:100% 130%;mask-size:100% 130%}to{-webkit-mask-size:100% 50%;mask-size:100% 50%}}
+@media (prefers-reduced-motion:reduce){body::before,body::after{animation:none}}
+/* effects turned off (button from header.js) */
+html.fx-off body::before,html.fx-off body::after{display:none}
+/* floating gleemslate pillars on both sides (built by pillars.js). Each block is a cube of
+   four (or five, at the ends) faces showing the first frame of the animated texture. */
+.te-pillars{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden;perspective:1400px}
+.te-float{position:absolute;transform-style:preserve-3d;animation:te-float 12s ease-in-out infinite alternate}
+.te-pillar{display:flex;flex-direction:column;transform-style:preserve-3d;transform:rotateX(-8deg) rotateY(40deg)}
+.te-r .te-pillar{transform:rotateX(-8deg) rotateY(-40deg)}
+.te-block{position:relative;width:var(--s);height:var(--s);transform-style:preserve-3d}
+.te-face{position:absolute;inset:0;backface-visibility:hidden;image-rendering:pixelated;background:0 0/100% 300% no-repeat}
+.te-trimmed .te-face{background-image:url("/mods/timeless-echoes/textures/trimmed_gleemslate_side.png")}
+.te-trimmed .te-top,.te-trimmed .te-bottom{background-image:url("/mods/timeless-echoes/textures/trimmed_gleemslate_top.png")}
+/* side faces reach 1px past the block on top and bottom so stacked blocks overlap with no seam */
+.te-front,.te-back,.te-left,.te-right{inset:-1px 0}
+.te-column .te-face{background-image:url("/mods/timeless-echoes/textures/gleemslate_pillar_side.png")}
+.te-front{transform:translateZ(calc(var(--s)/2));filter:brightness(calc(.8*var(--dim)))}
+.te-back{transform:rotateY(180deg) translateZ(calc(var(--s)/2));filter:brightness(calc(.8*var(--dim)))}
+.te-right{transform:rotateY(90deg) translateZ(calc(var(--s)/2));filter:brightness(calc(.6*var(--dim)))}
+.te-left{transform:rotateY(-90deg) translateZ(calc(var(--s)/2));filter:brightness(calc(.6*var(--dim)))}
+.te-top{transform:rotateX(90deg) translateZ(calc(var(--s)/2));filter:brightness(var(--dim))}
+.te-bottom{transform:rotateX(-90deg) translateZ(calc(var(--s)/2));filter:brightness(calc(.5*var(--dim)))}
+@keyframes te-float{from{transform:translateY(-22px)}to{transform:translateY(22px)}}
+@media (max-width:1100px){.te-pillars{display:none}}
+@media (prefers-reduced-motion:reduce){.te-float{animation:none}}
+html.fx-off .te-pillars{display:none}
+h1{background:linear-gradient(180deg,#ffffff 0%,#e3d3ff 50%,#a57fe0 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 22px rgba(200,160,255,.35))}
+.tag{color:#bfaedb}
+.btn{background:rgba(40,30,60,.35);border-color:rgba(200,170,255,.28)}
+.btn:hover{background:rgba(120,90,170,.28);border-color:rgba(220,200,255,.7)}
+.btn.main{color:#1c1033}
+.ico{border-color:rgba(200,170,255,.7)}
+.btn.main .ico{border-color:rgba(28,16,51,.7)}
+.discord a{color:#d4c6ee}
+.soon{color:#1c1033}
+.back{color:#bfaedb}
+</style>
+<!-- page switches wait until the header, background effects and page content are in -->
+<link rel="expect" href="#content" blocking="render">
+</head>
+<body>
+<script src="/mods/timeless-echoes/pillars.js"></script>
+<script src="/mods/header.js"></script>
+<div class="content" id="content">
+<!-- Placeholder page: remove the noindex tag and run npm run sitemap once the real page is in -->
+<main>
+  <h1>Timeless Echoes Datapack Generator</h1>
+  <p class="tag">Make your own weapons, perks and loot with a datapack.</p>
+  <p class="soon">Datapack generator coming soon</p>
+  <nav class="buttons" aria-label="Timeless Echoes links">
+    <a class="btn" href="/mods/timeless-echoes/">Timeless Echoes</a>
+    <a class="btn" href="/mods/timeless-echoes/wiki/">Wiki</a>
+    <a class="btn" href="https://github.com/wdiscute/echoes" target="_blank" rel="noopener"><span class="ico"><img src="/mods/icons/github.png" alt="" onload="this.parentNode.classList.add('ok')" onerror="this.remove()"></span>GitHub</a>
+  </nav>
+  <p class="discord"><a href="https://discord.gg/tCs89QTuzn" target="_blank" rel="noopener"><span class="u">Join the Discord &#9829;</span><sup aria-hidden="true">&#8599;</sup></a></p>
+  <p class="feedback-row"><a class="feedback-pill" href="/feedback/?mod=timeless-echoes">Feedback</a></p>
+</main>
+</div>
+</body>
+</html>
