@@ -16,6 +16,8 @@ const urls = [];
 const add = (loc, priority) => { if (!urls.some(u => u.loc === loc)) urls.push({ loc, priority }); };
 
 for (const file of htmlFiles(PUBLIC)) {
+    // Pages made by build-wiki-pages.mjs are added from their wiki's config below
+    if (/[\\/]wiki[\\/](?!index\.html$)/.test(file)) continue;
     const html = readFileSync(file, "utf8");
     if (/name="robots" content="noindex/.test(html)) continue;
     const loc = (html.match(/rel="canonical" href="([^"]+)"/) || [])[1];

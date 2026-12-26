@@ -3,18 +3,11 @@
   "name": "cloudywd",
   "main": "./src/index.js",
   "compatibility_date": "2026-11-26",
+  "build": {
+    "command": "node tools/build-updates.mjs && node tools/build-wiki-pages.mjs"
+  },
   "assets": {
     "directory": "./public/",
-    "binding": "ASSETS",
-    "run_worker_first": [
-      "/api/*",
-      "/mods/starcatcher/updates.json",
-      "/mods/*/wiki/*",
-      "!/mods/*/wiki/config.js",
-      "!/mods/*/wiki/data/*",
-      "!/mods/*/wiki/images/*",
-      "!/mods/*/wiki/pages/*"
-    ],
-    "not_found_handling": "404-page"
+    "binding": "ASSETS"
   }
 }

@@ -4,6 +4,8 @@
   "scripts": {
     "dev": "wrangler dev",
     "sitemap": "node tools/build-sitemap.mjs",
+    "updates": "node tools/build-updates.mjs",
+    "wiki-pages": "node tools/build-wiki-pages.mjs",
     "wiki-data": "node tools/build-wiki-data.mjs",
     "wiki-data:artisan": "node tools/build-wiki-data.mjs --wiki artisan-machines",
     "wiki-data:selling-bin": "node tools/build-wiki-data.mjs --wiki wds-selling-bin",

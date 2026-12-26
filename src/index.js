@@ -1,5 +1,6 @@
-const SITE = "https://cloudywd.dev";
+import { wikiPage } from "./wiki.mjs";
 
+// Files in public/ are served without the Worker: it only runs for addresses that aren't files
 export default {
     async fetch(request, env) {
         const url = new URL(request.url);
@@ -7,111 +8,26 @@ export default {
         // Feedback form (public/feedback/) posts here, and it's sent on to Discord
         if (url.pathname === "/api/feedback") return feedback(request, env);
 
-        // The mod's in-game update checker reads this
-        if (url.pathname === "/mods/starcatcher/updates.json") return updates("starcatcher");
-
-        // Try to serve the requested static file
-        const response = await env.ASSETS.fetch(request);
-        if (response.status !== 404) return response;
-
-        // Wiki pages (/mods/<mod>/wiki/<page>) aren't files: they're the wiki's
-        // index.html with the right title and description for that page
+        // Wiki addresses without a file of their own: links to a heading (<page>/<heading>)
+        // and items from other mods (item/<mod>:<id>)
         const wiki = url.pathname.match(/^(\/mods\/[a-z0-9-]+\/wiki\/)(.+)$/);
         if (wiki) {
-            const page = await wikiPage(request, env, wiki[1], wiki[2]);
-            if (page) return page;
+            const read = async path => {
+                const res = await env.ASSETS.fetch(new URL(path, url));
+                return res.ok ? res.text() : null;
+            };
+            const page = await wikiPage(read, wiki[1], wiki[2]);
+            if (page) return html(page, 200);
         }
 
-        // Anything else that's missing gets the 404 page (public/404.html)
-        return response;
+        // Anything else gets the 404 page (public/404.html)
+        const missing = await env.ASSETS.fetch(new URL("/404", url));
+        return html(missing.body, 404);
     }
 };
 
-// The browser's cache headers are left out: on a refresh it asks "changed since <ETag>?",
-// and passing that on would make the file come back as an empty 304 instead of the file
-async function asset(env, request, path) {
-    const headers = new Headers(request.headers);
-    for (const h of ["If-None-Match", "If-Modified-Since", "If-Match", "If-Unmodified-Since", "If-Range", "Range"]) headers.delete(h);
-    return env.ASSETS.fetch(new Request(new URL(path, request.url), { headers }));
-}
-
-async function wikiPage(request, env, base, rest) {
-    const configRes = await asset(env, request, base + "config.js");
-    if (!configRes.ok) return null;
-    const config = await configRes.text();
-    const wikiName = (config.match(/name:\s*"([^"]*)"/) || [])[1] || "Wiki";
-    const ns = (config.match(/ns:\s*"([^"]*)"/) || [])[1] || "";
-    const home = (config.match(/home:\s*"([^"]*)"/) || [])[1] || "items";
-    const pages = {};
-    for (const m of config.matchAll(/slug:\s*"([^"]+)",\s*title:\s*"([^"]+)"/g)) pages[m[1]] = m[2];
-    const modName = wikiName.replace(/\s*Wiki.*$/, "");
-    const link = slug => SITE + (slug === home ? base : base + slug);
-
-    let path;
-    try { path = decodeURIComponent(rest).replace(/\/+$/, ""); } catch { return null; }
-    let title, description, canonical, image, body = "";
-
-    if (path.startsWith("item/")) {
-        // Item pages: item/<id>, ids without a namespace are the mod's own
-        const id = path.slice(5);
-        const itemsRes = await asset(env, request, base + "data/items.json");
-        if (!itemsRes.ok) return null;
-        const items = await itemsRes.json();
-        const item = items[id.includes(":") ? id : ns + ":" + id];
-        if (!item) return null;
-        title = item.name;
-        description = `${item.name} from the ${modName} Minecraft mod. See how to get it, its recipes and what it's used for on the official ${modName} wiki.`;
-        canonical = SITE + base + "item/" + id;
-        // The item's own sprite is the page's icon and search image
-        if (item.icon) image = SITE + base + "data/icons/" + item.icon;
-        // The item's own text goes into the page so each one reads differently before
-        // wiki.js runs (wiki.js replaces it with the full page once it loads)
-        body = `<h1>${esc(item.name)}</h1>`;
-        if (item.desc) body += `<p>${esc(item.desc)}</p>`;
-        if (item.where && item.where.length) {
-            body += "<ul>" + item.where.map(w => `<li>${esc(w.kind)} ${esc(w.text)}</li>`).join("") + "</ul>";
-        }
-    } else {
-        // Articles: <slug> or <slug>/<heading>, plus items/<section> on the All Items page
-        const slug = path.split("/")[0];
-        if (!pages[slug]) return null;
-        title = pages[slug];
-        canonical = link(slug);
-        if (slug === "items") {
-            description = `Every item in the ${modName} Minecraft mod, with recipes and uses, on the official ${modName} wiki.`;
-        } else {
-            const mdRes = await asset(env, request, base + "pages/" + slug + ".md");
-            if (!mdRes.ok) return null;
-            description = summary(await mdRes.text()) || `${title} on the official ${modName} wiki.`;
-        }
-    }
-
-    const index = await asset(env, request, base);
-    if (!index.ok) return null;
-    const fullTitle = `${title} – ${wikiName}`;
-    const set = (attr, value) => ({ element(el) { el.setAttribute(attr, value); } });
-    const rewriter = new HTMLRewriter();
-    if (image) {
-        // The JSON-LD can arrive in pieces: it's collected and swapped in whole at the end
-        let json = "";
-        rewriter
-            .on('link[rel="icon"]', set("href", image))
-            .on('meta[property="og:image"]', set("content", image))
-            .on('script[type="application/ld+json"]', { text(t) {
-                json += t.text;
-                if (!t.lastInTextNode) return t.remove();
-                t.replace(json.replace(/("image":\s*")[^"]*"/, `$1${image}"`), { html: true });
-            } });
-    }
-    return rewriter
-        .on("title", { element(el) { el.setInnerContent(fullTitle); } })
-        .on('link[rel="canonical"]', set("href", canonical))
-        .on('meta[name="description"]', set("content", description))
-        .on('meta[property="og:url"]', set("content", canonical))
-        .on('meta[property="og:title"]', set("content", fullTitle))
-        .on('meta[property="og:description"]', set("content", description))
-        .on("article.wiki-page", { element(el) { if (body) el.setInnerContent(body, { html: true }); } })
-        .transform(new Response(index.body, { status: 200, headers: index.headers }));
+function html(body, status) {
+    return new Response(body, { status, headers: { "Content-Type": "text/html; charset=utf-8" } });
 }
 
 //common slurs, only when typed out in full as their own word (plurals too)
@@ -175,65 +91,4 @@ async function feedback(request, env) {
     });
     if (!res.ok) return Response.json({ error: "Couldn't send it right now. Try again in a bit." }, { status: 502 });
     return Response.json({ ok: true });
-}
-
-// Update file for the game's mod list, built from the mod's Modrinth releases
-async function updates(slug) {
-    const res = await fetch(`https://api.modrinth.com/v2/project/${slug}/version`, {
-        headers: { "User-Agent": "mod-update-checker" },
-        // Modrinth is asked at most once every 15 minutes
-        cf: { cacheTtlByStatus: { "200-299": 900 }, cacheEverything: true }
-    });
-    if (!res.ok) return Response.json({ error: "Couldn't reach Modrinth." }, { status: 502 });
-
-    const json = { homepage: `https://modrinth.com/mod/${slug}/changelog`, promos: {} };
-    // Newest first
-    for (const version of await res.json()) {
-        if (version.version_type !== "release") continue;
-        for (const mc of version.game_versions) {
-            if (!json[mc]) {
-                json[mc] = {};
-                json.promos[`${mc}-latest`] = version.version_number;
-                json.promos[`${mc}-recommended`] = version.version_number;
-            }
-            // Last 10 versions for each Minecraft version
-            if (Object.keys(json[mc]).length < 10) json[mc][version.version_number] = changelog(version.changelog);
-        }
-    }
-    return Response.json(json, { headers: { "Cache-Control": "public, max-age=900" } });
-}
-
-// A markdown changelog as plain text, cut at a line break if it's long
-function changelog(md) {
-    let text = (md || "")
-        .replace(/\r/g, "")
-        .replace(/!\[[^\]]*\]\([^)]*\)/g, "")
-        .replace(/\[([^\]]*)\]\([^)]*\)/g, "$1")
-        .replace(/<[^>\n]+>/g, "")
-        .replace(/^#+\s*/gm, "")
-        .replace(/^(\s*)[*+] /gm, "$1- ")
-        .replace(/\*\*|__|`/g, "")
-        .replace(/\n\s*\n\s*\n/g, "\n\n")
-        .trim();
-    if (!text) return "No changelog for this version.";
-    if (text.length > 1500) text = text.slice(0, 1500).replace(/\n[^\n]*$/, "").trim() + "\n\nRead the rest on Modrinth.";
-    return "\n" + text;
-}
-
-function esc(s) {
-    return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
-}
-
-// The first paragraph of a markdown article as plain text, for its search description
-function summary(md) {
-    const para = md.split(/\n\s*\n/).map(p => p.trim())
-        .find(p => p && !/^(#|!\[|\{\{|\||<|>|-|\*)/.test(p));
-    if (!para) return "";
-    const text = para
-        .replace(/\{\{\s*item\s+([^}]+?)\s*\}\}/g, (all, id) =>
-            id.split(":").pop().split("_").map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(" "))
-        .replace(/\[([^\]]*)\]\([^)]*\)/g, "$1")
-        .replace(/[*_`]/g, "")
-        .replace(/\s+/g, " ").trim();
-    return text.length > 160 ? text.slice(0, 157).replace(/\s+\S*$/, "") + "…" : text;
 }

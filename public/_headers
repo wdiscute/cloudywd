@@ -1,0 +1,5 @@
+# Browsers keep images for a day before checking for a new version
+/*.png
+  Cache-Control: public, max-age=86400
+/*.webp
+  Cache-Control: public, max-age=86400

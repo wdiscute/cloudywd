@@ -14,3 +14,8 @@ start.bat
 
 # Local secrets for "npm run dev" (the live site uses wrangler secrets)
 .dev.vars
+
+# Wiki pages made by tools/build-wiki-pages.mjs on every deploy
+public/mods/*/wiki/*.html
+!public/mods/*/wiki/index.html
+public/mods/*/wiki/item/
