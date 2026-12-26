@@ -7,10 +7,13 @@
     "directory": "./public/",
     "binding": "ASSETS",
     "run_worker_first": [
-      "/",
-      "/mods",
-      "/mods/*",
-      "/api/*"
+      "/api/*",
+      "/mods/starcatcher/updates.json",
+      "/mods/*/wiki/*",
+      "!/mods/*/wiki/config.js",
+      "!/mods/*/wiki/data/*",
+      "!/mods/*/wiki/images/*",
+      "!/mods/*/wiki/pages/*"
     ],
     "not_found_handling": "404-page"
   }
