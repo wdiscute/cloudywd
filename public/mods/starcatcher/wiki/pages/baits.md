@@ -8,13 +8,14 @@ Unlike hooks and bobbers, a rod works fine without bait, but the right bait can 
 
 ## Worms
 
-Worms can be found by using bone meal on farmland.
+Worms can be found by using bone meal on farmland. Golden ones can also be found inside [Mora Jai Boxes](mora-jai-boxes).
 
 | Worm | Effect |
 |---|---|
 | {{item worm}} | Fish bite faster. |
 | {{item almighty_worm}} | Fish bite faster, and fish that fit in a bucket are caught alive instead of as items. |
 | {{item seeking_worm}} | Fish bite faster, and fish you haven't caught yet are more likely to bite. |
+| <a class="wk-chip" href="#hunting-for-golden/increasing-the-chance"><span class="wk-icon wk-gold-tint" style="background-image:url(/mods/starcatcher/wiki/data/icons/starcatcher/worm.png)"></span><span>Golden worms</span></a> | A rare golden version of any worm. It keeps that worm's effect, gives every catch +10% chance of being [golden](hunting-for-golden), and makes fish you haven't caught golden yet more likely to bite. |
 
 ## Baits
 

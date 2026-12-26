@@ -4,6 +4,8 @@ Starcatcher works with plenty of other mods. Everything here turns on by itself 
 
 ## More Fish
 
+Fish from other mods can be crafted into {{item targeted_bait}} too, just like Starcatcher's own. See [Baits](baits).
+
 ### Create
 
 Adds 11 mechanical fish to catch. They can also be turned on without Create in the [common config](config/common).
