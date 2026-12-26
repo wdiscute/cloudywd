@@ -4,6 +4,14 @@ Fancy Tab Sections enables developers to make Sections for their Creative Mode T
 
 ![A Creative Mode Tab split into Sections, each with its own banner](/mods/fancy-tab-sections/wiki/images/sections-in-game.webp)
 
+## Tab Generator
+
+The [Tab Generator](/mods/fancy-tab-sections/tab-generator) lets you build your tab on the website with a live preview. You can add sections, items and textures, or import the Java class you already have.
+
+![The Tab Generator, with a live preview of a tab](/mods/fancy-tab-sections/wiki/images/tab-generator.webp)
+
+When you're done, download the code and lang file and add them to your mod.
+
 ## Gradle Setup
 
 To get started, add Modrinth's maven to your repositories.

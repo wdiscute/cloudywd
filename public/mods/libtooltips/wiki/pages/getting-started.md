@@ -6,6 +6,14 @@ It also supports several text processors to add color or other effects.
 
 The library is designed to be Jar-in-Jar'd, meaning no extra downloads are needed for the end user.
 
+## Tooltip Editor
+
+The [Tooltip Editor](/mods/libtooltips/tooltip-editor) lets you write your tooltips on the website and see how they'll look in game. You can add effects and colors with a click, and import a lang file you already have.
+
+![The Tooltip Editor, with a live preview of a Magic Wand's tooltip](/mods/libtooltips/wiki/images/tooltip-editor.webp)
+
+When you're done, download the lang file and add its lines to your mod or resource pack.
+
 ## Gradle Setup
 
 To get started, add Modrinth's maven to your repositories.
