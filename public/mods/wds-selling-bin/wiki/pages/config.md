@@ -20,6 +20,8 @@ This can also be changed in game by opening **Mods**, selecting wd's Selling Bin
 
 These go under `[price_tooltip]`. The config screen shows a preview of the tooltip that updates as you change them.
 
+![The config screen, with a preview of the price tooltip above its options](/mods/wds-selling-bin/wiki/images/config-screen.webp)
+
 | Option | Default | What it does |
 |---|---|---|
 | `show_price` | `HOLDING_SHIFT` | When an item's tooltip shows its price. `NEVER`, `ALWAYS` or `HOLDING_SHIFT` |

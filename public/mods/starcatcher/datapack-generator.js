@@ -373,6 +373,8 @@
       { k: "chance", label: "Chance", type: "float", def: 0.5, tip: true, hint: CHANCE_TIP }] },
     { id: "new_catch_increase", label: "New catch increase", fields: [
       { k: "increase", label: "Increase", type: "int", def: 5, tip: true, hint: "Extra chance for fish the player has never caught." }] },
+    { id: "new_golden_increase", label: "New golden increase", fields: [
+      { k: "increase", label: "Increase", type: "int", def: 5, tip: true, hint: "Extra chance for fish the player hasn't caught golden yet." }] },
     { id: "roll_percentile", label: "Bigger fish", fields: [
       { k: "rolls", label: "Extra rolls", type: "int", def: 1, tip: true, hint: "Size is rolled this many extra times, keeping the biggest." }] },
     { id: "faster_lure_on_perfect_streak", label: "Faster bites on perfect streak", fields: [
@@ -612,16 +614,27 @@
 
   // The mod's own "add" lists (src/generated/resources/data/starcatcher/starcatcher/). "Replace the
   // mod's data" removes these, which only works when the removed item matches exactly.
-  var GOLDEN_PATCH = { "starcatcher:caught_fish_info": { rarity: "golden" }, "starcatcher:modifiers": [{ type: "starcatcher:extra_golden_chance", weight: 0.1 }] };
-  function bonemealDefaults(block, weights) {
+  // Golden worms are written differently on each version. Their modifiers are the 6.3 ones.
+  var GOLDEN_MODIFIERS = [{ type: "starcatcher:extra_golden_chance", weight: 0.1 }, { type: "starcatcher:new_golden_increase", increase: 5 }];
+  function goldenWorm(version, id, modifiers) {
+    var data = { "starcatcher:caught_fish_info": { rarity: "golden" }, "starcatcher:modifiers": modifiers };
+    if (version === "1.20.1") return { data_components_patch: { Count: 1, id: id, tag: data }, identifier: id };
+    if (version === "1.21.1") return { data_components_patch: data, identifier: id };
+    return { count: 0, data_components_patch: data, identifier: id };
+  }
+  function bonemealDefaults(version, modifiers) {
+    var worms = ["starcatcher:worm", "starcatcher:almighty_worm", "starcatcher:seeking_worm"];
     var out = [];
-    ["worm", "almighty_worm", "seeking_worm"].forEach(function (w, i) {
-      out.push({ block: block, item: { identifier: "starcatcher:" + w }, weight: weights[i] });
-    });
-    ["worm", "almighty_worm", "seeking_worm"].forEach(function (w, i) {
-      out.push({ block: block, item: { data_components_patch: GOLDEN_PATCH, identifier: "starcatcher:" + w }, weight: weights[i + 3] });
+    [[version === "1.20.1" ? "minecraft:farmland" : "#neoforge:villager_farmlands", [1485, 396, 99, 15, 4, 1]],
+      ["farmersdelight:rich_soil_farmland", [50, 30, 20, 5, 3, 2]]].forEach(function (b) {
+      worms.forEach(function (w, i) { out.push({ block: b[0], item: { identifier: w }, weight: b[1][i] }); });
+      worms.forEach(function (w, i) { out.push({ block: b[0], item: goldenWorm(version, w, modifiers), weight: b[1][i + 3] }); });
     });
     return out;
+  }
+  // The mod's own list of a kind on the picked version
+  function defaultList(kind) {
+    return kind === "bonemeal" ? bonemealDefaults(state.pack.version, GOLDEN_MODIFIERS) : DEFAULT_LISTS[kind];
   }
   // Lines between fish stars in the mod's own constellations (constellation_lines.json).
   var CONSTELLATION_LINES = [
@@ -725,8 +738,6 @@
       { dimension: "minecraft:the_end", looks_like: "the_end" }, { dimension: "minecraft:overworld", looks_like: "constellations" }],
     // The mod's constellations, as [from, to] fish entries (starcatcher: left out)
     constellation_line: CONSTELLATION_LINES.map(function (l) { return { from: MOD + ":" + l[0], to: MOD + ":" + l[1] }; }),
-    bonemeal: bonemealDefaults("#neoforge:villager_farmlands", [1485, 396, 99, 15, 4, 1])
-      .concat(bonemealDefaults("farmersdelight:rich_soil_farmland", [50, 30, 20, 5, 3, 2])),
     fish_restrictions: [] // the mod has none of its own
   };
 
@@ -2474,7 +2485,7 @@
     var json = { add: add };
     if (state.pack.replace) {
       var added = add.map(canon);
-      var remove = DEFAULT_LISTS[kind].filter(function (x) { return added.indexOf(canon(x)) === -1; });
+      var remove = defaultList(kind).filter(function (x) { return added.indexOf(canon(x)) === -1; });
       if (remove.length) json.remove = remove;
     }
     return json;
@@ -3052,7 +3063,13 @@
   // Whether a list file removes the mod's defaults (made with "Replace the mod's data").
   function removesDefaults(kind, json) {
     var removed = (json && Array.isArray(json.remove) ? json.remove : []).map(canon);
-    return removed.length > 0 && removed.every(function (r) { return DEFAULT_LISTS[kind].some(function (x) { return canon(x) === r; }); });
+    var defaults = DEFAULT_LISTS[kind] || [];
+    // packs for any version, golden worms had one modifier before 6.3
+    if (kind === "bonemeal") VERSIONS.forEach(function (v) {
+      defaults = defaults.concat(bonemealDefaults(v.id, GOLDEN_MODIFIERS), bonemealDefaults(v.id, GOLDEN_MODIFIERS.slice(0, 1)));
+    });
+    defaults = defaults.map(canon);
+    return removed.length > 0 && removed.every(function (r) { return defaults.indexOf(r) >= 0; });
   }
 
   // A tag file's values as plain strings ({"id": ..., "required": false} entries become their id).

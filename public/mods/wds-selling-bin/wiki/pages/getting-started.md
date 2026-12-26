@@ -32,6 +32,8 @@ Your money shows up in the output slot. Anything that doesn't add up to a whole 
 
 Whatever is inside the bin can be seen from the outside, with the money sitting on top. This can be turned off in the [Config](config).
 
+![A Selling Bin seen from above, full of food with emeralds lying on its cloth](/mods/wds-selling-bin/wiki/images/bin-contents.webp)
+
 ## Storage
 
 The bin holds more than one stack. Putting a different item in the item slot, or more of an item whose stack is already full, moves what was there into storage. Shift-clicking items into the bin works the same way. When the item slot empties, the next stack comes back out of storage.
@@ -39,6 +41,8 @@ The bin holds more than one stack. Putting a different item in the item slot, or
 Storage holds 1728 items by default, which servers can change in the [Config](config). Once it's full, the bin won't swap out the item slot anymore.
 
 Hover the arrow to see the money stored in the bin, how many items are in storage, and what everything inside would sell for.
+
+![The Selling Bin's screen while hovering the arrow, showing the stored currency, 192 of 1728 stored items and the sale value](/mods/wds-selling-bin/wiki/images/stored-items.webp)
 
 ## Selling once a day
 
@@ -51,6 +55,8 @@ By default the bin pays you in **Highest Possible**, the most valuable currency 
 ## Checking prices
 
 Hold **Shift** while hovering any item to see what it sells for, shown with the currency's icon. When you're hovering a stack, the price of the whole stack is shown next to it in brackets.
+
+![A stack of 16 steaks showing a price of 0.43 emeralds each and 6.88 for the stack](/mods/wds-selling-bin/wiki/images/price-tooltip.webp)
 
 The [Config](config) lets you choose when prices show, which currency they're shown in, whether the currency's name is written next to the icon, and whether to show only the price of the whole stack.
 
@@ -66,6 +72,8 @@ Hoppers and pipes work with the bin.
 | Bottom | Takes your money out |
 
 Turn on **Auto-Sell** so items are sold as soon as they arrive.
+
+![A barrel of bread feeding a Selling Bin through a hopper, with another hopper under the bin moving the emeralds to a second barrel](/mods/wds-selling-bin/wiki/images/automation.webp)
 
 ## Advancements
 
