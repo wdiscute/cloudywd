@@ -10,6 +10,8 @@ Hit the treasure sweet-spot 7 times to fill the bar. It jumps somewhere else eve
 
 You can only get one treasure per fish, and trash never has any.
 
+Server owners can change the chance for each rarity in the [config](config).
+
 ## What's Inside
 
 Most fish can bring up any of these.
@@ -40,9 +42,23 @@ Some fish always have a smithing template as their treasure, used for [rod skins
 | {{item shiny_hook}} | Hitting 3 sweet-spots in a row brings up two treasure sweet-spots, once per fish. You can't see your catch, though. |
 | {{item mossy_hook}} | Perfect catches have a 20% chance to give you the treasure. |
 | {{item fisherman_hat_brown}} | +0.5% chance to get the treasure for every block between you and your bobber, up to 40%. |
-| {{item fisherman_hat_blue}} | Perfect catches during a thunderstorm have a 60% chance to give you the treasure. |
+| {{item fisherman_hat_blue}} | Perfect catches during a thunderstorm always give you the treasure. |
 
 The {{item mossy_hook}} and both hats give you the treasure when you land the fish, without having to hit any treasure sweet-spots.
+
+## Without The Minigame
+
+You can still get treasures when the minigame is turned off or skipped. Every catch has a **5%** chance to come with one, and anything that helps with treasures adds to it.
+
+| Source | Extra chance |
+|---|---|
+| [Luck of the Sea](bobbers-and-hooks/enchantments) | +0.5% per level. |
+| {{item mossy_hook}} | +5% |
+| {{item shiny_hook}} | +8.3% |
+| {{item fisherman_hat_brown}} | +0.125% for every block between you and your bobber, up to 10%. |
+| {{item fisherman_hat_blue}} | +25% during a thunderstorm. |
+
+## Good To Know
 
 A {{item blue_herring}} used as bait makes every treasure a [Mora Jai Box](mora-jai-boxes).
 

@@ -113,3 +113,4 @@ Handy for modpack makers, or to find out why a fish isn't biting.
 | `debug star_position` | Shows where in the star sky you're looking. |
 | `debug showcase displays` | Places every fish on displays in three sizes. Use `plaques` for plaques instead. |
 | `debug showcase entities [alive]` | Spawns every fish. They don't move unless you add `true`. |
+| `debug showcase hats` | Places every [hat](hats) on armor stands. Use `rods` for rods instead. |

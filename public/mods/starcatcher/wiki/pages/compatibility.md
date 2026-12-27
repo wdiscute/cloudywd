@@ -16,6 +16,8 @@ Adds 11 mechanical fish to catch. They can also be turned on without Create in t
 
 Over 100 of Tide's fish can be caught with Starcatcher's rods and minigame, and each one has its own entry in the guide. Only on 1.20.1 and 1.21.1.
 
+The Midas Fish can't be [golden](hunting-for-golden), and you don't need it for any [trophy](trophies).
+
 ### More Fishing Mods
 
 Fish from these mods can be caught too, each with its own places to bite and guide entry.
@@ -139,6 +141,10 @@ Rod recipes work with any hook and bobber, and the smithing recipes for rod skin
 ### Item Info
 
 Some items have a short info page on how to get or use them, like worms, clams, hats, displays and everything that attaches to your rod.
+
+### Effect Descriptions
+
+With Just Enough Effect Descriptions installed, hovering over an effect also shows what it does while you fish. Only on 1.20.1, 1.21.1 and 26.1.
 
 ## Visuals
 

@@ -13,7 +13,9 @@
  *   effect_modifiers    data/starcatcher/data_maps/mob_effect/modifiers.json
  *   treasure            data/starcatcher/data_maps/starcatcher/fish/treasures.json
  *   global_treasure     data/<namespace>/loot_table/starcatcher_global_treasure/<name>.json  (one each, plus a
- *                       loot modifier in loot_modifiers/ that adds it to minecraft:gameplay/fishing/treasure)
+ *                       loot modifier in loot_modifiers/ that adds it to minecraft:gameplay/fishing/treasure).
+ *                       For one rarity, the folder is starcatcher_rarity_treasure/<rarity>/ and it's
+ *                       added to starcatcher:gameplay/treasure/<rarity> instead
  *   box_loot            data/<namespace>/loot_table/starcatcher_mora_jai_loot/<easy|medium|hard>/<name>.json  (one each, plus a
  *                       loot modifier that adds it to starcatcher:gameplay/mora_jai_box/<easy|medium|hard>)
  *   star                data/starcatcher/data_maps/starcatcher/fish/star.json
@@ -295,6 +297,8 @@
     { id: "move_sweetspots_on_miss", label: "Move sweetspots on miss", fields: [] },
     { id: "multi_layer", label: "Multiple layers", fields: [
       { k: "max_layers", label: "Max layers", type: "int", def: 2 }] },
+    { id: "base_spawn_treasure", label: "Base treasure chance", fields: [],
+      hint: "Each hit can spawn a treasure, with the chance set for the fish's rarity in the server config. It's in the mod's default minigame modifiers." },
     { id: "spawn_treasure", label: "Spawn treasure", fields: [
       { k: "chance", label: "Chance", type: "float", def: 0.1 }] },
     { id: "spawn_treasure_on_hit_x", label: "Treasure after X hits", fields: [
@@ -563,17 +567,23 @@
     return "data/" + ns + "/starcatcher/" + KINDS[kind].list + ".json";
   }
 
-  // Global treasures. Most fish's treasure is Minecraft's fishing treasure loot table, so each
-  // global treasure is a loot table of its own plus a neoforge:add_table loot modifier that
-  // adds it to that one table only (the neoforge:loot_table_id condition), and nothing else.
+  // Global treasures. Most fish's treasure is their rarity's loot table, which rolls Minecraft's
+  // fishing treasure and runs its loot modifiers too. Each global treasure is a loot table of its
+  // own plus a neoforge:add_table loot modifier that adds it to Minecraft's table, or to the table
+  // of one rarity (the neoforge:loot_table_id condition), and nothing else.
   var GLOBAL_TREASURE_DIR = "starcatcher_global_treasure";
   var VANILLA_TREASURE = "minecraft:gameplay/fishing/treasure";
+  // The rarity is part of the path, so importing a zip can read it back.
+  var RARITY_TREASURE_DIR = "starcatcher_rarity_treasure";
+  var TREASURE_RARITIES = RARITIES.slice(1); // trash has no treasure
+  function rarityTreasure(rarity) { return MOD + ":gameplay/treasure/" + rarity; }
+  function hasRarity(e) { return TREASURE_RARITIES.indexOf(e.data.rarity) >= 0; }
   // Mora Jai Box loot works the same way, added to the loot table of one box difficulty.
   // The difficulty is part of the path, so importing a zip can read it back.
   var BOX_LOOT_DIR = "starcatcher_mora_jai_loot";
   var BOX_DIFFICULTIES = readable(["easy", "medium", "hard"]);
   function isAddedLoot(kind) { return kind === "global_treasure" || kind === "box_loot"; }
-  function addedLootDir(e) { return e.kind === "box_loot" ? BOX_LOOT_DIR + "/" + e.data.difficulty : GLOBAL_TREASURE_DIR; }
+  function addedLootDir(e) { return e.kind === "box_loot" ? BOX_LOOT_DIR + "/" + e.data.difficulty : hasRarity(e) ? RARITY_TREASURE_DIR + "/" + e.data.rarity : GLOBAL_TREASURE_DIR; }
   function globalTreasureId(e) { return fishNs(e) + ":" + addedLootDir(e) + "/" + e.path; }
   function globalModifierPath(e) { return "data/" + fishNs(e) + "/loot_modifiers/" + addedLootDir(e) + "/" + e.path + ".json"; }
   var GLM_LIST_PATH = "data/neoforge/loot_modifiers/global_loot_modifiers.json";
@@ -605,7 +615,8 @@
     return { type: e.kind === "box_loot" ? "minecraft:chest" : "minecraft:fishing", pools: [pool] };
   }
   function globalModifier(e) {
-    var cond = lootPart("condition", "neoforge:loot_table_id", { loot_table_id: e.kind === "box_loot" ? MOD + ":gameplay/mora_jai_box/" + e.data.difficulty : VANILLA_TREASURE });
+    var table = e.kind === "box_loot" ? MOD + ":gameplay/mora_jai_box/" + e.data.difficulty : hasRarity(e) ? rarityTreasure(e.data.rarity) : VANILLA_TREASURE;
+    var cond = lootPart("condition", "neoforge:loot_table_id", { loot_table_id: table });
     var m = { type: "neoforge:add_table" };
     if (glmStyle() === "single") m.condition = cond; else m.conditions = [cond];
     m.table = globalTreasureId(e);
@@ -733,7 +744,7 @@
       { type: "starcatcher:extra_golden_chance", weight: 0.01 }, { type: "starcatcher:extra_golden_chance", only_for_perfect_catch: true, weight: 0.01 },
       { type: "starcatcher:luck_attribute", max_golden_chance: 0.1, luck_for_max_chance: 50 },
       { type: "starcatcher:ftb_teams_share" }, { type: "starcatcher:fish_of_the_day" }],
-    minigame_default: [{ type: "starcatcher:kimbe_marker" }, { type: "starcatcher:spawn_treasure", chance: 0.02 }],
+    minigame_default: [{ type: "starcatcher:kimbe_marker" }, { type: "starcatcher:base_spawn_treasure" }],
     dimension: [{ dimension: "minecraft:overworld", looks_like: "overworld" }, { dimension: "minecraft:the_nether", looks_like: "the_nether" },
       { dimension: "minecraft:the_end", looks_like: "the_end" }, { dimension: "minecraft:overworld", looks_like: "constellations" }],
     // The mod's constellations, as [from, to] fish entries (starcatcher: left out)
@@ -762,8 +773,8 @@
   SUGGEST.grounds = ["minecraft:sand", "minecraft:red_sand", "minecraft:gravel", "minecraft:mud", "minecraft:clay"];
   SUGGEST.dimensionTypes = ["minecraft:overworld", "minecraft:overworld_caves", "minecraft:the_nether", "minecraft:the_end"];
   SUGGEST.dimensions = ["minecraft:overworld", "minecraft:the_nether", "minecraft:the_end"];
-  SUGGEST.lootTables = ["minecraft:gameplay/fishing/treasure", "minecraft:gameplay/fishing/fish", "minecraft:gameplay/fishing/junk",
-    "minecraft:gameplay/fishing", "minecraft:chests/buried_treasure", "minecraft:chests/shipwreck_treasure", "minecraft:chests/ancient_city"];
+  SUGGEST.lootTables = TREASURE_RARITIES.map(rarityTreasure).concat(["minecraft:gameplay/fishing/treasure", "minecraft:gameplay/fishing/fish", "minecraft:gameplay/fishing/junk",
+    "minecraft:gameplay/fishing", "minecraft:chests/buried_treasure", "minecraft:chests/shipwreck_treasure", "minecraft:chests/ancient_city"]);
   SUGGEST.farmland = ["#neoforge:villager_farmlands", "minecraft:farmland", "farmersdelight:rich_soil_farmland", "minecraft:moss_block"];
   SUGGEST.messageTextures = ["overworld", "nether", "end"].map(function (s) { return MOD + ":textures/gui/message/message_" + s + ".png"; });
   SUGGEST.groundTextures = [GROUND_SAME, "minecraft:textures/block/sand.png", "minecraft:textures/block/gravel.png"];
@@ -906,7 +917,7 @@
       case "item_modifiers": case "enchantment_modifiers": case "effect_modifiers":
         return { kind: kind, key: "", data: { modifiers: [] } };
       case "treasure": return { kind: kind, key: "", data: { loot_tables: [], stacks: [], blacklist: [] } };
-      case "global_treasure": return { kind: kind, path: uniquePath(kind, "my_treasure"), data: { chance: 1, stacks: [] } };
+      case "global_treasure": return { kind: kind, path: uniquePath(kind, "my_treasure"), data: { rarity: "every", chance: 1, stacks: [] } };
       case "box_loot": return { kind: kind, path: uniquePath(kind, "my_box_loot"), data: { difficulty: "easy", chance: 1, stacks: [] } };
       case "mora_jai_easy": case "mora_jai_medium": case "mora_jai_hard": return { kind: kind, data: randomMoraJai(kind) };
       case "star": return { kind: kind, key: "", data: { angle: 90, height: 0, size: 1, color: "#FFFFFF", constellation: "", moon_phases: [] } };
@@ -1774,7 +1785,7 @@
       modifierPreviewEl = el("pre", { class: "json" });
       modifierPathEl = el("code", { class: "full-path" });
       editorEl.appendChild(section("modifier", "Loot modifier preview", [
-        el("p", { class: "section-note", text: "The pack also gets this loot modifier, which adds the loot table above to " + (e.kind === "box_loot" ? "the loot table of these boxes" : "Minecraft's fishing treasure loot table") + " and to no other loot table." }),
+        el("p", { class: "section-note", text: "The pack also gets this loot modifier, which adds the loot table above to " + (e.kind === "box_loot" ? "the loot table of these boxes" : "Minecraft's fishing treasure loot table, or the one of the rarity you picked,") + " and to no other loot table." }),
         modifierPathEl, modifierPreviewEl]));
     }
     updateFullPath();
@@ -1782,7 +1793,7 @@
   }
 
   // "+ Treasure" asks here whether the treasure is for some fish (a treasures data map entry)
-  // or for every fish that uses Minecraft's fishing treasure loot table (a global treasure),
+  // or for every fish that uses its rarity's treasure loot table (a global treasure),
   // or if it's loot for Mora Jai Boxes.
   function chooseTreasureScope() {
     var before = state.selected;
@@ -1800,7 +1811,7 @@
       el("h2", { text: "What is this treasure for?" }),
       el("div", { class: "scope-options" }, [
         option("Per fish", "Treasure for one fish entry or a fish tag. It sets the whole treasure pool of those fish, with loot tables, items and items to never give.", "treasure"),
-        option("Every fish", "Items added to Minecraft's fishing treasure loot table, which most fish use for their treasure. Fish with their own treasure pool are left alone.", "global_treasure"),
+        option("Every fish or a rarity", "Items added to the normal treasures of every fish, or only fish of one rarity. Fish with their own treasure pool are left alone.", "global_treasure"),
         option("Mora Jai Boxes", "Extra loot inside easy, medium or hard boxes, on top of what the mod already puts in them.", "box_loot")
       ]),
       cancel
@@ -1972,7 +1983,8 @@
 
   function tagEditor(e) {
     var path = pathRow(e, "The tag's name. A fish tag is a group of fish entries that other files can use as `#namespace:name`, e.g. as a treasure's fish entry.\n\n" +
-      "Using the namespace `starcatcher` and a name like `rare_entries` changes that tag of the mod.");
+      "Using the namespace `starcatcher` and a name like `rare_entries` changes that tag of the mod. " +
+      "Fish in its `excluded_from_trophies` tag can't be golden and aren't counted by trophies.");
     return [path.row, section("main", "Fish tag", [idListEditor(e.data, { k: "values", label: "Fish entries", tags: true, suggest: "fishIds",
       addLabel: "Add fish entry", alert: "values", tip: true,
       hint: "Fish entry ids, e.g. `starcatcher:aurora`. The id is the namespace and file name of the fish's JSON.\n\nA #tag adds every entry of that tag." })])];
@@ -1981,13 +1993,16 @@
   function globalTreasureEditor(e) {
     var d = e.data;
     if (typeof d.chance !== "number") d.chance = 1;
+    if (!hasRarity(e)) d.rarity = "every";
     var path = pathRow(e, "The name of this global treasure's loot table and loot modifier. Each global treasure in the pack needs its own name.");
     return [path.row, section("main", "Global treasure", [
-      el("p", { class: "section-note", text: "Most fish use Minecraft's fishing treasure loot table as their treasure, and this adds items to that loot table. " +
+      el("p", { class: "section-note", text: "Most fish use their rarity's loot table as their treasure, which gives Minecraft's fishing treasure, and this adds items to it. " +
         "Each time it is rolled, one item below is picked by weight and added next to the item Minecraft picked, and the player gets one of the two. " +
         "Fish with their own treasure pool don't use that loot table, so they are left alone." }),
       el("div", { class: "grid" }, [
-        labelled({ label: "Chance", tip: true, alert: "chance", hint: "How often an item is added when the fishing treasure loot table is rolled, from 0 to 1. 1 adds one every time, 0.25 one time in four.\n\n" +
+        labelled({ label: "Fish", tip: true, hint: "Which fish get this treasure. Picking a rarity needs Starcatcher 6.4 or later." },
+          selectInput(d, "rarity", [["every", "Every fish"]].concat(readable(TREASURE_RARITIES)), {})),
+        labelled({ label: "Chance", tip: true, alert: "chance", hint: "How often an item is added when the treasure loot table is rolled, from 0 to 1. 1 adds one every time, 0.25 one time in four.\n\n" +
           "The player then gets either the added item or Minecraft's own treasure, so they get the added item about half as often as this." },
           numberInput(d, "chance", true))
       ]),
@@ -2083,7 +2098,7 @@
       out.push(section("main", "Treasure", [
         el("p", { class: "section-note", text: "When the player catches treasure, one loot table or item is picked and given to them. Every loot table and item below goes into one shared pool, so each one's chance is its weight divided by the total weight of all of them (a weight of 5 is five times as likely as a weight of 1). Some modifiers add extra items to the pool. Anything in Never give is left out of the pool. A picked loot table is rolled like fishing loot, using the player's luck and rod, and one of the items it gives is handed out. If it gives nothing allowed, another pick is made from the rest of the pool." }),
         objListEditor(d, { k: "loot_tables", label: "Loot tables", addLabel: "Add loot table", fields: [
-          { k: "loot_table", label: "Loot table", type: "id", suggest: "lootTables", tip: true, hint: "A loot table id, e.g. `minecraft:gameplay/fishing/treasure`." },
+          { k: "loot_table", label: "Loot table", type: "id", suggest: "lootTables", tip: true, hint: "A loot table id, e.g. `minecraft:gameplay/fishing/treasure`.\n\n`starcatcher:gameplay/treasure/rare` is what rare fish use, and the other rarities have their own." },
           { k: "weight", label: "Weight", type: "int", def: 1 }] }),
         weightedStackListEditor(d, { k: "stacks", label: "Items", addLabel: "Add item" }),
         ingredientListEditor(d, { k: "blacklist", label: "Never give", addLabel: "Add item or tag", tip: true,
@@ -3068,6 +3083,8 @@
     if (kind === "bonemeal") VERSIONS.forEach(function (v) {
       defaults = defaults.concat(bonemealDefaults(v.id, GOLDEN_MODIFIERS), bonemealDefaults(v.id, GOLDEN_MODIFIERS.slice(0, 1)));
     });
+    // the treasure chance wasn't in the config before 6.4
+    if (kind === "minigame_default") defaults = defaults.concat([{ type: "starcatcher:spawn_treasure", chance: 0.02 }]);
     defaults = defaults.map(canon);
     return removed.length > 0 && removed.every(function (r) { return defaults.indexOf(r) >= 0; });
   }
@@ -3195,6 +3212,7 @@
     var LIST_RE = /^(?:.*\/)?data\/([^\/]+)\/starcatcher\/((?:mora_jai\/)?[^\/]+)\.json$/;
     // Global treasures: their loot tables (the loot modifiers are made again from them).
     var GLOBAL_RE = new RegExp("^(?:.*/)?data/([^/]+)/loot_tables?/" + GLOBAL_TREASURE_DIR + "/(.+)\\.json$");
+    var RARITY_RE = new RegExp("^(?:.*/)?data/([^/]+)/loot_tables?/" + RARITY_TREASURE_DIR + "/(" + TREASURE_RARITIES.join("|") + ")/(.+)\\.json$");
     var BOX_LOOT_RE = new RegExp("^(?:.*/)?data/([^/]+)/loot_tables?/" + BOX_LOOT_DIR + "/(easy|medium|hard)/(.+)\\.json$");
     // Item, block and biome tags: data/<ns>/tags/<item|items|block|blocks|worldgen/biome>/<name>.json
     var PLAIN_TAG_RE = /^(?:.*\/)?data\/([^\/]+)\/tags\/(items?|blocks?|worldgen\/biome)\/(.+)\.json$/;
@@ -3213,6 +3231,8 @@
         if (m && kindFromMapFile(m[1]) && KINDS[kindFromMapFile(m[1])].file === m[1]) { wanted.push({ type: "map", kind: kindFromMapFile(m[1]), entry: entry }); return; }
         m = relPath.match(GLOBAL_RE);
         if (m) { wanted.push({ type: "global", ns: m[1], path: m[2], entry: entry }); return; }
+        m = relPath.match(RARITY_RE);
+        if (m) { wanted.push({ type: "global", ns: m[1], rarity: m[2], path: m[3], entry: entry }); return; }
         m = relPath.match(BOX_LOOT_RE);
         if (m) { wanted.push({ type: "boxloot", ns: m[1], difficulty: m[2], path: m[3], entry: entry }); return; }
         m = relPath.match(PLAIN_TAG_RE);
@@ -3270,7 +3290,7 @@
           if (w.type === "tag" && w.data.replace === true) replace = true;
           entries.push(entry);
         } else if (w.type === "global") {
-          var g = { kind: "global_treasure", path: w.path, data: globalTreasureFromTable(w.data) };
+          var g = { kind: "global_treasure", path: w.path, data: Object.assign({ rarity: w.rarity || "every" }, globalTreasureFromTable(w.data)) };
           if (w.ns !== ns) g.ns = w.ns;
           entries.push(g);
         } else if (w.type === "boxloot") {

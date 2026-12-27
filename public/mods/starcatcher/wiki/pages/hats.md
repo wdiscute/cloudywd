@@ -20,7 +20,7 @@ Every hat changes your fishing in its own way. Some make fishing easier, while o
 |---|---|
 | {{item fisherman_hat_white}} | The more sweet-spots you've hit in a row when you land a fish, the bigger it tends to be and the more exp you get. |
 | {{item fisherman_hat_light_gray}} | A fish that escapes bites again once, already tired from the first fight. See [The One That Got Away](hats/the-one-that-got-away). |
-| {{item fisherman_hat_gray}} | Every perfect catch in a row brings one more extra fish, up to 10. Losing a fish or landing one without a perfect catch starts you over. |
+| {{item fisherman_hat_gray}} | Every perfect catch in a row brings one more extra fish, up to 10. Losing a fish or landing one without a perfect catch starts you over, but trash doesn't count. |
 | {{item fisherman_hat_black}} | 5 extra fish come with your catch, but you can't see your catch, can't catch golden fish, and the minigame is much harder. |
 | {{item fisherman_hat_brown}} | Your bobber flies really far, and the farther away you catch a fish, the more likely it brings a [treasure](treasures). |
 | {{item fisherman_hat_red}} | Sets one sweet-spot on fire. It's easier to hit and reels in twice as much, but it sets your handle on fire too. The fire jumps to another sweet-spot when you hit it. |
@@ -30,7 +30,7 @@ Every hat changes your fishing in its own way. Some make fishing easier, while o
 | {{item fisherman_hat_green}} | The more times you've caught a fish, the slower it swims away and the less a miss costs you. It maxes out at 25% after 25 catches. |
 | {{item fisherman_hat_cyan}} | Perfect catches start a fishing frenzy. Fish bite right away and golden fish get more likely, but the handle keeps getting faster. See [Fishing Frenzy](hats/fishing-frenzy). |
 | {{item fisherman_hat_light_blue}} | Missing a sweet-spot freezes the fish for 5 seconds so it can't swim away, and misses cost you a bit less. |
-| {{item fisherman_hat_blue}} | Fish bite faster in the rain, and perfect catches during a thunderstorm may bring a [treasure](treasures). |
+| {{item fisherman_hat_blue}} | Fish bite faster in the rain, and perfect catches during a thunderstorm always bring a [treasure](treasures). |
 | {{item fisherman_hat_purple}} | Slows down the handle. |
 | {{item fisherman_hat_magenta}} | Every sweet-spot you hit in a row speeds up the handle and reels in more, until you miss. |
 | {{item fisherman_hat_pink}} | Your first miss on every fish is forgiven, and it doesn't ruin a perfect catch. |
@@ -58,4 +58,4 @@ Wear the {{item fisherman_hat_cyan}} and a perfect catch starts a fishing frenzy
 | 10 | 2x | +2% |
 | 20 | 3x | +4% |
 
-Losing a fish, missing a bite or landing a fish without a perfect catch ends the frenzy. Your best one is kept in your guide's [stats](stats-and-leaderboard).
+Losing a fish, missing a bite or landing a fish without a perfect catch ends the frenzy. Trash doesn't count, so it won't push the frenzy further or end it. Your best one is kept in your guide's [stats](stats-and-leaderboard).

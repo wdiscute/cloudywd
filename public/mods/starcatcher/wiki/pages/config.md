@@ -67,6 +67,8 @@ The minigame, tournament overlay, radar, tracker, fish caught notification and t
 | Option | Default | What it does |
 |---|---|---|
 | Enable Fishing Minigame | On | Turn it off to catch fish without playing the minigame. |
+| Minigame Treasure Chances | 2% | The chance for each sweet-spot you hit to bring up a [treasure](treasures). Every rarity has its own. |
+| Skipped Minigame Treasure Chances | 5% | The chance of a [treasure](treasures/without-the-minigame) when the minigame is skipped. Every rarity has its own. |
 | Hide Treasures | Off | Hides what the [treasure](treasures) is during the minigame. |
 | Hide Catches | Off | Hides what's on your hook during the minigame. |
 
