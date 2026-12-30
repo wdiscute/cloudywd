@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg">
+  <!-- Tile shapes from MoraJaiRenderer.renderIcon -->
+  <symbol id="black" viewBox="-24 -24 48 48" fill="white">
+    <path d="M-24 -6h12v12h-12z M-6 -6h12v12h-12z M12 -6h12v12H12z"/>
+  </symbol>
+  <symbol id="green" viewBox="-24 -24 48 48">
+    <path d="M-17 -10h8l6 6v8l-6 6h-8l-6 -6v-8z M9 -10h8l6 6v8l-6 6H9L3 4v-8z"/>
+  </symbol>
+  <symbol id="orange" viewBox="-24 -24 48 48">
+    <rect x="-18" y="-18" width="36" height="36"/>
+  </symbol>
+  <symbol id="purple" viewBox="-24 -24 48 48">
+    <path d="M-23 -20L0 20L23 -20Z"/>
+  </symbol>
+  <symbol id="yellow" viewBox="-24 -24 48 48">
+    <path d="M0 -20L-23 20H23Z"/>
+  </symbol>
+  <symbol id="pink" viewBox="-24 -24 48 48">
+    <path d="M0 -22L-23 -5L-14 22H14L23 -5Z"/>
+  </symbol>
+  <symbol id="blue" viewBox="-24 -24 48 48">
+    <path d="M0 -24L-24 0L0 24L24 0Z"/>
+  </symbol>
+  <symbol id="white" viewBox="-24 -24 48 48">
+    <path d="M-6 -22H6V-6H22V6H6V22H-6V6H-22V-6H-6Z"/>
+  </symbol>
+  <symbol id="red" viewBox="-24 -24 48 48" fill="white">
+    <path d="M-20 -17h40v12h-40z M-20 5h40v12h-40z"/>
+  </symbol>
+</svg>

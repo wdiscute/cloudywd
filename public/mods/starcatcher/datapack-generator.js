@@ -2351,10 +2351,24 @@
     difficulty.value = e.kind;
     difficulty.addEventListener("change", function () { e.kind = difficulty.value; rerender(); });
 
+    function paint(node, color) {
+      node.style.background = MORA_JAI_COLORS[color][1];
+      node.replaceChildren();
+      if (color === GRAY) return;
+      var svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+      svg.setAttribute("aria-hidden", "true");
+      var use = document.createElementNS(svg.namespaceURI, "use");
+      use.setAttribute("href", "/mods/starcatcher/mora-jai.svg#" + MORA_JAI_NAMES[color]);
+      svg.appendChild(use);
+      node.appendChild(svg);
+    }
+
     function swatches(label, pick) {
       var row = el("div", { class: "mj-colors", role: "group", "aria-label": label });
       MORA_JAI_COLORS.forEach(function (c, i) {
-        row.appendChild(el("button", { type: "button", class: "mj-color", style: "background:" + c[1], title: c[0], "aria-label": c[0], onclick: function () { pick(i); draw(); } }));
+        var button = el("button", { type: "button", class: "mj-color", title: c[0], "aria-label": c[0], onclick: function () { pick(i); draw(); } });
+        paint(button, i);
+        row.appendChild(button);
       });
       return row;
     }
@@ -2397,11 +2411,11 @@
       var tiles = playing || moraJaiTiles(d);
       var goal = MORA_JAI_NAMES.indexOf(d.goal);
       tiles.forEach(function (c, i) {
-        tileButtons[i].style.background = MORA_JAI_COLORS[c][1];
+        paint(tileButtons[i], c);
         tileButtons[i].setAttribute("aria-label", "Tile " + (i + 1) + ", " + MORA_JAI_COLORS[c][0]);
       });
       [0, 2, 6, 8].forEach(function (t, i) {
-        corners[i].style.background = MORA_JAI_COLORS[goal][1];
+        paint(corners[i], goal);
         corners[i].classList.toggle("sunk", tiles[t] !== goal);
       });
       select(brushes, moraJaiBrush);

@@ -18,3 +18,6 @@ body{
 .ico{border-color:rgba(200,228,255,.7)}
 .btn.main .ico{border-color:#0b2c4fb3}
 .discord a{color:#b5d3ef}
+
+.mj-swatch svg { opacity: .1; transition: opacity 150ms linear; }
+.mj-swatch:hover svg { opacity: .5; }
