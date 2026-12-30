@@ -1,5 +1,5 @@
 /*
- * Starcatcher datapack generator (Minecraft 1.21.1, Starcatcher 5.0).
+ * Starcatcher datapack generator.
  *
  * Everything runs in the browser. Each entry is kept as plain JS objects that
  * are (almost exactly) the JSON the mod reads, so the form edits those objects
@@ -16,8 +16,8 @@
  *                       loot modifier in loot_modifiers/ that adds it to minecraft:gameplay/fishing/treasure).
  *                       For one rarity, the folder is starcatcher_rarity_treasure/<rarity>/ and it's
  *                       added to starcatcher:gameplay/treasure/<rarity> instead
- *   box_loot            data/<namespace>/loot_table/starcatcher_mora_jai_loot/<easy|medium|hard>/<name>.json  (one each, plus a
- *                       loot modifier that adds it to starcatcher:gameplay/mora_jai_box/<easy|medium|hard>)
+ *   box_loot            data/<namespace>/loot_table/starcatcher_mora_jai_loot/<easy|medium|hard|extras>/<name>.json  (one each, plus a
+ *                       loot modifier that adds it to starcatcher:gameplay/mora_jai_box/<easy|medium|hard|extras>)
  *   star                data/starcatcher/data_maps/starcatcher/fish/star.json
  *   tackle_skin         data/starcatcher/data_maps/item/tackle_skin.json
  *   default_tackle_skin data/starcatcher/default_tackle_skin.json                       (one per pack, just the skin id)
@@ -254,6 +254,9 @@
         hint: "Fish entry ids, e.g. `starcatcher:aurora`. The player needs to have caught every one of them at least once." }] },
     { id: "advancement", label: "Advancement", fields: [
       { k: "advancement", label: "Advancement", type: "id", hint: "Advancement id, e.g. `starcatcher:catch_golden_fish`. The player needs to have completed it." }] },
+    { id: "mora_jai_count", label: "Mora Jai Boxes solved", fields: [
+      { k: "count", label: "Minimum boxes solved", type: "int", def: 1,
+        hint: "Boxes opened within 32 blocks of the player count too." }] },
     { id: "rarity_count", label: "Fish caught requirement", fields: [
       { k: "rarities", label: "Requirements", type: "objlist", addLabel: "Add requirement", fields: [
         { k: "rarity", label: "Rarity", type: "select", opt: true, options: [["", "Any rarity"]].concat(readable(RARITIES.concat(["golden"]))) },
@@ -518,7 +521,7 @@
     box_loot: { label: "Mora Jai Box loot", cls: "k-treasure" },
     // One kind per puzzle file. The menu only shows the first, and the editor's Difficulty switches between them.
     // clicks: how many clicks the mod's own puzzles of that difficulty take.
-    mora_jai_easy: { label: "Easy Mora Jai Box", menu: "Mora Jai Box", cls: "k-treasure", list: "mora_jai/easy", clicks: [4, 7] },
+    mora_jai_easy: { label: "Easy Mora Jai Box", menu: "Mora Jai Box", cls: "k-treasure", list: "mora_jai/easy", clicks: [5, 7] },
     mora_jai_medium: { label: "Medium Mora Jai Box", noMenu: true, cls: "k-treasure", list: "mora_jai/medium", clicks: [8, 11] },
     mora_jai_hard: { label: "Hard Mora Jai Box", noMenu: true, cls: "k-treasure", list: "mora_jai/hard", clicks: [12, 18] },
     star: { label: "Star", cls: "k-star", file: "starcatcher/fish/star", keyLabel: "Fish entry", suggest: "fishIds",
@@ -581,7 +584,7 @@
   // Mora Jai Box loot works the same way, added to the loot table of one box difficulty.
   // The difficulty is part of the path, so importing a zip can read it back.
   var BOX_LOOT_DIR = "starcatcher_mora_jai_loot";
-  var BOX_DIFFICULTIES = readable(["easy", "medium", "hard"]);
+  var BOX_DIFFICULTIES = readable(["easy", "medium", "hard"]).concat([["extras", "Extras (all difficulties)"]]);
   function isAddedLoot(kind) { return kind === "global_treasure" || kind === "box_loot"; }
   function addedLootDir(e) { return e.kind === "box_loot" ? BOX_LOOT_DIR + "/" + e.data.difficulty : hasRarity(e) ? RARITY_TREASURE_DIR + "/" + e.data.rarity : GLOBAL_TREASURE_DIR; }
   function globalTreasureId(e) { return fishNs(e) + ":" + addedLootDir(e) + "/" + e.path; }
@@ -625,7 +628,7 @@
 
   // The mod's own "add" lists (src/generated/resources/data/starcatcher/starcatcher/). "Replace the
   // mod's data" removes these, which only works when the removed item matches exactly.
-  // Golden worms are written differently on each version. Their modifiers are the 6.3 ones.
+  // Golden worms are written differently on each version.
   var GOLDEN_MODIFIERS = [{ type: "starcatcher:extra_golden_chance", weight: 0.1 }, { type: "starcatcher:new_golden_increase", increase: 5 }];
   function goldenWorm(version, id, modifiers) {
     var data = { "starcatcher:caught_fish_info": { rarity: "golden" }, "starcatcher:modifiers": modifiers };
@@ -680,52 +683,119 @@
   // The mod's puzzles (mora_jai/easy.json, medium.json and hard.json), as goal/row/row/row.
   var MORA_JAI_PUZZLES = {
     mora_jai_easy: [
-      "yellow/black black black/black yellow black/yellow yellow yellow",
-      "yellow/yellow orange orange/yellow orange yellow/orange orange yellow",
-      "black/black orange orange/black orange black/black orange orange",
-      "green/green orange orange/orange orange orange/green orange orange",
-      "pink/pink purple purple/pink purple pink/purple purple pink",
-      "pink/yellow pink yellow/yellow yellow yellow/pink pink pink",
-      "pink/black black black/pink pink black/pink pink black",
-      "purple/orange purple purple/orange orange orange/purple purple orange",
-      "green/pink yellow pink/green green green/green green green",
-      "pink/pink pink pink/yellow black yellow/yellow pink yellow",
-      "orange/orange orange pink/orange green orange/orange orange pink",
-      "purple/purple green green/green pink purple/green purple purple",
-      "yellow/green yellow yellow/green black green/green yellow yellow",
-      "green/green gray green/green purple green/purple gray purple",
-      "orange/orange gray orange/orange gray orange/pink orange pink",
-      "yellow/yellow pink yellow/gray yellow gray/pink yellow pink",
-      "pink/pink pink pink/gray pink gray/purple gray purple",
-      "black/gray orange black/orange black orange/black orange gray",
-      "purple/purple orange purple/orange gray orange/gray purple gray",
-      "pink/gray pink pink/gray yellow gray/gray pink pink",
-      "orange/black orange pink/orange orange orange/pink orange orange",
-      "pink/pink pink pink/pink gray pink/gray gray gray",
-      "green/green gray yellow/green yellow green/yellow gray green",
-      "purple/gray purple gray/gray pink gray/purple purple purple",
-      "black/black black black/gray black gray/yellow gray yellow",
-      "black/black black black/green black gray/gray gray pink"],
+      "black/purple purple gray/black black black/orange black black",
+      "black/purple gray orange/black orange black/black black black",
+      "black/gray black orange/black black purple/orange gray black",
+      "black/orange gray purple/black black black/black orange black",
+      "black/black black orange/black orange orange/black orange purple",
+      "black/black black purple/black orange purple/orange purple black",
+      "black/orange black gray/gray purple black/purple black black",
+      "black/orange purple gray/black black black/black black gray",
+      "black/black orange gray/black black orange/black purple orange",
+      "black/orange gray black/orange black black/orange black black",
+      "black/black gray orange/black purple purple/black black gray",
+      "black/black orange gray/orange black black/black purple orange",
+      "black/orange gray black/black black orange/orange black black",
+      "black/orange gray black/black black black/purple black orange",
+      "black/orange black gray/gray black black/orange purple black",
+      "black/black black purple/purple orange black/orange black gray",
+      "black/purple orange orange/orange black black/black black purple",
+      "black/black gray orange/black purple black/orange black gray",
+      "black/purple gray black/purple black gray/black black gray",
+      "black/black black gray/black black orange/black gray orange",
+      "black/purple black gray/black black orange/black gray orange",
+      "black/purple black black/black gray gray/black orange purple",
+      "black/black black gray/gray black orange/black gray orange",
+      "black/black gray orange/orange purple black/black black purple",
+      "black/purple orange black/black black black/orange gray black",
+      "black/black black purple/black gray gray/black gray orange",
+      "black/orange black gray/black black black/black gray orange",
+      "black/black black gray/black orange black/black gray orange",
+      "black/purple orange gray/black orange black/purple black black",
+      "black/black purple gray/black gray black/orange gray black",
+      "black/black black gray/black gray black/orange gray black",
+      "black/orange purple purple/black black purple/black black purple",
+      "black/orange gray black/black gray orange/black black purple",
+      "black/gray orange black/orange gray purple/black black black",
+      "black/black gray orange/black black black/gray black black",
+      "black/orange orange black/black gray black/black purple orange",
+      "black/black purple orange/black gray black/gray orange black",
+      "black/black black purple/black purple black/black gray orange",
+      "black/purple gray orange/black black gray/black black orange",
+      "black/orange black purple/orange black black/orange gray black",
+      "black/black orange gray/purple black black/black orange orange",
+      "black/black black black/orange purple purple/orange black purple",
+      "black/black black gray/purple black black/orange purple black",
+      "black/black black orange/black gray black/black gray orange",
+      "black/orange black gray/gray black black/black purple orange",
+      "black/gray purple black/black black black/black purple orange",
+      "black/orange purple orange/black gray black/black black black",
+      "black/black black gray/purple orange black/black purple orange",
+      "black/purple black gray/black gray black/black orange gray",
+      "black/black purple gray/black orange black/purple black orange",
+      "black/orange gray black/black purple purple/black black gray",
+      "black/gray orange black/black black gray/gray black orange",
+      "black/black gray purple/black gray purple/black black gray",
+      "black/purple gray purple/black gray gray/black black black",
+      "black/purple purple gray/black purple black/purple black black",
+      "black/gray purple purple/gray gray black/black black black",
+      "black/purple black gray/purple black gray/black black gray",
+      "black/purple black gray/gray gray purple/black black black",
+      "black/purple purple black/gray gray gray/black black black",
+      "black/purple purple gray/black gray purple/black black black",
+      "black/gray black purple/gray black gray/black black purple",
+      "black/gray purple purple/black gray black/black black gray",
+      "black/black purple gray/black gray gray/black black gray",
+      "black/purple purple gray/purple black black/black black gray",
+      "black/black purple gray/gray black black/black black gray",
+      "black/purple purple gray/black gray gray/black black black",
+      "black/purple purple gray/gray gray black/black black black"],
     mora_jai_medium: [
-      "green/orange orange orange/orange green orange/orange orange green",
-      "black/orange black orange/orange orange orange/orange black orange",
-      "green/black green black/green purple green/black green black",
-      "yellow/pink gray gray/gray yellow yellow/gray yellow yellow",
-      "yellow/black yellow gray/yellow green yellow/gray yellow black",
-      "black/black black black/gray gray gray/pink purple orange",
-      "black/orange gray purple/orange gray purple/black black black",
-      "pink/pink pink gray/gray gray gray/orange orange orange",
-      "black/black black black/orange gray orange/yellow gray yellow",
-      "black/orange gray pink/black gray black/green gray orange"],
+      "purple/black yellow yellow/purple purple pink/purple gray purple",
+      "orange/orange orange orange/black orange yellow/purple gray pink",
+      "orange/orange orange gray/gray orange purple/yellow pink orange",
+      "gray/pink orange gray/gray gray gray/orange yellow pink",
+      "orange/gray yellow orange/orange orange black/pink orange pink",
+      "orange/orange pink orange/yellow orange gray/gray orange orange",
+      "gray/gray gray purple/yellow pink gray/orange orange gray",
+      "gray/gray purple pink/gray yellow gray/pink gray yellow",
+      "orange/gray orange orange/purple orange orange/yellow pink orange",
+      "orange/orange purple pink/orange orange orange/pink yellow orange",
+      "gray/gray gray gray/orange yellow pink/pink gray yellow",
+      "purple/pink purple yellow/purple purple gray/purple orange pink",
+      "gray/purple pink gray/yellow orange gray/gray gray purple",
+      "gray/orange yellow gray/gray orange gray/gray pink purple",
+      "orange/yellow orange purple/gray pink black/orange orange orange",
+      "orange/yellow gray orange/orange pink yellow/gray orange orange",
+      "orange/orange purple yellow/gray pink orange/gray orange orange",
+      "orange/gray orange orange/gray pink yellow/orange gray orange",
+      "purple/yellow pink black/purple black purple/gray purple purple",
+      "orange/orange orange orange/yellow pink yellow/gray gray orange",
+      "purple/black green gray/black purple orange/purple purple purple",
+      "gray/yellow green gray/gray yellow gray/black gray gray",
+      "green/gray orange yellow/green green green/black black green",
+      "yellow/yellow purple orange/green yellow yellow/yellow gray black",
+      "purple/black gray green/purple purple black/purple orange purple",
+      "purple/purple purple yellow/green black purple/purple black yellow",
+      "orange/black orange orange/purple orange gray/green orange yellow",
+      "gray/gray green yellow/gray gray orange/gray purple black"],
     mora_jai_hard: [
-      "pink/orange orange pink/orange purple orange/pink orange orange",
-      "yellow/yellow pink yellow/orange orange orange/orange orange orange",
-      "black/green black green/black black black/green yellow green",
-      "green/green gray green/gray orange orange/gray black purple",
-      "orange/orange black orange/orange orange orange/purple green purple",
-      "black/black purple black/gray gray gray/orange green orange",
-      "black/orange orange orange/black green black/purple green purple",
-      "black/black green yellow/black black black/gray gray gray"]
+      "gray/gray yellow gray/gray gray orange/pink green blue",
+      "purple/orange blue black/purple yellow purple/purple yellow purple",
+      "gray/gray black blue/gray gray gray/green black purple",
+      "purple/orange gray purple/purple purple black/purple purple blue",
+      "gray/pink yellow green/yellow gray gray/blue gray gray",
+      "purple/purple black purple/purple purple yellow/orange blue blue",
+      "yellow/yellow yellow yellow/gray gray blue/yellow green pink",
+      "gray/gray blue gray/green yellow gray/pink gray gray",
+      "green/yellow green blue/yellow green green/green orange pink",
+      "yellow/gray yellow yellow/yellow yellow black/blue blue gray",
+      "gray/gray gray pink/blue purple purple/gray gray green",
+      "yellow/yellow yellow green/yellow gray yellow/gray blue pink",
+      "purple/purple yellow orange/purple black purple/orange blue purple",
+      "gray/gray blue gray/green gray yellow/pink yellow gray",
+      "gray/blue green yellow/gray gray gray/black orange gray",
+      "orange/orange orange pink/orange purple blue/gray green orange"]
   };
   function moraJaiDefaults(kind) {
     return MORA_JAI_PUZZLES[kind].map(function (p) {
@@ -1900,7 +1970,7 @@
       { k: "deviation_size_cm", label: "Size deviation (cm)", type: "float" },
       { k: "average_weight_grams", label: "Average weight (g)", type: "float" },
       { k: "deviation_weight_grams", label: "Weight deviation (g)", type: "float" }
-      // golden_chance is required up to 5.4 and ignored after, so it is written but not shown: new fish keep 0.02, imported ones keep theirs.
+      // keep golden_chance hidden and preserve imported values
     ])];
 
     var restrictions = [
@@ -2000,7 +2070,7 @@
         "Each time it is rolled, one item below is picked by weight and added next to the item Minecraft picked, and the player gets one of the two. " +
         "Fish with their own treasure pool don't use that loot table, so they are left alone." }),
       el("div", { class: "grid" }, [
-        labelled({ label: "Fish", tip: true, hint: "Which fish get this treasure. Picking a rarity needs Starcatcher 6.4 or later." },
+        labelled({ label: "Fish", tip: true, hint: "Which fish get this treasure." },
           selectInput(d, "rarity", [["every", "Every fish"]].concat(readable(TREASURE_RARITIES)), {})),
         labelled({ label: "Chance", tip: true, alert: "chance", hint: "How often an item is added when the treasure loot table is rolled, from 0 to 1. 1 adds one every time, 0.25 one time in four.\n\n" +
           "The player then gets either the added item or Minecraft's own treasure, so they get the added item about half as often as this." },
@@ -2014,11 +2084,11 @@
     var d = e.data;
     var path = pathRow(e, "The name of this loot's loot table and loot modifier. Each box loot in the pack needs its own name.");
     return [path.row, section("main", "Mora Jai Box loot", [
-      el("p", { class: "section-note", text: "Adds loot to boxes of one difficulty. When a box is solved, one item below is picked by weight and comes out along with the box's normal loot. " +
+      el("p", { class: "section-note", text: "Adds loot alongside the box's normal rewards. Each successful roll picks one item below by weight. " +
         "Boxes that already have an item inside, like a smithing template, are left alone. JEI and EMI don't show the added items." }),
       el("div", { class: "grid" }, [
-        labelled({ label: "Difficulty", tip: true, hint: "Which boxes get this loot. Add another box loot for each other difficulty." }, selectInput(d, "difficulty", BOX_DIFFICULTIES, {})),
-        labelled({ label: "Chance", tip: true, alert: "chance", hint: "How often a solved box gets one of these items, from 0 to 1. 1 adds one every time, 0.25 one time in four." },
+        labelled({ label: "Loot table", tip: true, hint: "Pick a difficulty for its main rewards or Extras for the shared extra rewards." }, selectInput(d, "difficulty", BOX_DIFFICULTIES, {})),
+        labelled({ label: "Chance", tip: true, alert: "chance", hint: "Chance per roll of the selected table. 1 adds an item every roll, 0.25 averages one in four. The server config sets the number of rolls." },
           numberInput(d, "chance", true))
       ]),
       weightedStackListEditor(d, { k: "stacks", label: "Items", addLabel: "Add item" })
@@ -2159,10 +2229,13 @@
     ["orange", "#b1712b", "Orange turns into the most common colour next to it. A tie does nothing."],
     ["purple", "#762485", "Purple moves down, swapping with the tile below."],
     ["yellow", "#bcba2f", "Yellow moves up, swapping with the tile above."],
-    ["pink", "#be79c4", "Pink turns the tiles around it clockwise."]
+    ["pink", "#be79c4", "Pink turns the tiles around it clockwise."],
+    ["blue", "#397dec", "Blue copies the middle tile's action. A blue middle tile does nothing."],
+    ["white", "#ffffff", "White turns its connected group gray and the gray tiles along its sides white."],
+    ["red", "#d93838", "Red turns all white tiles black and all black tiles red at the same time."]
   ];
   var MORA_JAI_NAMES = MORA_JAI_COLORS.map(function (c) { return c[0]; });
-  var GRAY = 0, BLACK = 1, GREEN = 2, ORANGE = 3, PURPLE = 4, YELLOW = 5, PINK = 6;
+  var GRAY = 0, BLACK = 1, GREEN = 2, ORANGE = 3, PURPLE = 4, YELLOW = 5, PINK = 6, BLUE = 7, WHITE = 8, RED = 9;
 
   // The tiles in these directions from a tile, skipping the ones off the box.
   function moraJaiNear(tile, directions) {
@@ -2185,14 +2258,27 @@
 
   function moraJaiClick(tiles, i) {
     var out = tiles.slice(), color = tiles[i];
-    function swap(j) { out[i] = tiles[j]; out[j] = color; }
+    function swap(j) { out[i] = tiles[j]; out[j] = tiles[i]; }
+    function spread(t) {
+      out[t] = GRAY;
+      MORA_JAI_SIDES[t].forEach(function (side) {
+        if (tiles[side] === GRAY) out[side] = tiles[i];
+        else if (tiles[side] === tiles[i] && out[side] !== GRAY) spread(side);
+      });
+    }
+    if (color === BLUE) color = tiles[4];
+    if (color === WHITE) spread(i);
+    if (color === RED) tiles.forEach(function (c, t) {
+      if (c === WHITE) out[t] = BLACK;
+      if (c === BLACK) out[t] = RED;
+    });
     if (color === BLACK) for (var k = 0, row = i - i % 3; k < 3; k++) out[row + (k + 1) % 3] = tiles[row + k];
     if (color === YELLOW && i > 2) swap(i - 3);
     if (color === PURPLE && i < 6) swap(i + 3);
     if (color === GREEN) swap(8 - i);
     if (color === PINK) MORA_JAI_AROUND[i].forEach(function (t, n, around) { out[around[(n + 1) % around.length]] = tiles[t]; });
     if (color === ORANGE) {
-      var count = [0, 0, 0, 0, 0, 0, 0];
+      var count = new Array(MORA_JAI_COLORS.length).fill(0);
       MORA_JAI_SIDES[i].forEach(function (t) { count[tiles[t]]++; });
       var most = Math.max.apply(null, count);
       if (count.indexOf(most) === count.lastIndexOf(most)) out[i] = count.indexOf(most);
@@ -2210,7 +2296,7 @@
   }
   function solveMoraJai(start, goal) {
     if (moraJaiSolved(start, goal)) return 0;
-    function key(tiles) { return tiles.reduce(function (n, c) { return n * 7 + c; }, 0); }
+    function key(tiles) { return tiles.reduce(function (n, c) { return n * MORA_JAI_COLORS.length + c; }, 0); }
     var seen = new Set([key(start)]), boxes = [start];
     for (var clicks = 1; boxes.length; clicks++) {
       var next = [];
@@ -2229,7 +2315,7 @@
   }
 
   // A random box with 2 to 4 colours that takes as many clicks as the mod's own of that difficulty.
-  // Hard ones are rare (about 1 in 750 tries), so if none turns up in 4 seconds it's one of the mod's.
+  // Hard ones are rare, so if none turns up in 4 seconds it's one of the mod's.
   function randomMoraJai(kind) {
     var range = KINDS[kind].clicks;
     var stop = Date.now() + 4000;
@@ -2335,7 +2421,7 @@
     draw();
 
     return [head, section("main", "Mora Jai Box", [
-      el("p", { class: "section-note", text: "A puzzle that Mora Jai Boxes can have. It's added to the mod's own, and boxes of that difficulty pick one of them at random. A box opens once the tile next to every corner matches the corner's colour." }),
+      el("p", { class: "section-note", text: "A puzzle that Mora Jai Boxes can have. Fish can bring it up once the player has unlocked all its colours through Izaak's letters. A box opens once the tile next to every corner matches the corner's colour." }),
       el("div", { class: "grid" }, [
         labelled({ label: "Difficulty", tip: true, hint: "Which boxes use this puzzle. Rarer fish bring up harder boxes.\n\nIt also sets the loot inside and how long Older Angler's Might lasts after solving it, so pick the one that fits how hard the puzzle is." }, difficulty)
       ]),
@@ -3079,11 +3165,11 @@
   function removesDefaults(kind, json) {
     var removed = (json && Array.isArray(json.remove) ? json.remove : []).map(canon);
     var defaults = DEFAULT_LISTS[kind] || [];
-    // packs for any version, golden worms had one modifier before 6.3
+    // match golden worms with a single modifier too
     if (kind === "bonemeal") VERSIONS.forEach(function (v) {
       defaults = defaults.concat(bonemealDefaults(v.id, GOLDEN_MODIFIERS), bonemealDefaults(v.id, GOLDEN_MODIFIERS.slice(0, 1)));
     });
-    // the treasure chance wasn't in the config before 6.4
+    // match configs without a treasure chance
     if (kind === "minigame_default") defaults = defaults.concat([{ type: "starcatcher:spawn_treasure", chance: 0.02 }]);
     defaults = defaults.map(canon);
     return removed.length > 0 && removed.every(function (r) { return defaults.indexOf(r) >= 0; });
@@ -3213,7 +3299,7 @@
     // Global treasures: their loot tables (the loot modifiers are made again from them).
     var GLOBAL_RE = new RegExp("^(?:.*/)?data/([^/]+)/loot_tables?/" + GLOBAL_TREASURE_DIR + "/(.+)\\.json$");
     var RARITY_RE = new RegExp("^(?:.*/)?data/([^/]+)/loot_tables?/" + RARITY_TREASURE_DIR + "/(" + TREASURE_RARITIES.join("|") + ")/(.+)\\.json$");
-    var BOX_LOOT_RE = new RegExp("^(?:.*/)?data/([^/]+)/loot_tables?/" + BOX_LOOT_DIR + "/(easy|medium|hard)/(.+)\\.json$");
+    var BOX_LOOT_RE = new RegExp("^(?:.*/)?data/([^/]+)/loot_tables?/" + BOX_LOOT_DIR + "/(easy|medium|hard|extras)/(.+)\\.json$");
     // Item, block and biome tags: data/<ns>/tags/<item|items|block|blocks|worldgen/biome>/<name>.json
     var PLAIN_TAG_RE = /^(?:.*\/)?data\/([^\/]+)\/tags\/(items?|blocks?|worldgen\/biome)\/(.+)\.json$/;
     var PLAIN_TAG_KIND = { item: "item_tag", items: "item_tag", block: "block_tag", blocks: "block_tag", "worldgen/biome": "biome_tag" };

@@ -22,9 +22,11 @@ Your Angler Score sums up your whole collection. Every catch earns points based 
 
 Perfect catches count twice, and every [golden](hunting-for-golden) catch is worth 10 more catches on top. Trash and items that aren't fish don't add anything.
 
+Each [Mora Jai Box](mora-jai-boxes) opened within 32 blocks of you adds 1 point to your Angler Score and 1 to Boxes Solved.
+
 ## Leaderboard
 
-The leaderboard shows the top 12 anglers on the server, with your own rank on the last line. Click its title to switch between the boards.
+The leaderboard shows the top 12 anglers on the server, with your own rank on the last line. Use the arrows to go back and forth between boards, or click the title for the next one.
 
 | Board | Ranks players by |
 |---|---|
@@ -35,6 +37,7 @@ The leaderboard shows the top 12 anglers on the server, with your own rank on th
 | Perfect Caught | How many perfect catches they've made. |
 | Catch Rate | How many of their minigames they've won. You need at least 50 attempts to be ranked. |
 | Time Fishing | How long they've spent fishing. |
+| Mora Jai Boxes | How many boxes they've solved. |
 
 Players stay on the leaderboard while they're offline. Operators can hide a player from it with a [command](commands/leaderboard).
 

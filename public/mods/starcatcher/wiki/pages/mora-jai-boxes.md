@@ -12,15 +12,19 @@ Mora Jai Boxes are puzzle boxes the [Older Anglers](lore) left in the water. Sol
 
 ## Solving A Box
 
-Place the box and click its tiles. What a tile does depends on its colour.
+Place the box and click its tiles. Each colour has its own effect. Point at a tile to see its symbol more clearly. Gray tiles are blank. You can turn the symbols off in the [client config](config/accessibility).
 
-A locksmith named Izaak explains how they work in three letters. They're [secret messages](messages-in-a-bottle/secret-messages) you can catch while fishing above Y 50, in this order.
+At first you'll only fish up puzzles with black, gray and purple tiles. A locksmith named Izaak explains the tiles in five [secret messages](messages-in-a-bottle/secret-messages). Fish up his letters in order to unlock more colours.
 
-| Letter | When it can be fished up |
-|---|---|
-| First | During the day, after catching 50 fish. |
-| Second | At night, after catching 85 fish. |
-| Third | During the day, after catching 125 fish. |
+| Letter | When you can fish it up | Tiles it explains |
+|---|---|---|
+| First | Fish up your first box. | Black, gray and purple |
+| Second | Solve 2 boxes. | Orange |
+| Third | Solve 6 boxes. | Pink and yellow |
+| Fourth | Solve 13 boxes. | Green |
+| Fifth | Solve 20 boxes. | Blue |
+
+Check **Boxes Solved** in your [guide](stats-and-leaderboard). A box counts for everyone within 32 blocks when it opens.
 
 You can break a box and place it somewhere else without losing your progress or the loot inside.
 
@@ -37,15 +41,16 @@ You can break a box and place it somewhere else without losing your progress or 
 <tr><td><span style="display:inline-block;width:14px;height:14px;margin-right:8px;border-radius:3px;vertical-align:-2px;background:#762485"></span>Purple</td><td>Moves down, swapping with the tile below.</td></tr>
 <tr><td><span style="display:inline-block;width:14px;height:14px;margin-right:8px;border-radius:3px;vertical-align:-2px;background:#bcba2f"></span>Yellow</td><td>Moves up, swapping with the tile above.</td></tr>
 <tr><td><span style="display:inline-block;width:14px;height:14px;margin-right:8px;border-radius:3px;vertical-align:-2px;background:#be79c4"></span>Pink</td><td>Turns the tiles around it clockwise.</td></tr>
+<tr><td><span style="display:inline-block;width:14px;height:14px;margin-right:8px;border-radius:3px;vertical-align:-2px;background:#397dec"></span>Blue</td><td>Copies the middle tile's action. With yellow in the middle, blue swaps with the tile above it. With blue in the middle, nothing happens.</td></tr>
 </tbody>
 </table>
 </details>
 
-If you're stuck, you can use [Joric's Mora Jai Box solver](https://joric.github.io/blueprince/). It's made for Blue Prince, but the tiles work the same way. Copy the colours of your box into it and it gives you the numbers of the tiles to click, in order. The red, white and blue tiles aren't in Starcatcher.
+If you're stuck, you can use [Joric's Mora Jai Box solver](https://joric.github.io/blueprince/). It's made for Blue Prince. Copy the colours of your box into it and it gives you the numbers of the tiles to click, in order.
 
 ## Difficulty
 
-Rarer fish bring up harder boxes. Easy ones can be solved in 4 to 7 clicks, medium ones in 8 to 11 and hard ones in 12 to 18.
+Rarer fish bring up harder boxes. There are 67 easy puzzles (5 to 7 clicks), 28 medium ones (8 to 11) and 16 hard ones (12 to 18). If you haven't unlocked any puzzles of the rolled difficulty yet, you get an easier one.
 
 | Fish | Easy | Medium | Hard |
 |---|---|---|---|
@@ -59,7 +64,7 @@ Rarer fish bring up harder boxes. Easy ones can be solved in 4 to 7 clicks, medi
 
 The loot pops out when the box opens, and the box breaks a second later.
 
-If the box came with an item inside, like a smithing template, that's all you get. Otherwise you get one of these prizes.
+If the box came with an item inside, like a smithing template, that's all you get. Otherwise you get one main prize by default. The [server config](config/mora-jai-boxes) sets how many main prizes and extras you get.
 
 | Prize | Easy | Medium | Hard |
 |---|---|---|---|
@@ -92,6 +97,14 @@ If the box came with an item inside, like a smithing template, that's all you ge
 | {{icon minecraft:tide_armor_trim_smithing_template}} Tide Armor Trim | | 1 | |
 | {{icon minecraft:silence_armor_trim_smithing_template}} Silence Armor Trim | | | 1 |
 
+These items can also be the main prize if you have the matching mod installed.
+
+| Mod | Easy | Medium | Hard |
+|---|---|---|---|
+| Aquaculture | Neptunium Nugget | Neptunium Ingot | Neptune's Bounty |
+| Create | Nugget of Experience | Brass Ingot | Precision Mechanism |
+| Tide | Wooden Crate | Obsidian Crate | Purpur Crate |
+
 You also get some of these. Easy boxes give 1, medium ones 1 or 2, and hard ones 2 or 3.
 
 {{items minecraft:experience_bottle minecraft:gold_ingot minecraft:lapis_lazuli minecraft:prismarine_crystals minecraft:wind_charge minecraft:nautilus_shell almighty_worm seeking_worm meteorological_bait}}
@@ -112,7 +125,7 @@ Solving a box also gives you the effect of a {{item anglers_might_potion}}. Fish
 | Medium | 2 minutes |
 | Hard | 10 minutes |
 
-Only the player who solved the box gets the effect. The [advancements](advancements) and the opened boxes statistic go to everyone within 32 blocks.
+Only the player who solved the box gets the effect. Everyone within 32 blocks gets credit for the [advancements](advancements) and gains 1 [Angler Score](stats-and-leaderboard/angler-score) point.
 
 ## The Last Box
 
@@ -124,9 +137,15 @@ Only the player who solved the box gets the effect. The [advancements](advanceme
 
 You can add puzzles with a datapack. The [datapack generator](/mods/starcatcher/datapack-generator) can make random ones, and you can play them there to test them.
 
-You can also add loot to the boxes. In the generator, add a Treasure and pick Mora Jai Boxes. This needs Minecraft 1.21.1 or later.
+Custom puzzles can also use white and red from the start. Clicking white turns the whole connected group of white tiles gray and the gray tiles along its sides white. Clicking red turns all white tiles black and all black tiles red in one move.
 
-To replace the loot instead, each difficulty has its own loot table, `starcatcher:gameplay/mora_jai_box/easy`, `medium` and `hard`.
+To add an item to the main prize pool, put it in the item tag `starcatcher:mora_jai/easy`, `starcatcher:mora_jai/medium` or `starcatcher:mora_jai/hard`. Each item has a weight of 4.
+
+To give extra loot alongside the usual prizes, add a Treasure in the generator and pick Mora Jai Boxes. Pick a difficulty for its main rolls or Extras for the extra rolls across all difficulties. This needs Minecraft 1.21.1 or later.
+
+To replace the loot instead, each difficulty has its own loot table, `starcatcher:gameplay/mora_jai_box/easy`, `medium` and `hard`. All three use `starcatcher:gameplay/mora_jai_box/extras` for extra rolls.
+
+In Creative, pick an easy, medium or hard box. It gets a random puzzle of that difficulty when you place it.
 
 Operators can get a box with a [command](commands/give). To pick what's inside, use Minecraft's give command instead.
 

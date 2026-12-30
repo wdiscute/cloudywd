@@ -24,6 +24,12 @@ You can also edit the files yourself. They're called `starcatcher-client.toml`, 
 | Sweet-spot Hit Sounds | On | Plays a sound when you hit a sweet-spot. |
 | Minigame Miss Sound | On | Plays a sound when you miss. |
 
+### Accessibility
+
+| Option | Default | What it does |
+|---|---|---|
+| Mora Jai Box Icons | On | Shows symbols on [Mora Jai Box](mora-jai-boxes) tiles to help tell the colours apart. |
+
 ### Moving & Resizing
 
 The minigame, tournament overlay, radar, tracker, fish caught notification and tournament announcement each have their own position and scale. The easiest way to change them is in your guide's settings, where you can drag them around the screen.
@@ -123,6 +129,19 @@ How long you wait for a bite, before baits and other modifiers. There are 20 tic
 | Max Tackle Box Fish | 1000 | The most fish a tackle box's fish slot can hold. |
 | Max Fish Crate Fish | 1000 | The most fish a [fish crate](fish-crates) can hold, up to 1,000. |
 | Aquarium Fish Movement Cooldown | 20 | How many ticks fish in an [aquarium](aquariums) wait before moving again. Up to 99 random ticks are added on top. |
+
+### Mora Jai Boxes
+
+Set the rewards for each [box difficulty](mora-jai-boxes/difficulty) separately. Durations are in seconds, up to 3600. Each roll setting goes from 0 to 10.
+
+| Option | Easy | Medium | Hard |
+|---|---|---|---|
+| Angler's Might Duration | 30 | 120 | 600 |
+| Main Loot Rolls | 1 | 1 | 1 |
+| Minimum Extra Rolls | 1 | 1 | 2 |
+| Maximum Extra Rolls | 1 | 2 | 3 |
+
+Set the duration to 0 to turn off the effect, Main Loot Rolls to 0 to skip the main prize, or both extra rolls to 0 to skip extras. If the maximum is below the minimum, the minimum wins. Boxes with a set prize, like a smithing template, skip the loot rolls.
 
 ### Natural Spawning
 

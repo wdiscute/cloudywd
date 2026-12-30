@@ -110,6 +110,10 @@ These hooks can go on your rod too.
 | Tide | Twilight Hook | Fish ignore their time-of-day restrictions. |
 | Tide | Hook of the Depths | Your bobber isn't pulled down by gravity. |
 
+## Mora Jai Box Rewards
+
+Aquaculture, Create and Tide add [main prizes](mora-jai-boxes/what-s-inside) to all three box difficulties. Tide's Wooden, Obsidian and Purpur Crates come with freshwater, Nether and End loot respectively.
+
 ## JEI & EMI
 
 Both show the same things, so pick whichever you prefer.
